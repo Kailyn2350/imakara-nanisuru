@@ -9,6 +9,7 @@ import type {
 } from '../types/place';
 import questionsData from '../data/questions.json';
 import spotsData from '../data/spots.json';
+import presetsData from '../data/presets.json';
 import { rankCuratedSpots, rankPlaces } from '../utils/scoring';
 import { getJstNow } from '../utils/openingHours';
 import { loadSnapshots, saveSnapshots, type Snapshot } from '../utils/snapshots';
@@ -215,6 +216,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (loc: LocationState) => show({ ...LANDING, screen: 'questions', location: loc }, 'push'),
     [show]
   );
+
+  // 지역 안내 페이지의 버튼(/?area=shibuya)으로 들어오면 그 지역의 질문부터 시작한다
+  useEffect(() => {
+    const area = new URLSearchParams(window.location.search).get('area');
+    if (!area) return;
+    window.history.replaceState(window.history.state, '', '/');
+    const preset = presetsData.find((p) => p.id === area);
+    if (preset) {
+      startWithLocation({
+        lat: preset.lat,
+        lng: preset.lng,
+        label: preset.name,
+        source: 'preset',
+      });
+    }
+  }, [startWithLocation]);
 
   const selectAnswer = useCallback(
     (optionId: string) => {

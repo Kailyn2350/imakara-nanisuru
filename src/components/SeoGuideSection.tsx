@@ -1,5 +1,6 @@
 import React from 'react';
 import { t } from '../utils/i18n';
+import { AREA_LINKS } from '../guides/links';
 
 export const SeoGuideSection: React.FC<{ creditOnly?: boolean }> = ({ creditOnly = false }) => {
   return (
@@ -30,6 +31,22 @@ export const SeoGuideSection: React.FC<{ creditOnly?: boolean }> = ({ creditOnly
               </p>
             </div>
           </div>
+
+          <nav aria-label="エリア別ガイド">
+            <h3 className="text-xs font-bold text-slate-700 dark:text-slate-300">エリア別ガイド</h3>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {AREA_LINKS.map(({ slug, area }) => (
+                <li key={slug}>
+                  <a
+                    href={`/${slug}/`}
+                    className="inline-block rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-indigo-300 dark:hover:border-indigo-500/50"
+                  >
+                    {area}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </section>
       )}
 
