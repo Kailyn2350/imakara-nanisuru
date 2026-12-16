@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://imakara-nanisuru.likeuuu0102.workers.dev/sitemap.xml
+Sitemap: https://imakarago.com/sitemap.xml

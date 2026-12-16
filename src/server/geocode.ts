@@ -33,7 +33,7 @@ async function searchNominatim(query: string): Promise<GeocodeResultItem[]> {
   try {
     const res = await fetch(url, {
       headers: {
-        'User-Agent': 'ImakaraNanisuruApp/1.0 (https://imakara-nanisuru.likeuuu0102.workers.dev)',
+        'User-Agent': 'ImakaraNanisuruApp/1.0 (https://imakarago.com)',
       },
       signal: AbortSignal.timeout(4000),
     });
