@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import recommendHandler from './api/recommend';
 import spotsHandler from './api/spots';
 import geocodeHandler from './api/geocode';
+import { AREA_GUIDES } from './src/guides/areas';
+import { renderGuide, renderSitemap } from './src/guides/render';
 
 function localApiProxyPlugin(): Plugin {
   return {
@@ -22,6 +24,32 @@ function localApiProxyPlugin(): Plugin {
   };
 }
 
+/** 지역 안내 페이지와 sitemap.xml 을 정적 HTML로 만든다 (검색엔진이 JS 없이 읽을 수 있도록) */
+function areaGuidesPlugin(): Plugin {
+  return {
+    name: 'area-guides',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = (req.url ?? '').split('?')[0].replace(/^\/|\/$/g, '');
+        const guide = AREA_GUIDES.find((g) => g.slug === path);
+        if (!guide) return next();
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(renderGuide(guide));
+      });
+    },
+    generateBundle() {
+      for (const guide of AREA_GUIDES) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `${guide.slug}/index.html`,
+          source: renderGuide(guide),
+        });
+      }
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap() });
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   if (env.HOTPEPPER_API_KEY && !process.env.HOTPEPPER_API_KEY) {
@@ -32,7 +60,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss(), localApiProxyPlugin()],
+    plugins: [react(), tailwindcss(), localApiProxyPlugin(), areaGuidesPlugin()],
     server: {
       port: 5173,
     },

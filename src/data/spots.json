@@ -288,41 +288,6 @@
     "address": "神奈川県横浜市神奈川区金港町1-10"
   },
   {
-    "id": "spot_yokohama_skygarden",
-    "name": "横浜ランドマークタワー スカイガーデン",
-    "area": "yokohama",
-    "category": "展望フロア",
-    "description": "地上273m・69階から横浜の街並みを一望。天候を気にせず圧倒的な夜景を楽しめる室内展望。",
-    "lat": 35.4547,
-    "lng": 139.6314,
-    "budgetText": "1,000円",
-    "openHoursText": "10:00〜21:00（土曜〜22:00）",
-    "bestTimeSlots": [
-      "afternoon",
-      "evening",
-      "night"
-    ],
-    "tags": [
-      "couple",
-      "friends",
-      "solo",
-      "walk_view",
-      "night_view",
-      "indoor_play",
-      "culture",
-      "popular",
-      "indoor",
-      "budget_2000",
-      "budget_any",
-      "night_indoor_deck",
-      "night_classic",
-      "culture_aquarium"
-    ],
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Yokohama_Landmark_Tower_202207.jpg/960px-Yokohama_Landmark_Tower_202207.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "externalUrl": "https://www.yokohama-landmark.jp/skygarden/",
-    "address": "神奈川県横浜市西区みなとみらい2-2-1"
-  },
-  {
     "id": "spot_yokohama_motomachi",
     "name": "横浜元町ショッピングストリート",
     "area": "yokohama",
@@ -396,7 +361,7 @@
     "lat": 35.4638,
     "lng": 139.6231,
     "budgetText": "無料〜2,000円",
-    "openHoursText": "10:00〜22:00（フロアにより異なる）",
+    "openHoursText": "10:00〜24:00（フロアにより異なる）",
     "bestTimeSlots": [
       "afternoon",
       "evening",
@@ -798,7 +763,7 @@
     "description": "渋谷スクランブルスクエア屋上229mから東京タワーや富士山まで見渡す、圧倒的開放感の展望台。",
     "lat": 35.6585,
     "lng": 139.7023,
-    "budgetText": "2,200円〜2,500円",
+    "budgetText": "2,700円〜3,700円",
     "openHoursText": "10:00〜22:30（最終入場21:20）",
     "bestTimeSlots": [
       "afternoon",
@@ -863,7 +828,7 @@
     "lat": 35.6852,
     "lng": 139.7101,
     "budgetText": "500円",
-    "openHoursText": "9:00〜16:30（月曜休園・季節により〜18:00）",
+    "openHoursText": "9:00〜16:30（月曜休園・季節により〜19:00）",
     "bestTimeSlots": [
       "morning",
       "afternoon"
