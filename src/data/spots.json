@@ -27,7 +27,11 @@
       "free",
       "budget_free",
       "bench",
-      "midnight"
+      "midnight",
+      "night_outdoor_bench",
+      "night_free_view",
+      "park_water_bench",
+      "park_lawn"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Rinkoh_Park_01.jpg/960px-Rinkoh_Park_01.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "神奈川県横浜市西区みなとみらい1-1-1"
@@ -58,7 +62,11 @@
       "outdoor",
       "free",
       "budget_free",
-      "midnight"
+      "midnight",
+      "night_outdoor_bench",
+      "night_free_view",
+      "night_classic",
+      "park_water_bench"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Osanbashi_Pier.jpg/960px-Osanbashi_Pier.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://osanbashi.jp/",
@@ -92,7 +100,10 @@
       "free",
       "budget_free",
       "bench",
-      "midnight"
+      "midnight",
+      "night_outdoor_bench",
+      "night_free_view",
+      "park_water_bench"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Zounohana_pier_%28Port_of_Yokohama%29.JPG/960px-Zounohana_pier_%28Port_of_Yokohama%29.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "神奈川県横浜市中区海岸通1丁目"
@@ -125,7 +136,10 @@
       "outdoor",
       "free",
       "budget_free",
-      "browse"
+      "browse",
+      "night_classic",
+      "stroll_classic",
+      "browse_mall"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Yokohama_Red_Brick_Warehouse_2012.JPG/960px-Yokohama_Red_Brick_Warehouse_2012.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.yokohama-akarenga.jp/",
@@ -160,7 +174,10 @@
       "free",
       "budget_free",
       "bench",
-      "midnight"
+      "midnight",
+      "park_water_bench",
+      "park_lawn",
+      "stroll_classic"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/YamashitakoenJP14Apr05.jpg/960px-YamashitakoenJP14Apr05.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "神奈川県横浜市中区山下町279"
@@ -190,7 +207,10 @@
       "outdoor",
       "free",
       "budget_free",
-      "bench"
+      "bench",
+      "night_outdoor_bench",
+      "night_free_view",
+      "park_lawn"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Harbor_View_Park_%28Yokohama%29_Observation_deck.jpg/960px-Harbor_View_Park_%28Yokohama%29_Observation_deck.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "神奈川県横浜市中区山手町114"
@@ -222,7 +242,10 @@
       "outdoor",
       "free",
       "budget_free",
-      "midnight"
+      "midnight",
+      "night_classic",
+      "night_free_view",
+      "stroll_classic"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Kisyamichi.jpg/960px-Kisyamichi.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "神奈川県横浜市中区新港2"
@@ -255,7 +278,11 @@
       "less_crowded",
       "free",
       "budget_free",
-      "bench"
+      "bench",
+      "park_water_bench",
+      "browse_terrace",
+      "browse_mall",
+      "stroll_trendy"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/BAY_QUARTER_YOKOHAMA_01.JPG/960px-BAY_QUARTER_YOKOHAMA_01.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.yokohama-bayquarter.com/",
@@ -288,7 +315,10 @@
       "popular",
       "indoor",
       "budget_2000",
-      "budget_any"
+      "budget_any",
+      "night_indoor_deck",
+      "night_classic",
+      "culture_aquarium"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Yokohama_Landmark_Tower_202207.jpg/960px-Yokohama_Landmark_Tower_202207.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.yokohama-landmark.jp/skygarden/",
@@ -321,7 +351,10 @@
       "popular",
       "outdoor",
       "free",
-      "budget_free"
+      "budget_free",
+      "stroll_trendy",
+      "stroll_classic",
+      "browse_mall"
     ],
     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/Yokohama_motomachi_phoenix_arch.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
     "address": "神奈川県横浜市中区元町"
@@ -351,7 +384,8 @@
       "outdoor",
       "free",
       "budget_free",
-      "midnight"
+      "midnight",
+      "stroll_retro"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Horeca_steegje_in_Nogech%C5%8D_bij_nacht%2C_-7_april_2019.jpg/960px-Horeca_steegje_in_Nogech%C5%8D_bij_nacht%2C_-7_april_2019.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "神奈川県横浜市中区宮川町1-1"
@@ -383,7 +417,10 @@
       "popular",
       "indoor",
       "budget_2000",
-      "budget_any"
+      "budget_any",
+      "game_board",
+      "game_active",
+      "browse_mall"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/AsoBuild_01.jpg/960px-AsoBuild_01.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://asobuild.com/",
@@ -414,7 +451,11 @@
       "popular",
       "indoor",
       "budget_2000",
-      "budget_any"
+      "budget_any",
+      "game_active",
+      "game_arcade",
+      "browse_mall",
+      "browse_terrace"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Yokohama_World_Porters_on_23rd_June_2024.jpg/960px-Yokohama_World_Porters_on_23rd_June_2024.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.yim.co.jp/",
@@ -446,7 +487,8 @@
       "indoor",
       "budget_2000",
       "budget_any",
-      "midnight"
+      "midnight",
+      "culture_movie"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Hulic_Minatomirai_2017-03_%28Colette_Mare%29.jpg/960px-Hulic_Minatomirai_2017-03_%28Colette_Mare%29.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://tjoy.jp/yokohama_burg13",
@@ -480,7 +522,11 @@
       "indoor",
       "free",
       "budget_free",
-      "budget_2000"
+      "budget_2000",
+      "browse_mall",
+      "browse_terrace",
+      "browse_books",
+      "park_rooftop"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/MARK_IS_minatomirai_5.jpg/960px-MARK_IS_minatomirai_5.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.mec-markis.jp/mm/",
@@ -509,7 +555,8 @@
       "less_crowded",
       "indoor",
       "budget_free",
-      "budget_2000"
+      "budget_2000",
+      "culture_art"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Yokohama_Museum_of_Art_2009.jpg/960px-Yokohama_Museum_of_Art_2009.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://yokohama.art.museum/",
@@ -542,7 +589,11 @@
       "less_crowded",
       "free",
       "budget_free",
-      "bench"
+      "bench",
+      "park_rooftop",
+      "night_free_view",
+      "night_outdoor_bench",
+      "browse_terrace"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Yokohama-station-NEWoMan-CIAL.jpg/960px-Yokohama-station-NEWoMan-CIAL.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "神奈川県横浜市西区南幸1-1-1 JR横浜タワー12F"
@@ -573,7 +624,10 @@
       "indoor",
       "budget_2000",
       "budget_any",
-      "midnight"
+      "midnight",
+      "game_active",
+      "game_arcade",
+      "game_karaoke"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Yokohama_Station_20240630.jpg/960px-Yokohama_Station_20240630.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "神奈川県横浜市西区南幸2-8-16"
@@ -606,7 +660,12 @@
       "outdoor",
       "free",
       "budget_free",
-      "bench"
+      "bench",
+      "park_rooftop",
+      "park_lawn",
+      "night_outdoor_bench",
+      "night_free_view",
+      "browse_terrace"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/MIYASHITA_PARK_2025%E5%B9%B41%E6%9C%8822%E6%97%A5%E3%81%AE%E6%B8%8B%E8%B0%B7_202501221307_IMG_2538.jpg/960px-MIYASHITA_PARK_2025%E5%B9%B41%E6%9C%8822%E6%97%A5%E3%81%AE%E6%B8%8B%E8%B0%B7_202501221307_IMG_2538.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.miyashita-park.tokyo/",
@@ -637,7 +696,8 @@
       "outdoor",
       "free",
       "budget_free",
-      "bench"
+      "bench",
+      "park_lawn"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Mainstreet_Yoyogipark.JPG/960px-Mainstreet_Yoyogipark.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "東京都渋谷区代々木神園町2-1"
@@ -664,7 +724,8 @@
       "less_crowded",
       "outdoor",
       "free",
-      "budget_free"
+      "budget_free",
+      "stroll_trendy"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/NHK_ENTERPRISES.jpg/960px-NHK_ENTERPRISES.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "東京都渋谷区神山町周辺"
@@ -696,7 +757,10 @@
       "indoor",
       "free",
       "budget_free",
-      "budget_2000"
+      "budget_2000",
+      "browse_books",
+      "stroll_trendy",
+      "culture_art"
     ],
     "imageUrl": null,
     "externalUrl": "https://store.tsite.jp/daikanyama/",
@@ -729,7 +793,11 @@
       "indoor",
       "free",
       "budget_free",
-      "budget_2000"
+      "budget_2000",
+      "browse_mall",
+      "browse_terrace",
+      "culture_art",
+      "game_board"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Shibuya_Parco_2020.jpg/960px-Shibuya_Parco_2020.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://shibuya.parco.jp/",
@@ -758,7 +826,10 @@
       "night_view",
       "popular",
       "outdoor",
-      "budget_any"
+      "budget_any",
+      "night_classic",
+      "night_outdoor_bench",
+      "culture_aquarium"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/SHIBUYA_SCRAMBLE_SQUARE_East_Tower.jpg/960px-SHIBUYA_SCRAMBLE_SQUARE_East_Tower.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.shibuya-scramble-square.com/sky/",
@@ -791,7 +862,9 @@
       "less_crowded",
       "indoor",
       "free",
-      "budget_free"
+      "budget_free",
+      "night_indoor_deck",
+      "night_free_view"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Tokyo_Metropolitan_Government_Building_No.1_200908.jpg/960px-Tokyo_Metropolitan_Government_Building_No.1_200908.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "東京都新宿区西新宿2-8-1"
@@ -821,7 +894,8 @@
       "less_crowded",
       "outdoor",
       "budget_2000",
-      "bench"
+      "bench",
+      "park_lawn"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG/960px-Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "東京都新宿区内藤町11"
@@ -852,7 +926,8 @@
       "indoor",
       "budget_2000",
       "budget_any",
-      "midnight"
+      "midnight",
+      "culture_movie"
     ],
     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1a/%E3%83%9E%E3%83%AB%E3%82%A4%E3%82%B7%E3%83%86%E3%82%A31%E6%96%B0%E5%AE%BF_2007.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
     "externalUrl": "https://tjoy.jp/shinjuku_wald9",
@@ -885,7 +960,10 @@
       "budget_free",
       "budget_2000",
       "budget_any",
-      "midnight"
+      "midnight",
+      "game_arcade",
+      "game_board",
+      "culture_movie"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Tokyu_Kabukicho_Tower_2.jpg/960px-Tokyu_Kabukicho_Tower_2.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "東京都新宿区歌舞伎町1-29-1"
@@ -917,7 +995,8 @@
       "outdoor",
       "free",
       "budget_free",
-      "bench"
+      "bench",
+      "park_lawn"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Minami_ikebukuro_kouen.jpg/960px-Minami_ikebukuro_kouen.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "東京都豊島区南池袋2-21-1"
@@ -950,7 +1029,10 @@
       "indoor",
       "budget_2000",
       "budget_any",
-      "bench"
+      "bench",
+      "night_indoor_deck",
+      "culture_aquarium",
+      "park_rooftop"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Sunshine_60.JPG/960px-Sunshine_60.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://sunshinecity.jp/observatory/",
@@ -983,7 +1065,8 @@
       "indoor",
       "free",
       "budget_free",
-      "budget_2000"
+      "budget_2000",
+      "browse_books"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Junkudo-Bookstore-Ikebukuro-01.jpg/960px-Junkudo-Bookstore-Ikebukuro-01.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "東京都豊島区南池袋2-15-5"
@@ -1016,7 +1099,11 @@
       "free",
       "budget_free",
       "bench",
-      "midnight"
+      "midnight",
+      "night_outdoor_bench",
+      "night_free_view",
+      "night_classic",
+      "park_water_bench"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Odaiba_Seashore_Park.jpg/960px-Odaiba_Seashore_Park.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "東京都港区台場1-4"
@@ -1049,7 +1136,10 @@
       "free",
       "budget_free",
       "bench",
-      "midnight"
+      "midnight",
+      "night_outdoor_bench",
+      "night_free_view",
+      "park_water_bench"
     ],
     "imageUrl": null,
     "address": "東京都江東区豊洲6-1"
@@ -1079,7 +1169,11 @@
       "popular",
       "indoor",
       "budget_2000",
-      "budget_any"
+      "budget_any",
+      "game_active",
+      "game_arcade",
+      "game_karaoke",
+      "browse_mall"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Diver-City_Tokyo_as_see_from_FCG_Building.jpg/960px-Diver-City_Tokyo_as_see_from_FCG_Building.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "東京都江東区青海1-1-10"
@@ -1111,7 +1205,11 @@
       "outdoor",
       "free",
       "budget_free",
-      "bench"
+      "bench",
+      "park_rooftop",
+      "night_outdoor_bench",
+      "night_free_view",
+      "browse_terrace"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/JP-Tower-01.jpg/960px-JP-Tower-01.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://marunouchi.jp-kitte.jp/",
@@ -1144,7 +1242,9 @@
       "indoor",
       "free",
       "budget_free",
-      "budget_2000"
+      "budget_2000",
+      "browse_books",
+      "stroll_trendy"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Nippon_Life_Insurance_Company%2CMarunouchi.JPG/960px-Nippon_Life_Insurance_Company%2CMarunouchi.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "address": "東京都千代田区丸の内1-6-4 丸の内オアゾ1F〜4F"

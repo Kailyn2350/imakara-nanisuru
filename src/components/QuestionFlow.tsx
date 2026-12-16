@@ -15,9 +15,9 @@ export const QuestionFlow: React.FC = () => {
 
   if (!currentQuestion) return null;
 
-  // Branch C는 총 4단계, Branch A/B는 총 5단계
-  const isBranchC = answers.some((a) => a.tag === 'indoor_play');
-  const totalSteps = isBranchC ? 4 : 5;
+  // Branch A는 6단계(세부 장르/스타일 포함), Branch B/C는 5단계
+  const isBranchA = answers.some((a) => a.tag === 'food_drink');
+  const totalSteps = isBranchA ? 6 : 5;
   const currentStep = Math.min(answers.length + 1, totalSteps);
   const progressPercent = Math.round((currentStep / totalSteps) * 100);
 

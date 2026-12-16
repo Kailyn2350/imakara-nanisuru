@@ -26,6 +26,8 @@ interface HotPepperShop {
   open?: string;
   private_room?: string;
   midnight?: string;
+  free_drink?: string;
+  free_food?: string;
   photo?: {
     pc?: { l?: string; m?: string };
     mobile?: { l?: string };
@@ -106,6 +108,24 @@ function normalizeHotPepperShop(
   if (shop.midnight && shop.midnight.includes('営業')) {
     tags.push('midnight');
   }
+  if (shop.free_drink && shop.free_drink.includes('あり')) {
+    tags.push('nomihodai');
+  }
+  if (shop.free_food && shop.free_food.includes('あり')) {
+    tags.push('tabehodai');
+  }
+  if (/韓国|焼肉|ホルモン|サムギョプサル/.test(`${genreName} ${catchText}`)) {
+    tags.push('cuisine_korean_yakiniku');
+  }
+  if (/中華|ラーメン|餃子/.test(`${genreName} ${catchText}`)) {
+    tags.push('cuisine_chinese_ramen');
+  }
+  if (/イタリアン|フレンチ|ビストロ|洋食/.test(`${genreName} ${catchText}`)) {
+    tags.push('cuisine_italian');
+  }
+  if (/和食|寿司|海鮮|天ぷら/.test(`${genreName} ${catchText}`)) {
+    tags.push('cuisine_japanese');
+  }
 
   return {
     id: `hp_${shop.id}`,
@@ -130,7 +150,7 @@ function normalizeHotPepperShop(
 function buildHotPepperParams(
   req: RecommendRequest,
   apiKey: string,
-  options: { includePrivateRoom: boolean; includeMidnight: boolean }
+  options: { includePrivateRoom: boolean; includeMidnight: boolean; includeKeyword: boolean }
 ): URLSearchParams {
   const params = new URLSearchParams({
     key: apiKey,
@@ -142,9 +162,28 @@ function buildHotPepperParams(
   });
 
   const tags = new Set(req.selectedTags || []);
-  if (tags.has('cafe')) params.set('genre', 'G014');
-  else if (tags.has('bar')) params.set('genre', 'G012');
+
+  if (tags.has('cuisine_japanese')) params.set('genre', 'G004');
+  else if (tags.has('cuisine_korean_yakiniku')) params.set('genre', 'G008,G017');
+  else if (tags.has('cuisine_italian')) params.set('genre', 'G006');
+  else if (tags.has('cuisine_chinese_ramen')) params.set('genre', 'G007,G013');
+  else if (tags.has('cafe')) params.set('genre', 'G014');
+  else if (tags.has('bar_wine') || tags.has('bar_beer')) params.set('genre', 'G002,G012');
+  else if (tags.has('bar')) params.set('genre', 'G012,G002');
   else if (tags.has('izakaya')) params.set('genre', 'G001');
+
+  if (tags.has('nomihodai')) params.set('free_drink', '1');
+  if (tags.has('tabehodai')) params.set('free_food', '1');
+
+  if (options.includeKeyword) {
+    if (tags.has('cafe_sweets')) params.set('keyword', 'スイーツ');
+    else if (tags.has('cafe_night')) params.set('keyword', '夜カフェ');
+    else if (tags.has('bar_beer')) params.set('keyword', 'ビール');
+    else if (tags.has('bar_wine')) params.set('keyword', 'ワイン');
+    else if (tags.has('bar_second_stop') || tags.has('izakaya_light')) params.set('keyword', '2軒目');
+    else if (tags.has('izakaya_beer')) params.set('keyword', '焼き鳥');
+    else if (tags.has('izakaya_sake')) params.set('keyword', '日本酒');
+  }
 
   if (tags.has('budget_1500')) params.set('budget', 'B001');
   else if (tags.has('budget_3000')) params.set('budget', 'B002');
@@ -152,7 +191,7 @@ function buildHotPepperParams(
 
   if (
     options.includePrivateRoom &&
-    (tags.has('quiet') || tags.has('less_crowded') || tags.has('hidden'))
+    (tags.has('private_room') || tags.has('quiet') || tags.has('less_crowded') || tags.has('hidden'))
   ) {
     params.set('private_room', '1');
   }
@@ -203,6 +242,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     const params = buildHotPepperParams(body, apiKey, {
       includePrivateRoom: true,
       includeMidnight: true,
+      includeKeyword: true,
     });
 
     const firstRes = await fetch(`${HOTPEPPER_ENDPOINT}?${params.toString()}`);
@@ -213,11 +253,15 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
     let shops = firstJson.results?.shop ?? [];
     let fallbackUsed = false;
 
-    if (shops.length < 5 && (params.has('private_room') || params.has('midnight'))) {
+    if (
+      shops.length < 5 &&
+      (params.has('keyword') || params.has('private_room') || params.has('midnight'))
+    ) {
       fallbackUsed = true;
       const relaxedParams = buildHotPepperParams(body, apiKey, {
         includePrivateRoom: false,
         includeMidnight: false,
+        includeKeyword: false,
       });
       const retryRes = await fetch(`${HOTPEPPER_ENDPOINT}?${relaxedParams.toString()}`);
       if (retryRes.ok) {

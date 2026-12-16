@@ -5,7 +5,7 @@
       "id": "q1_companion",
       "stepGroup": "companion",
       "title": "今、だれといますか？",
-      "subtitle": "シーンに合う雰囲気を選びます",
+      "subtitle": "シーンにぴったりの雰囲気を選びます",
       "options": [
         {
           "id": "opt_couple",
@@ -17,10 +17,18 @@
         },
         {
           "id": "opt_friends",
-          "label": "友達と",
+          "label": "友達と（2〜3人）",
           "subLabel": "気軽に楽しく・おしゃべり",
           "emoji": "👯",
           "tag": "friends",
+          "nextQuestionId": "q2_intent"
+        },
+        {
+          "id": "opt_group",
+          "label": "グループ・複数人",
+          "subLabel": "わいわい盛り上がりたい",
+          "emoji": "🎉",
+          "tag": "group",
           "nextQuestionId": "q2_intent"
         },
         {
@@ -42,7 +50,7 @@
         {
           "id": "opt_food_drink",
           "label": "食べる・飲む",
-          "subLabel": "カフェ・バー・居酒屋・ごはん",
+          "subLabel": "カフェ・バー・居酒屋・各国料理・食べ飲み放題",
           "emoji": "🍽️",
           "tag": "food_drink",
           "nextQuestionId": "q3_a_food_type"
@@ -50,7 +58,7 @@
         {
           "id": "opt_walk_view",
           "label": "歩く・夜景・景色",
-          "subLabel": "海辺・公園・展望・街ブラ",
+          "subLabel": "室内展望・海辺ベンチ・公園・レトロ街ブラ",
           "emoji": "🌃",
           "tag": "walk_view",
           "nextQuestionId": "q3_b_walk_type"
@@ -58,87 +66,264 @@
         {
           "id": "opt_indoor_play",
           "label": "室内で遊ぶ・休む",
-          "subLabel": "ゲーム・映画・展示・書店",
+          "subLabel": "カラオケ・映画・美術館・書店・ゲーム",
           "emoji": "🎮",
           "tag": "indoor_play",
           "nextQuestionId": "q3_c_indoor_type"
         }
       ]
     },
+
     "q3_a_food_type": {
       "id": "q3_a_food_type",
       "stepGroup": "detail",
-      "title": "どんなお店がいい？",
-      "subtitle": "今のテンションに近いジャンル",
+      "title": "どんなジャンルがいい？",
+      "subtitle": "次の質問でさらに細かく絞り込みます",
       "options": [
         {
           "id": "opt_cafe",
           "label": "カフェ・スイーツ",
-          "subLabel": "コーヒーや甘いもので一息",
+          "subLabel": "コーヒー・甘いもの・夜カフェ",
           "emoji": "☕",
           "tag": "cafe",
-          "nextQuestionId": "q4_a_mood"
+          "nextQuestionId": "q4_a_cafe_style"
         },
         {
           "id": "opt_bar",
-          "label": "軽く一杯・バー",
-          "subLabel": "カクテルやワインで2軒目にも",
+          "label": "軽く一杯・バー・2軒目",
+          "subLabel": "カクテル・ワイン・クラフトビール",
           "emoji": "🍸",
           "tag": "bar",
-          "nextQuestionId": "q4_a_mood"
+          "nextQuestionId": "q4_a_bar_style"
         },
         {
           "id": "opt_izakaya",
           "label": "居酒屋",
-          "subLabel": "おつまみとお酒でわいわい",
+          "subLabel": "飲み放題・ビール＆焼き鳥・日本酒・2軒目",
           "emoji": "🍺",
           "tag": "izakaya",
-          "nextQuestionId": "q4_a_mood"
+          "nextQuestionId": "q4_a_izakaya_style"
         },
         {
           "id": "opt_meal",
           "label": "しっかり食事",
-          "subLabel": "お腹を満たすメインごはん",
+          "subLabel": "和食・韓国・焼肉・イタリアン・中華・食べ放題",
           "emoji": "🍛",
           "tag": "meal",
-          "nextQuestionId": "q4_a_mood"
+          "nextQuestionId": "q4_a_meal_cuisine"
         }
       ]
     },
-    "q4_a_mood": {
-      "id": "q4_a_mood",
-      "stepGroup": "mood",
-      "title": "雰囲気の好みは？",
-      "subtitle": "居心地の良さで絞ります",
+    "q4_a_cafe_style": {
+      "id": "q4_a_cafe_style",
+      "stepGroup": "detail",
+      "title": "カフェでどんな時間を過ごしたい？",
+      "subtitle": "今の気分に一番近いスタイル",
       "options": [
         {
+          "id": "opt_cafe_coffee",
+          "label": "美味しいコーヒーでゆったり話す",
+          "subLabel": "焙煎カフェ・落ち着くソファ席",
+          "emoji": "🫘",
+          "tag": "cafe_coffee",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_cafe_sweets",
+          "label": "ケーキ・パフェなど甘いもの重視",
+          "subLabel": "デザート・スイーツでリフレッシュ",
+          "emoji": "🍰",
+          "tag": "cafe_sweets",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_cafe_night",
+          "label": "夜カフェ・軽くお酒もOKな店",
+          "subLabel": "ごはん後の2軒目カフェにも",
+          "emoji": "🌙",
+          "tag": "cafe_night",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_cafe_work",
+          "label": "静かに読書・ひとり休憩",
+          "subLabel": "長居しやすい落ち着いた空間",
+          "emoji": "📖",
+          "tag": "cafe_work",
+          "nextQuestionId": "q5_a_mood"
+        }
+      ]
+    },
+    "q4_a_bar_style": {
+      "id": "q4_a_bar_style",
+      "stepGroup": "detail",
+      "title": "どんなお酒・飲み方がいい？",
+      "subtitle": "バーのタイプを選びます",
+      "options": [
+        {
+          "id": "opt_bar_cocktail",
+          "label": "カクテル・ウイスキーをじっくり",
+          "subLabel": "ムード満点のオーセンティック系",
+          "emoji": "🥃",
+          "tag": "bar_cocktail",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_bar_wine",
+          "label": "ワイン＆おしゃれバル",
+          "subLabel": "タパスやチーズと一緒に",
+          "emoji": "🍷",
+          "tag": "bar_wine",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_bar_beer",
+          "label": "クラフトビール・ビアバー",
+          "subLabel": "種類豊富なビールを楽しむ",
+          "emoji": "🍻",
+          "tag": "bar_beer",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_bar_second",
+          "label": "2軒目にサクッと単品で軽く",
+          "subLabel": "1〜2杯だけ気軽に寄れるお店",
+          "emoji": "🥂",
+          "tag": "bar_second_stop",
+          "nextQuestionId": "q5_a_mood"
+        }
+      ]
+    },
+    "q4_a_izakaya_style": {
+      "id": "q4_a_izakaya_style",
+      "stepGroup": "detail",
+      "title": "居酒屋での飲み方・気分は？",
+      "subtitle": "飲み放題から2軒目の軽飲みまで",
+      "options": [
+        {
+          "id": "opt_iz_nomihodai",
+          "label": "飲み放題でしっかり飲みたい！",
+          "subLabel": "コスパよく何杯でも楽しむ",
+          "emoji": "🍺",
+          "tag": "nomihodai",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_iz_beer",
+          "label": "ビール・ハイボール × 焼き鳥・揚げ物",
+          "subLabel": "王道の大衆・炭火焼き系",
+          "emoji": "🍢",
+          "tag": "izakaya_beer",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_iz_sake",
+          "label": "日本酒・焼酎 × 海鮮・お刺身",
+          "subLabel": "美味しい魚としっとり和の肴",
+          "emoji": "🍶",
+          "tag": "izakaya_sake",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_iz_light",
+          "label": "2軒目・単品で軽くつまみたい",
+          "subLabel": "お腹はいっぱい、あと少しだけ",
+          "emoji": "🫒",
+          "tag": "izakaya_light",
+          "nextQuestionId": "q5_a_mood"
+        }
+      ]
+    },
+    "q4_a_meal_cuisine": {
+      "id": "q4_a_meal_cuisine",
+      "stepGroup": "detail",
+      "title": "今食べたい料理ジャンルは？",
+      "subtitle": "お腹の空き具合や気分で選んでください",
+      "options": [
+        {
+          "id": "opt_meal_jp",
+          "label": "和食・海鮮・寿司・天ぷら",
+          "subLabel": "ほっと落ち着く日本の味",
+          "emoji": "🍣",
+          "tag": "cuisine_japanese",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_meal_kr",
+          "label": "韓国料理・焼肉・サムギョプサル",
+          "subLabel": "旨辛・お肉でテンション上げる",
+          "emoji": "🥩",
+          "tag": "cuisine_korean_yakiniku",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_meal_it",
+          "label": "イタリアン・洋食・ビストロ",
+          "subLabel": "パスタ・ピザ・おしゃれディナー",
+          "emoji": "🍝",
+          "tag": "cuisine_italian",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_meal_cn",
+          "label": "中華・ラーメン・餃子",
+          "subLabel": "ガッツリ満足・町中華も",
+          "emoji": "🥟",
+          "tag": "cuisine_chinese_ramen",
+          "nextQuestionId": "q5_a_mood"
+        },
+        {
+          "id": "opt_meal_tabe",
+          "label": "食べ放題で思いっきり満腹！",
+          "subLabel": "お腹ペコペコ・ビュッフェや焼肉食べ放題",
+          "emoji": "🍖",
+          "tag": "tabehodai",
+          "nextQuestionId": "q5_a_mood"
+        }
+      ]
+    },
+    "q5_a_mood": {
+      "id": "q5_a_mood",
+      "stepGroup": "mood",
+      "title": "お店の雰囲気・席のこだわりは？",
+      "subtitle": "居心地の良さで絞り込みます",
+      "options": [
+        {
+          "id": "opt_private_room",
+          "label": "個室・半個室でゆっくり",
+          "subLabel": "周りを気にせず話したい",
+          "emoji": "🚪",
+          "tag": "private_room",
+          "nextQuestionId": "q6_a_budget"
+        },
+        {
           "id": "opt_quiet",
-          "label": "静かで落ち着いた場所",
-          "subLabel": "ゆっくり話せる・長居しやすい",
+          "label": "静かで落ち着いた隠れ家",
+          "subLabel": "大人っぽい・長居しやすい",
           "emoji": "🕯️",
           "tag": "quiet",
-          "nextQuestionId": "q5_a_budget"
+          "nextQuestionId": "q6_a_budget"
         },
         {
           "id": "opt_lively",
-          "label": "賑やかで気軽な場所",
-          "subLabel": "入りやすくて明るい雰囲気",
+          "label": "賑やかで気軽に入りやすい",
+          "subLabel": "明るく活気のある雰囲気",
           "emoji": "✨",
           "tag": "lively",
-          "nextQuestionId": "q5_a_budget"
+          "nextQuestionId": "q6_a_budget"
         },
         {
-          "id": "opt_hidden",
-          "label": "隠れ家・プライベート感",
-          "subLabel": "個室や人目の少ない穴場系",
-          "emoji": "🚪",
-          "tag": "hidden",
-          "nextQuestionId": "q5_a_budget"
+          "id": "opt_counter",
+          "label": "カウンター席・ふらっと気軽",
+          "subLabel": "1〜2人で横並び・サクッと立ち寄り",
+          "emoji": "🪑",
+          "tag": "counter_ok",
+          "nextQuestionId": "q6_a_budget"
         }
       ]
     },
-    "q5_a_budget": {
-      "id": "q5_a_budget",
+    "q6_a_budget": {
+      "id": "q6_a_budget",
       "stepGroup": "budget",
       "title": "1人あたりの予算は？",
       "subtitle": "これをもとに今行けるお店を探します",
@@ -177,12 +362,21 @@
         }
       ]
     },
+
     "q3_b_walk_type": {
       "id": "q3_b_walk_type",
       "stepGroup": "detail",
-      "title": "どこを歩きたい・見たい？",
-      "subtitle": "今の気分に合うロケーション",
+      "title": "どんな景色・歩き方がいい？",
+      "subtitle": "次の質問でさらに細かく選びます",
       "options": [
+        {
+          "id": "opt_night_view",
+          "label": "夜景・展望スポット",
+          "subLabel": "室内展望台・屋外デッキ・無料夜景",
+          "emoji": "✨",
+          "tag": "night_view",
+          "nextQuestionId": "q4_b_night_style"
+        },
         {
           "id": "opt_waterside",
           "label": "海・川沿いを散歩",
@@ -194,26 +388,122 @@
         {
           "id": "opt_park_bench",
           "label": "公園・ベンチで一休み",
-          "subLabel": "座ってのんびりおしゃべり",
+          "subLabel": "芝生・海辺ベンチ・屋上公園",
           "emoji": "🌳",
           "tag": "park_bench",
-          "nextQuestionId": "q4_b_crowd"
-        },
-        {
-          "id": "opt_night_view",
-          "label": "夜景・展望スポット",
-          "subLabel": "きれいな景色を眺める",
-          "emoji": "✨",
-          "tag": "night_view",
-          "nextQuestionId": "q4_b_crowd"
+          "nextQuestionId": "q4_b_park_style"
         },
         {
           "id": "opt_stroll",
           "label": "街ブラ・商店街散策",
-          "subLabel": "路地や街並みをぶらぶら",
+          "subLabel": "レトロ横丁・おしゃれ裏通り・定番散策",
           "emoji": "🏮",
           "tag": "stroll",
-          "nextQuestionId": "q4_b_crowd"
+          "nextQuestionId": "q4_b_stroll_style"
+        }
+      ]
+    },
+    "q4_b_night_style": {
+      "id": "q4_b_night_style",
+      "stepGroup": "detail",
+      "title": "夜景はどんなスタイルで見たい？",
+      "subtitle": "天候や寒さに合わせて選べます",
+      "options": [
+        {
+          "id": "opt_night_indoor",
+          "label": "室内展望フロア（雨・寒さOK）",
+          "subLabel": "高層ビルから快適にパノラマ鑑賞",
+          "emoji": "🏙️",
+          "tag": "night_indoor_deck",
+          "nextQuestionId": "q5_b_distance"
+        },
+        {
+          "id": "opt_night_bench",
+          "label": "屋外のベンチ・デッキで風を感じる",
+          "subLabel": "座ってゆっくり語らえる開放空間",
+          "emoji": "🪑",
+          "tag": "night_outdoor_bench",
+          "nextQuestionId": "q5_b_distance"
+        },
+        {
+          "id": "opt_night_free",
+          "label": "無料でサクッと見れる穴場夜景",
+          "subLabel": "お金をかけずに静かに楽しむ",
+          "emoji": "🆓",
+          "tag": "night_free_view",
+          "nextQuestionId": "q5_b_distance"
+        },
+        {
+          "id": "opt_night_classic",
+          "label": "ライトアップ・定番の映えスポット",
+          "subLabel": "写真映えする華やかなロケーション",
+          "emoji": "📸",
+          "tag": "night_classic",
+          "nextQuestionId": "q5_b_distance"
+        }
+      ]
+    },
+    "q4_b_park_style": {
+      "id": "q4_b_park_style",
+      "stepGroup": "detail",
+      "title": "どんな公園・ベンチがいい？",
+      "subtitle": "過ごし方に合わせて選びます",
+      "options": [
+        {
+          "id": "opt_park_water",
+          "label": "海・水辺が見える開放的ベンチ",
+          "subLabel": "波や港を眺めながらまったり",
+          "emoji": "🌊",
+          "tag": "park_water_bench",
+          "nextQuestionId": "q5_b_distance"
+        },
+        {
+          "id": "opt_park_lawn",
+          "label": "芝生・緑に囲まれてのんびり",
+          "subLabel": "テイクアウト片手にリラックス",
+          "emoji": "🌿",
+          "tag": "park_lawn",
+          "nextQuestionId": "q5_b_distance"
+        },
+        {
+          "id": "opt_park_rooftop",
+          "label": "都会の屋上テラス・空中公園",
+          "subLabel": "駅近でおしゃれに一休み",
+          "emoji": "🌇",
+          "tag": "park_rooftop",
+          "nextQuestionId": "q5_b_distance"
+        }
+      ]
+    },
+    "q4_b_stroll_style": {
+      "id": "q4_b_stroll_style",
+      "stepGroup": "detail",
+      "title": "どんな街の雰囲気が好き？",
+      "subtitle": "歩きたいエリアのテイスト",
+      "options": [
+        {
+          "id": "opt_stroll_retro",
+          "label": "昭和レトロな路地・横丁・商店街",
+          "subLabel": "ディープでノスタルジックな散歩",
+          "emoji": "🏮",
+          "tag": "stroll_retro",
+          "nextQuestionId": "q5_b_distance"
+        },
+        {
+          "id": "opt_stroll_trendy",
+          "label": "おしゃれな裏通り・雑貨や本屋巡り",
+          "subLabel": "人混みを少し外した大人ストリート",
+          "emoji": "🛍️",
+          "tag": "stroll_trendy",
+          "nextQuestionId": "q5_b_distance"
+        },
+        {
+          "id": "opt_stroll_classic",
+          "label": "王道の観光エリア・華やかな通り",
+          "subLabel": "歩いてるだけでワクワクする定番",
+          "emoji": "✨",
+          "tag": "stroll_classic",
+          "nextQuestionId": "q5_b_distance"
         }
       ]
     },
@@ -249,8 +539,8 @@
       "options": [
         {
           "id": "opt_dist_10",
-          "label": "近い場所（徒歩10分以内）",
-          "subLabel": "すぐ着くところ優先",
+          "label": "すぐ近く（徒歩10分以内）",
+          "subLabel": "サクッと着くところ優先",
           "emoji": "👟",
           "tag": "dist_10",
           "nextQuestionId": null
@@ -265,6 +555,7 @@
         }
       ]
     },
+
     "q3_c_indoor_type": {
       "id": "q3_c_indoor_type",
       "stepGroup": "detail",
@@ -273,32 +564,136 @@
       "options": [
         {
           "id": "opt_game",
-          "label": "ゲーム・ボドゲ・ダーツ",
-          "subLabel": "盛り上がるエンタメ系",
+          "label": "わいわい遊ぶ・エンタメ",
+          "subLabel": "カラオケ・ダーツ・ボウリング・ゲーセン",
           "emoji": "🎯",
           "tag": "game",
-          "nextQuestionId": "q4_c_budget"
+          "nextQuestionId": "q4_c_game_style"
         },
         {
           "id": "opt_culture",
-          "label": "カラオケ・映画・展示",
-          "subLabel": "作品や音楽に浸る時間",
+          "label": "映画・アート・展示に浸る",
+          "subLabel": "シネコン・美術館・水族館・展望パーク",
           "emoji": "🎬",
           "tag": "culture",
-          "nextQuestionId": "q4_c_budget"
+          "nextQuestionId": "q4_c_culture_style"
         },
         {
           "id": "opt_browse",
           "label": "ショッピング・書店巡り",
-          "subLabel": "雑貨や本を眺めてブラブラ",
+          "subLabel": "大型書店・雑貨・モールでブラブラ",
           "emoji": "📚",
           "tag": "browse",
-          "nextQuestionId": "q4_c_budget"
+          "nextQuestionId": "q4_c_browse_style"
         }
       ]
     },
-    "q4_c_budget": {
-      "id": "q4_c_budget",
+    "q4_c_game_style": {
+      "id": "q4_c_game_style",
+      "stepGroup": "detail",
+      "title": "どんな遊び方がしたい？",
+      "subtitle": "今のテンションに合わせて選択",
+      "options": [
+        {
+          "id": "opt_game_active",
+          "label": "ボウリング・ダーツ・体を動かす",
+          "subLabel": "アクティブに盛り上がる",
+          "emoji": "🎳",
+          "tag": "game_active",
+          "nextQuestionId": "q5_c_budget"
+        },
+        {
+          "id": "opt_game_arcade",
+          "label": "ゲーセン・クレーンゲーム",
+          "subLabel": "30分〜サクッと気軽に遊ぶ",
+          "emoji": "🕹️",
+          "tag": "game_arcade",
+          "nextQuestionId": "q5_c_budget"
+        },
+        {
+          "id": "opt_game_karaoke",
+          "label": "カラオケ・個室でまったり",
+          "subLabel": "歌うもよし、話しながら休憩もよし",
+          "emoji": "🎤",
+          "tag": "game_karaoke",
+          "nextQuestionId": "q5_c_budget"
+        },
+        {
+          "id": "opt_game_board",
+          "label": "体験型施設・エンタメ複合ビル",
+          "subLabel": "普段と違うユニークな遊び",
+          "emoji": "🧩",
+          "tag": "game_board",
+          "nextQuestionId": "q5_c_budget"
+        }
+      ]
+    },
+    "q4_c_culture_style": {
+      "id": "q4_c_culture_style",
+      "stepGroup": "detail",
+      "title": "どんな作品・空間に浸りたい？",
+      "subtitle": "ゆったり楽しむインドア時間",
+      "options": [
+        {
+          "id": "opt_cult_movie",
+          "label": "映画・レイトショーを観る",
+          "subLabel": "夜遅くまで楽しめるシネコン",
+          "emoji": "🍿",
+          "tag": "culture_movie",
+          "nextQuestionId": "q5_c_budget"
+        },
+        {
+          "id": "opt_cult_art",
+          "label": "美術館・展示・ギャラリー",
+          "subLabel": "静かにアートを眺める大人時間",
+          "emoji": "🖼️",
+          "tag": "culture_art",
+          "nextQuestionId": "q5_c_budget"
+        },
+        {
+          "id": "opt_cult_aqua",
+          "label": "室内展望・水族館・非日常空間",
+          "subLabel": "デートにも人気の癒やし系",
+          "emoji": "🐠",
+          "tag": "culture_aquarium",
+          "nextQuestionId": "q5_c_budget"
+        }
+      ]
+    },
+    "q4_c_browse_style": {
+      "id": "q4_c_browse_style",
+      "stepGroup": "detail",
+      "title": "何を見て回りたい？",
+      "subtitle": "目的がなくても楽しいブラブラ系",
+      "options": [
+        {
+          "id": "opt_browse_books",
+          "label": "大型書店・おしゃれ本屋で本探し",
+          "subLabel": "静かに知的好奇心を満たす",
+          "emoji": "📖",
+          "tag": "browse_books",
+          "nextQuestionId": "q5_c_budget"
+        },
+        {
+          "id": "opt_browse_mall",
+          "label": "雑貨・ファッション・商業施設",
+          "subLabel": "ウィンドウショッピングを楽しむ",
+          "emoji": "🛍️",
+          "tag": "browse_mall",
+          "nextQuestionId": "q5_c_budget"
+        },
+        {
+          "id": "opt_browse_terrace",
+          "label": "屋上テラス付きの駅ビル・モール",
+          "subLabel": "買い物の合間に外でひと息",
+          "emoji": "🪴",
+          "tag": "browse_terrace",
+          "nextQuestionId": "q5_c_budget"
+        }
+      ]
+    },
+    "q5_c_budget": {
+      "id": "q5_c_budget",
       "stepGroup": "budget",
       "title": "予算の目安は？",
       "subtitle": "無料で入れる施設もたくさんあります",

@@ -15,6 +15,46 @@ const CORE_DETAIL_TAGS = new Set([
   'browse',
 ]);
 
+const FINE_GRAINED_TAGS = new Set([
+  'cafe_coffee',
+  'cafe_sweets',
+  'cafe_night',
+  'cafe_work',
+  'bar_cocktail',
+  'bar_wine',
+  'bar_beer',
+  'bar_second_stop',
+  'nomihodai',
+  'izakaya_beer',
+  'izakaya_sake',
+  'izakaya_light',
+  'cuisine_japanese',
+  'cuisine_korean_yakiniku',
+  'cuisine_italian',
+  'cuisine_chinese_ramen',
+  'tabehodai',
+  'night_indoor_deck',
+  'night_outdoor_bench',
+  'night_free_view',
+  'night_classic',
+  'park_water_bench',
+  'park_lawn',
+  'park_rooftop',
+  'stroll_retro',
+  'stroll_trendy',
+  'stroll_classic',
+  'game_active',
+  'game_arcade',
+  'game_karaoke',
+  'game_board',
+  'culture_movie',
+  'culture_art',
+  'culture_aquarium',
+  'browse_books',
+  'browse_mall',
+  'browse_terrace',
+]);
+
 export interface ScoringContext {
   selectedTags: string[];
   currentHour: number;
@@ -40,10 +80,12 @@ export function scorePlace(place: PlaceItem, context: ScoringContext): number {
 
   const placeTagSet = new Set(place.tags);
 
-  // 1. 태그 일치 가산점 (+3점, 핵심 세부 의도 Q3 일치 시 +5점)
+  // 1. 태그 일치 가산점 (+3점, 핵심 장르 Q3 +5점, 초세부 취향 Q4 +6점)
   for (const tag of selectedTags) {
     if (placeTagSet.has(tag)) {
-      score += CORE_DETAIL_TAGS.has(tag) ? 5 : 3;
+      if (FINE_GRAINED_TAGS.has(tag)) score += 6;
+      else if (CORE_DETAIL_TAGS.has(tag)) score += 5;
+      else score += 3;
     }
   }
 
