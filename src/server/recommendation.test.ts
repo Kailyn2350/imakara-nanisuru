@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { PlaceItem, RecommendRequest } from '../types/place';
 import { getJstNow } from '../utils/openingHours';
 import { isAffiliateLink } from '../utils/affiliate';
-import { rankPlaces } from '../utils/scoring';
+import { matchesSelectedGenre, rankPlaces } from '../utils/scoring';
 import { buildHotPepperParams, normalizeHotPepperShop, type HotPepperShop } from './hotpepper';
-import { isDefunctSpot } from './overpassSpots';
+import snapshot from '../data/osmSpots.json';
+import { classifyWikiSpot, isDefunctSpot, wikiImage } from './overpassSpots';
 
 const shop = (overrides: Partial<HotPepperShop>): PlaceItem =>
   normalizeHotPepperShop(
@@ -77,4 +78,55 @@ it('제휴 주소가 있으면 예약 링크를 감싸고 광고로 표시한다
   expect(wrapped.externalUrl).toBe(base + encodeURIComponent(raw.urls.pc));
   expect(isAffiliateLink(wrapped)).toBe(true);
   expect(isAffiliateLink(normalizeHotPepperShop(raw as HotPepperShop, 1, 1))).toBe(false);
+});
+
+it('놀러 갈 곳이 아닌 위키백과 문서는 추천하지 않는다', () => {
+  const ok = (title: string, extract: string) => classifyWikiSpot(title, extract).isRelevant;
+  expect(ok('池袋ミカド劇場', '東京都豊島区東池袋にあるストリップ劇場。')).toBe(false);
+  expect(ok('西武の店舗一覧', '株式会社そごう・西武が運営する百貨店の店舗について解説する。')).toBe(false);
+  expect(ok('港区立お台場学園', '東京都港区台場にある小中一貫教育校。')).toBe(false);
+  expect(ok('新宿跨線橋', '東京都新宿区にある国道20号の跨線橋である。')).toBe(false);
+  expect(ok('天橋立温泉', '京都府宮津市にある温泉。')).toBe(false);
+  expect(ok('キャンパスプラザ京都', '京都市の学習施設。')).toBe(false);
+  expect(ok('天神コア', '福岡市中央区天神において西日本鉄道が運営していたファッションビル。')).toBe(false);
+  expect(ok('京都タワー', '京都府京都市下京区にある塔である。')).toBe(true);
+  expect(ok('潮風公園', '東京都品川区東八潮にある都立公園。')).toBe(true);
+  expect(ok('福岡三越', '福岡県福岡市中央区天神にある百貨店。')).toBe(true);
+});
+
+it('고른 장르와 다른 곳으로 억지로 채우지 않는다', () => {
+  const park = { ...shop({}), tags: ['walk_view', 'park_bench'] };
+  expect(matchesSelectedGenre(park, ['friends', 'indoor_play', 'game'])).toBe(false);
+  expect(matchesSelectedGenre(park, ['walk_view', 'park_bench'])).toBe(true);
+  expect(matchesSelectedGenre(park, ['walk_view'])).toBe(true);
+});
+
+it('영업시간을 모르는 상업시설은 밤에 추천하지 않는다', () => {
+  const mall: PlaceItem = {
+    ...shop({}),
+    source: 'osm_overpass',
+    tags: ['indoor_play', 'browse'],
+    openHoursText: '営業時間・開放時間は公式情報をご確認ください',
+  };
+  const at = (time: string) =>
+    rankPlaces([mall], {
+      selectedTags: ['indoor_play', 'browse'],
+      now: getJstNow(new Date(`2026-12-16T${time}:00+09:00`)),
+    }).length;
+  expect(at('14:00')).toBe(1);
+  expect(at('22:00')).toBe(0);
+});
+
+it('위키미디어 공용 사진만 쓰고 파일 페이지를 함께 준다', () => {
+  expect(
+    wikiImage('https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/A_01.jpg/800px-A_01.jpg')
+      .imageCreditUrl
+  ).toBe('https://commons.wikimedia.org/wiki/File:A_01.jpg');
+  expect(wikiImage('https://upload.wikimedia.org/wikipedia/ja/1/1a/B.jpg').imageUrl).toBeNull();
+});
+
+it('저장해 둔 지도 데이터에 성인·폐업 시설이 없다', () => {
+  const bad = /ストリップ|パチンコ|光音座|駅前ロマン|スカイガーデン|天神コア/;
+  expect(snapshot.filter((s) => bad.test(s.name))).toEqual([]);
+  expect(snapshot.length).toBeGreaterThan(500);
 });

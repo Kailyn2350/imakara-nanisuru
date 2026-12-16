@@ -10,7 +10,7 @@ import type {
 import questionsData from '../data/questions.json';
 import spotsData from '../data/spots.json';
 import presetsData from '../data/presets.json';
-import { rankCuratedSpots, rankPlaces } from '../utils/scoring';
+import { matchesSelectedGenre, rankCuratedSpots, rankPlaces } from '../utils/scoring';
 import { getJstNow } from '../utils/openingHours';
 import { loadSnapshots, saveSnapshots, type Snapshot } from '../utils/snapshots';
 
@@ -100,7 +100,8 @@ async function findPlaces(
   }
 
   // 1) 자체 큐레이션 DB 우선, 2) 부족하면(지방 등) Wikipedia·OpenStreetMap으로 보충
-  const curated = rankCuratedSpots(curatedSpots, loc.lat, loc.lng, context);
+  const nearby = rankCuratedSpots(curatedSpots, loc.lat, loc.lng, context);
+  const curated = nearby.filter((p) => matchesSelectedGenre(p, selectedTags));
   if (curated.length >= 5 && !expanded) return curated;
 
   try {
@@ -113,7 +114,7 @@ async function findPlaces(
     const seenNames = new Set(curated.map((p) => p.name));
     return rankPlaces([...curated, ...places.filter((p) => !seenNames.has(p.name))], context);
   } catch (err) {
-    if (curated.length > 0) return curated;
+    if (nearby.length > 0) return curated.length > 0 ? curated : nearby;
     throw err;
   }
 }

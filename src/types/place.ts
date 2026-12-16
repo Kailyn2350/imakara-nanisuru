@@ -14,6 +14,8 @@ export interface PlaceItem {
   category: string;
   description: string; // 한 줄 추천 이유
   imageUrl: string | null;
+  imageCredit?: string; // 예: "Akonnchiroll / CC BY-SA 4.0"
+  imageCreditUrl?: string; // 작가·라이선스를 볼 수 있는 Wikimedia Commons 파일 페이지
   lat: number;
   lng: number;
   distanceMeters: number;
@@ -41,6 +43,8 @@ export interface CuratedSpot {
   bestTimeSlots: Array<'morning' | 'afternoon' | 'evening' | 'night'>;
   tags: string[];
   imageUrl: string | null;
+  imageCredit?: string; // 예: "Akonnchiroll / CC BY-SA 4.0"
+  imageCreditUrl?: string; // 작가·라이선스를 볼 수 있는 Wikimedia Commons 파일 페이지
   externalUrl?: string;
   address?: string;
 }

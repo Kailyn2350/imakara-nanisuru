@@ -33,6 +33,8 @@
     "openGoogleMaps": "Googleマップで行く",
     "openDetails": "詳細・予約を見る",
     "photoCredit": "画像提供：ホットペッパー グルメ",
+    "commonsCredit": "写真：{{credit}}（Wikimedia Commons・トリミング表示）",
+    "commonsCreditLink": "写真：Wikimedia Commons（作者・ライセンス）",
     "adLabel": "広告",
     "nextCandidate": "次の候補を見る",
     "tweakCondition": "条件を少し変える",
@@ -40,6 +42,7 @@
     "proButton": "AIでさらに穴場を探す (Pro)",
     "emptyTitle": "今すぐ行ける場所が見つかりませんでした",
     "emptySubtitle": "この条件で今営業中の場所は近くになさそうです。範囲を広げるか、条件を変えてみませんか？",
+    "expandedSubtitle": "5km先まで探しました。条件を少し変えると、別の場所が見つかるかもしれません。",
     "expandRadius": "検索範囲を広げる（〜5km）",
     "topPick": "今のイチオシ",
     "openUntil": "営業中・{{time}}まで",
@@ -78,6 +81,7 @@
     "title": "日本全国で「今から何する？」に迷ったときのエリアガイド",
     "creditPrefix": "グルメ情報提供：",
     "creditName": "Powered by ホットペッパーグルメ Webサービス",
+    "aboutLink": "このサイトについて・お問い合わせ・プライバシー",
     "adNotice": "当サイトはアフィリエイト広告を利用しており、リンク先での予約により運営者が報酬を受け取る場合があります。"
   },
   "tags": {
