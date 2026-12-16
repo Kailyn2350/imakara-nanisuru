@@ -32,6 +32,8 @@
     "closingSoon": "まもなく閉店・{{time}}まで",
     "openGoogleMaps": "Googleマップで行く",
     "openDetails": "詳細・予約を見る",
+    "photoCredit": "画像提供：ホットペッパー グルメ",
+    "adLabel": "広告",
     "nextCandidate": "次の候補を見る",
     "tweakCondition": "条件を少し変える",
     "restart": "最初からやり直す",
@@ -75,7 +77,8 @@
   "seo": {
     "title": "日本全国で「今から何する？」に迷ったときのエリアガイド",
     "creditPrefix": "グルメ情報提供：",
-    "creditName": "Powered by ホットペッパーグルメ Webサービス"
+    "creditName": "Powered by ホットペッパーグルメ Webサービス",
+    "adNotice": "当サイトはアフィリエイト広告を利用しており、リンク先での予約により運営者が報酬を受け取る場合があります。"
   },
   "tags": {
     "couple": "恋人・デート",

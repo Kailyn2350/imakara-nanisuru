@@ -50,6 +50,7 @@ export const SeoGuideSection: React.FC<{ creditOnly?: boolean }> = ({ creditOnly
           <span className="mx-1.5 text-slate-300 dark:text-slate-600">|</span>
           <span>地図・スポットデータ：© OpenStreetMap contributors</span>
         </p>
+        <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{t('seo.adNotice')}</p>
         <p className="mt-2 text-[10px] text-slate-500 dark:text-slate-400">
           © {new Date().getFullYear()} 今から何する？
         </p>

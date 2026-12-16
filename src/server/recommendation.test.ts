@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaceItem, RecommendRequest } from '../types/place';
 import { getJstNow } from '../utils/openingHours';
+import { isAffiliateLink } from '../utils/affiliate';
 import { rankPlaces } from '../utils/scoring';
 import { buildHotPepperParams, normalizeHotPepperShop, type HotPepperShop } from './hotpepper';
 import { isDefunctSpot } from './overpassSpots';
@@ -67,4 +68,13 @@ it('폐업·개업 전 시설을 위키백과 설명으로 걸러낸다', () => 
   expect(isDefunctSpot('北海道札幌市北区にあった複合商業施設。')).toBe(true);
   expect(isDefunctSpot('相鉄本多劇場（1988年12月開館 - 2014年11月30日閉館）は、')).toBe(true);
   expect(isDefunctSpot('JRタワーは、札幌駅の駅ビル型超高層複合商業ビル。')).toBe(false);
+});
+
+it('제휴 주소가 있으면 예약 링크를 감싸고 광고로 표시한다', () => {
+  const raw = { id: 'x', name: 'x', lat: 1, lng: 1, urls: { pc: 'https://www.hotpepper.jp/strJ1/?vos=a' } };
+  const base = 'https://ck.example.com/referral?sid=1&pid=2&vc_url=';
+  const wrapped = normalizeHotPepperShop(raw as HotPepperShop, 1, 1, base);
+  expect(wrapped.externalUrl).toBe(base + encodeURIComponent(raw.urls.pc));
+  expect(isAffiliateLink(wrapped)).toBe(true);
+  expect(isAffiliateLink(normalizeHotPepperShop(raw as HotPepperShop, 1, 1))).toBe(false);
 });

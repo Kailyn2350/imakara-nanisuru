@@ -28,6 +28,7 @@ import { t } from '../utils/i18n';
 import { formatOpenHours, getJstNow, getOpenStatus } from '../utils/openingHours';
 import { getMatchedReasons } from '../utils/reasons';
 import { SHOW_PRO_PREVIEW } from '../utils/features';
+import { isAffiliateLink } from '../utils/affiliate';
 import type { PlaceItem } from '../types/place';
 
 function getFallbackStyle(place: PlaceItem): {
@@ -268,6 +269,12 @@ export const ResultCard: React.FC = () => {
             </div>
           </div>
 
+          {place.source === 'hotpepper' && place.imageUrl && !imageFailed && (
+            <p className="px-5 pt-2 text-right text-[11px] text-slate-500 md:px-6 dark:text-slate-400">
+              {t('result.photoCredit')}
+            </p>
+          )}
+
           {/* Card Body */}
           <div className="space-y-4 p-5 md:p-6">
             <div>
@@ -391,10 +398,15 @@ export const ResultCard: React.FC = () => {
                 href={place.externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-50 active:scale-[0.98] md:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                className="relative flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-800 transition-colors hover:bg-slate-50 active:scale-[0.98] md:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
               >
                 <ExternalLink className="h-3.5 w-3.5 text-indigo-500" />
                 <span>{t('result.openDetails')}</span>
+                {isAffiliateLink(place) && (
+                  <span className="absolute -top-2 right-3 rounded border border-slate-400 bg-white px-1.5 text-[11px] leading-4 font-bold text-slate-700 dark:border-slate-500 dark:bg-slate-900 dark:text-slate-200">
+                    {t('result.adLabel')}
+                  </span>
+                )}
               </a>
             ) : (
               <button
