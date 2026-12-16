@@ -32,7 +32,9 @@ async function searchNominatim(query: string): Promise<GeocodeResultItem[]> {
 
   try {
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'ImakaraNanisuruApp/1.0 (https://imakara-nanisuru.likeuuu0102.workers.dev)' },
+      headers: {
+        'User-Agent': 'ImakaraNanisuruApp/1.0 (https://imakara-nanisuru.likeuuu0102.workers.dev)',
+      },
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return [];
@@ -75,18 +77,18 @@ async function searchGsiJapan(query: string): Promise<GeocodeResultItem[]> {
       .filter((feat) => feat.properties?.title?.includes(query))
       .slice(0, 6)
       .reduce<GeocodeResultItem[]>((acc, feat, idx) => {
-      const coords = feat.geometry?.coordinates;
-      const title = feat.properties?.title?.trim();
-      if (!coords || !title) return acc;
-      acc.push({
-        id: `gsi_${idx}_${title}`,
-        name: title,
-        subLabel: '国土地理院エリア検索',
-        lat: coords[1],
-        lng: coords[0],
-      });
-      return acc;
-    }, []);
+        const coords = feat.geometry?.coordinates;
+        const title = feat.properties?.title?.trim();
+        if (!coords || !title) return acc;
+        acc.push({
+          id: `gsi_${idx}_${title}`,
+          name: title,
+          subLabel: '住所・地名',
+          lat: coords[1],
+          lng: coords[0],
+        });
+        return acc;
+      }, []);
   } catch {
     return [];
   }

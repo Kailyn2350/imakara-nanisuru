@@ -15,7 +15,7 @@ export const AdBannerSlot: React.FC = () => {
       <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
         {t('ad.label')}
       </span>
-      <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
         広告スペース（320×50 / レスポンシブバナー対応）
       </p>
     </aside>
