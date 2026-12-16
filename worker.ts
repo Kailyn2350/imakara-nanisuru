@@ -6,6 +6,10 @@ import {
   onRequestOptions as spotsOptions,
   onRequestPost as spotsPost,
 } from './functions/api/spots';
+import {
+  onRequestOptions as geocodeOptions,
+  onRequestGet as geocodeGet,
+} from './functions/api/geocode';
 
 interface AssetsBinding {
   fetch: (request: Request) => Promise<Response>;
@@ -33,6 +37,15 @@ export default {
     if (url.pathname === '/api/spots') {
       if (request.method === 'OPTIONS') return spotsOptions();
       if (request.method === 'POST') return spotsPost({ request });
+      return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
+        status: 405,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (url.pathname === '/api/geocode') {
+      if (request.method === 'OPTIONS') return geocodeOptions();
+      if (request.method === 'GET') return geocodeGet({ request });
       return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
         status: 405,
         headers: { 'Content-Type': 'application/json' },

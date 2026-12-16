@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import recommendHandler from './api/recommend';
 import spotsHandler from './api/spots';
+import geocodeHandler from './api/geocode';
 
 function localApiProxyPlugin(): Plugin {
   return {
@@ -13,6 +14,9 @@ function localApiProxyPlugin(): Plugin {
       });
       server.middlewares.use('/api/spots', (req, res) => {
         void spotsHandler(req, res);
+      });
+      server.middlewares.use('/api/geocode', (req, res) => {
+        void geocodeHandler(req, res);
       });
     },
   };
