@@ -68,7 +68,15 @@ export const SeoGuideSection: React.FC<{ creditOnly?: boolean }> = ({ creditOnly
           <span>地図・スポットデータ：© OpenStreetMap contributors</span>
         </p>
         <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{t('seo.adNotice')}</p>
-        <p className="mt-2 text-[10px] text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs">
+          <a
+            href="/about/"
+            className="inline-block py-2 text-slate-600 underline underline-offset-2 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-300"
+          >
+            {t('seo.aboutLink')}
+          </a>
+        </p>
+        <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
           © {new Date().getFullYear()} 今から何する？
         </p>
       </div>

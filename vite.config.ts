@@ -5,7 +5,7 @@ import recommendHandler from './api/recommend';
 import spotsHandler from './api/spots';
 import geocodeHandler from './api/geocode';
 import { AREA_GUIDES } from './src/guides/areas';
-import { renderGuide, renderSitemap } from './src/guides/render';
+import { renderAbout, renderGuide, renderSitemap } from './src/guides/render';
 
 function localApiProxyPlugin(): Plugin {
   return {
@@ -32,9 +32,9 @@ function areaGuidesPlugin(): Plugin {
       server.middlewares.use((req, res, next) => {
         const path = (req.url ?? '').split('?')[0].replace(/^\/|\/$/g, '');
         const guide = AREA_GUIDES.find((g) => g.slug === path);
-        if (!guide) return next();
+        if (!guide && path !== 'about') return next();
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.end(renderGuide(guide));
+        res.end(guide ? renderGuide(guide) : renderAbout());
       });
     },
     generateBundle() {
@@ -45,6 +45,7 @@ function areaGuidesPlugin(): Plugin {
           source: renderGuide(guide),
         });
       }
+      this.emitFile({ type: 'asset', fileName: 'about/index.html', source: renderAbout() });
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: renderSitemap() });
     },
   };

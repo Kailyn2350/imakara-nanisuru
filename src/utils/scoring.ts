@@ -66,7 +66,7 @@ const MAIN_INTENT_TAGS = ['food_drink', 'study_work', 'walk_view', 'indoor_play'
 
 // 핫페퍼에서 "カフェ"로 등록돼 있지만 카페를 고른 사람이 기대하지 않는 업종
 const OFF_GENRE_CAFE =
-  /シーシャ|水たばこ|shisha|hookah|ネットカフェ|インターネット|サイバーカフェ|[マま]ん?ガ喫茶|漫画喫茶|DiCE|バグース/i;
+  /シーシャ|水たばこ|shisha|hookah|ネットカフェ|メディアカフェ|ネカフェ|漫喫|インターネット|サイバーカフェ|[マま]ん?ガ喫茶|漫画喫茶|DiCE|バグース/i;
 
 export function scorePlace(place: PlaceItem, context: ScoringContext): number {
   const { selectedTags, now } = context;
@@ -143,6 +143,12 @@ export function scorePlace(place: PlaceItem, context: ScoringContext): number {
   return score;
 }
 
+/** 고른 장르(게임·전시·쇼핑·공원 등)에 실제로 맞는 곳만 남긴다. 억지로 채우지 않는다. */
+export function matchesSelectedGenre(place: PlaceItem, selectedTags: string[]): boolean {
+  const genre = selectedTags.find((tag) => CORE_DETAIL_TAGS.has(tag));
+  return !genre || place.tags.includes(genre);
+}
+
 /** 지금 갈 수 있고, 고른 목적(먹기·산책·실내 등)에 맞는 곳만 후보로 남긴다. */
 export function isEligible(place: PlaceItem, context: ScoringContext): boolean {
   const intent = MAIN_INTENT_TAGS.find((tag) => context.selectedTags.includes(tag));
@@ -151,9 +157,17 @@ export function isEligible(place: PlaceItem, context: ScoringContext): boolean {
     !intent ||
     place.tags.includes(intent) ||
     (intent === 'study_work' && place.source === 'hotpepper');
+  // 영업시간을 모르는 상업시설·전시관은 늦은 시간에 권하지 않는다 (게임센터·노래방·영화관은 밤에도 연다)
+  const hour = Math.floor(context.now.minutes / 60);
+  const daytimeOnly =
+    place.source === 'osm_overpass' &&
+    ['browse', 'culture_art', 'culture_aquarium', 'study_free'].some((tag) => place.tags.includes(tag));
+  const status = getOpenStatus(place.openHoursText, context.now);
+  if (daytimeOnly && status.state === 'unknown' && (hour < 10 || hour >= 19)) return false;
+
   return (
     matchesIntent &&
-    canVisitNow(getOpenStatus(place.openHoursText, context.now), place.walkingMinutes)
+    canVisitNow(status, place.walkingMinutes)
   );
 }
 
@@ -177,6 +191,8 @@ export function rankCuratedSpots(
       category: spot.category,
       description: spot.description,
       imageUrl: spot.imageUrl,
+      imageCredit: spot.imageCredit,
+      imageCreditUrl: spot.imageCreditUrl,
       lat: spot.lat,
       lng: spot.lng,
       distanceMeters,
@@ -191,13 +207,10 @@ export function rankCuratedSpots(
 
   const allItems = spots.map(toPlaceItem).filter((item) => isEligible(item, context));
 
-  // 1차 반경 추출 (부족할 경우 3km -> 5km 순으로 확장, 5km 밖 타 지역 스팟은 제외하여 전국 Overpass API로 넘김)
+  // 1차 반경 추출 (부족하면 3km까지만 넓히고, 그래도 모자라면 /api/spots가 근처 장소로 채운다)
   let candidates = allItems.filter((item) => item.distanceMeters <= baseRadius);
   if (candidates.length < 3 && baseRadius < 3000) {
     candidates = allItems.filter((item) => item.distanceMeters <= 3000);
-  }
-  if (candidates.length < 3) {
-    candidates = allItems.filter((item) => item.distanceMeters <= 5000);
   }
   if (candidates.length === 0) {
     return [];

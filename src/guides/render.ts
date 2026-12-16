@@ -1,4 +1,5 @@
 import { AREA_GUIDES, GUIDE_UPDATED, STATIONS, type AreaGuide, type GuideSpot } from './areas';
+import { ABOUT_BODY, ABOUT_UPDATED } from './about';
 
 export const SITE_URL = 'https://imakarago.com';
 
@@ -131,15 +132,41 @@ ${g.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('\n')}</sectio
 <h2>ほかのエリア</h2>
 <ul class="areas">${others}</ul>
 </main>
-<footer><div class="w">料金・営業時間は変わることがあります。お出かけ前に公式サイトでご確認ください。徒歩時間は直線距離から計算した目安です。<br />© 今から何する？</div></footer>
+<footer><div class="w">料金・営業時間は変わることがあります。お出かけ前に公式サイトでご確認ください。徒歩時間は直線距離から計算した目安です。<br /><a href="/about/">このサイトについて・プライバシー</a><br />© 今から何する？</div></footer>
+</body>
+</html>
+`;
+}
+
+export function renderAbout(): string {
+  return `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>このサイトについて・プライバシー | 今から何する？</title>
+<meta name="description" content="「今から何する？」の運営、お問い合わせ、広告、位置情報の扱い、情報と写真の出典について。" />
+<link rel="canonical" href="${SITE_URL}/about/" />
+<link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+<style>${CSS}</style>
+</head>
+<body>
+<header><div class="w"><a href="/"><img src="/icons/icon.svg" alt="" />今から何する？</a></div></header>
+<main class="w">${ABOUT_BODY}</main>
+<footer><div class="w">© 今から何する？</div></footer>
 </body>
 </html>
 `;
 }
 
 export function renderSitemap(): string {
-  const urls = ['', ...AREA_GUIDES.map((g) => `${g.slug}/`)]
-    .map((p) => `  <url><loc>${SITE_URL}/${p}</loc>${p ? `<lastmod>${GUIDE_UPDATED}</lastmod>` : ''}</url>`)
+  const entries: [path: string, updated?: string][] = [
+    [''],
+    ...AREA_GUIDES.map((g): [string, string] => [`${g.slug}/`, GUIDE_UPDATED]),
+    ['about/', ABOUT_UPDATED],
+  ];
+  const urls = entries
+    .map(([p, d]) => `  <url><loc>${SITE_URL}/${p}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`)
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

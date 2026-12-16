@@ -1,5 +1,7 @@
 import type { PlaceItem } from '../types/place';
 import { osmHoursToJapanese } from '../utils/openingHours';
+import { matchesSelectedGenre } from '../utils/scoring';
+import snapshotData from '../data/osmSpots.json';
 
 const OVERPASS_MIRRORS = [
   'https://overpass-api.de/api/interpreter',
@@ -28,6 +30,17 @@ interface OsmElement {
   center?: { lat: number; lon: number };
   tags?: Record<string, string>;
 }
+
+/** scripts/fetch-osm-spots.mjs 가 미리 받아 둔 주요 지역 데이터 */
+interface SnapshotSpot {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  tags: Record<string, string>;
+}
+const snapshotSpots = snapshotData as unknown as SnapshotSpot[];
+const SNAPSHOT_ENOUGH = 5; // 이만큼 있으면 느린 공개 Overpass 서버를 부르지 않는다
 
 interface OverpassJson {
   elements?: OsmElement[];
@@ -77,13 +90,13 @@ function buildOverpassQuery(
   } else if (isIndoor) {
     if (tagSet.has('game')) {
       filters.push(
-        `node["leisure"="amusement_arcade"]["name"](around:${r},${lat},${lng});`,
-        `node["leisure"="bowling_alley"]["name"](around:${r},${lat},${lng});`,
-        `node["amenity"="karaoke_box"]["name"](around:${r},${lat},${lng});`
+        `nwr["leisure"="amusement_arcade"]["name"](around:${r},${lat},${lng});`,
+        `nwr["leisure"="bowling_alley"]["name"](around:${r},${lat},${lng});`,
+        `nwr["amenity"="karaoke_box"]["name"](around:${r},${lat},${lng});`
       );
     } else if (tagSet.has('culture')) {
       filters.push(
-        `node["amenity"="cinema"]["name"](around:${r},${lat},${lng});`,
+        `nwr["amenity"="cinema"]["name"](around:${r},${lat},${lng});`,
         `node["tourism"="museum"]["name"](around:${r},${lat},${lng});`,
         `way["tourism"="museum"]["name"](around:${r},${lat},${lng});`
       );
@@ -91,7 +104,7 @@ function buildOverpassQuery(
       filters.push(
         `node["shop"="books"]["name"](around:${r},${lat},${lng});`,
         `way["shop"="mall"]["name"](around:${r},${lat},${lng});`,
-        `node["amenity"="cinema"]["name"](around:${r},${lat},${lng});`
+        `nwr["amenity"="cinema"]["name"](around:${r},${lat},${lng});`
       );
     }
   } else {
@@ -175,6 +188,7 @@ function classifyOsmElement(osmTags: Record<string, string>): {
       tags: [
         'indoor_play',
         'culture',
+        'culture_movie',
         'popular',
         'couple',
         'friends',
@@ -183,6 +197,15 @@ function classifyOsmElement(osmTags: Record<string, string>): {
         'budget_any',
         'indoor',
       ],
+    };
+  }
+  if (tourism === 'aquarium') {
+    return {
+      category: '水族館',
+      description: '水槽の前でゆっくり過ごせる、天気を気にしなくていい室内スポット。',
+      budgetText: '有料（料金は公式サイトで確認）',
+      openHoursText,
+      tags: ['indoor_play', 'culture', 'culture_aquarium', 'popular', 'couple', 'friends', 'indoor'],
     };
   }
   if (tourism === 'museum' || tourism === 'gallery') {
@@ -194,6 +217,7 @@ function classifyOsmElement(osmTags: Record<string, string>): {
       tags: [
         'indoor_play',
         'culture',
+        'culture_art',
         'less_crowded',
         'couple',
         'solo',
@@ -212,7 +236,11 @@ function classifyOsmElement(osmTags: Record<string, string>): {
       tags: [
         'indoor_play',
         'game',
-        'culture',
+        amenity === 'karaoke_box'
+          ? 'game_karaoke'
+          : leisure === 'bowling_alley'
+            ? 'game_active'
+            : 'game_arcade',
         'popular',
         'friends',
         'couple',
@@ -231,6 +259,7 @@ function classifyOsmElement(osmTags: Record<string, string>): {
       tags: [
         'indoor_play',
         'browse',
+        'browse_books',
         'less_crowded',
         'solo',
         'couple',
@@ -250,8 +279,7 @@ function classifyOsmElement(osmTags: Record<string, string>): {
       tags: [
         'indoor_play',
         'browse',
-        'walk_view',
-        'stroll',
+        'browse_mall',
         'popular',
         'couple',
         'friends',
@@ -272,13 +300,14 @@ function classifyOsmElement(osmTags: Record<string, string>): {
   };
 }
 
-// 비스팟(학교·병원·관공서·회사·우체국·역 등) 필터링
+// 놀러 갈 곳이 아닌 문서(학교·병원·관공서·회사·역·목록 등)와 성인 시설
 const EXCLUDE_WIKI_PATTERN =
-  /郵便局|病院|クリニック|小学校|中学校|高等学校|高校|大学|専門学校|警察署|消防署|裁判所|税務署|市役所|区役所|銀行|証券|株式会社|本社|放送局|新聞社|ホテル|マンション|インターチェンジ|ジャンクション|停留場|駅$|線$|通り$|交差点/;
+  /郵便局|病院|クリニック|学校|学園|学院|高校|大学|幼稚園|保育園|警察|消防署|裁判所|税務署|市役所|区役所|銀行|証券|株式会社|本社|放送局|新聞社|ホテル|マンション|インターチェンジ|ジャンクション|停留場|一覧|温泉|歩道橋|跨線橋|陸橋|駅$|線$|通り$|交差点/;
+const ADULT_WIKI_PATTERN = /ストリップ|成人映画|ポルノ|ピンク映画|風俗店|ラブホテル|パチンコ|場外(?:馬券|車券|舟券)/;
 
 // 폐업·철거됐거나 아직 열지 않은 시설 (위키백과 도입문 기준)
 const DEFUNCT_WIKI_PATTERN =
-  /営業していた|にあった|閉館|閉店|閉園|存在した|存在していた|所在した|かつて[^。]*(?:あった|いた)|(?:施設|百貨店|デパート|ビル|館|店舗?|公園|遊園地|劇場|ホール)(?:で(?:あった|した)|だった)|廃止された|解体された|跡地|建設中|開業予定|開業する予定/;
+  /(?:営業|運営|経営|展開|開業)していた|にあった|閉館|閉店|閉園|存在した|存在していた|所在した|かつて[^。]*(?:あった|いた)|(?:施設|百貨店|デパート|ビル|館|店舗?|公園|遊園地|劇場|ホール)(?:で(?:あった|した)|だった)|廃止された|解体された|跡地|建設中|開業予定|開業する予定/;
 
 // 방문할 수 없는 회사·사무용 빌딩
 const OFFICE_WIKI_PATTERN =
@@ -288,7 +317,7 @@ export function isDefunctSpot(extract: string): boolean {
   return DEFUNCT_WIKI_PATTERN.test(extract);
 }
 
-function classifyWikiSpot(
+export function classifyWikiSpot(
   title: string,
   extract: string
 ): {
@@ -300,6 +329,8 @@ function classifyWikiSpot(
   const combined = `${title} ${extract}`;
   if (
     EXCLUDE_WIKI_PATTERN.test(title) ||
+    ADULT_WIKI_PATTERN.test(combined) ||
+    /(?:教育|学習|研究)(?:校|施設|機関)(?:である|。)/.test(extract) ||
     isDefunctSpot(extract) ||
     OFFICE_WIKI_PATTERN.test(extract)
   ) {
@@ -314,7 +345,7 @@ function classifyWikiSpot(
       isRelevant: true,
     };
   }
-  if (/公園|庭園|緑地|広場|パーク|植物園/.test(combined)) {
+  if (/公園|庭園|緑地|広場|植物園/.test(title) || /(?:公園|庭園|緑地)(?:である|。)/.test(extract)) {
     return {
       category: '公園・庭園',
       budgetText: '無料〜',
@@ -333,7 +364,7 @@ function classifyWikiSpot(
       isRelevant: true,
     };
   }
-  if (/展望|タワー|スカイ|観覧車|夜景/.test(combined)) {
+  if (/展望|観覧車|夜景/.test(combined) || /電波塔|(?:都|道|府|県|市|区)にある塔/.test(extract)) {
     return {
       category: '展望・ランドマーク',
       budgetText: '無料〜2,000円',
@@ -344,14 +375,12 @@ function classifyWikiSpot(
         'couple',
         'friends',
         'solo',
-        'indoor_play',
-        'culture',
       ],
       isRelevant: true,
     };
   }
   // 설명문에는 神奈川県·港区·茨城県 같은 주소가 섞이므로 제목으로만 판정
-  if (/川|運河|橋|港|海岸|海浜|ベイ|埠頭|ボードウォーク/.test(title)) {
+  if (/(?:川|運河|橋|港|海岸|埠頭|桟橋|ボードウォーク)$/.test(title)) {
     return {
       category: '水辺・散歩スポット',
       budgetText: '無料',
@@ -370,9 +399,7 @@ function classifyWikiSpot(
     };
   }
   if (
-    /美術館|博物館|記念館|資料館|水族館|動物園|劇場|ホール(?!ディングス)|シネマ|映画館/.test(
-      combined
-    )
+    /美術館|博物館|記念館|資料館|科学館|ミュージアム|水族館|動物園|シネマ|映画館/.test(title)
   ) {
     return {
       category: '美術館・カルチャー',
@@ -380,6 +407,11 @@ function classifyWikiSpot(
       tags: [
         'indoor_play',
         'culture',
+        /シネマ|映画館/.test(title)
+          ? 'culture_movie'
+          : /水族館/.test(title)
+            ? 'culture_aquarium'
+            : 'culture_art',
         'less_crowded',
         'couple',
         'friends',
@@ -391,7 +423,7 @@ function classifyWikiSpot(
     };
   }
   if (
-    /百貨店|デパート|モール|ショッピング|商業施設|複合施設|複合ビル|ファッションビル|駅ビル|娯楽|プラザ|ヨドバシ|ロフト|書店|商店街|横丁|小路|アーケード/.test(
+    /百貨店|デパート|ショッピング(?:モール|センター|ビル)|商業施設|商業ビル|ファッションビル|駅ビル|書店|商店街|横丁|アーケード/.test(
       combined
     )
   ) {
@@ -399,10 +431,9 @@ function classifyWikiSpot(
       category: 'ショッピング・街ブラ',
       budgetText: '無料〜',
       tags: [
-        'indoor_play',
-        'browse',
-        'walk_view',
-        'stroll',
+        ...(/商店街|横丁/.test(title)
+          ? ['walk_view', 'stroll']
+          : ['indoor_play', 'browse', 'browse_mall']),
         'popular',
         'couple',
         'friends',
@@ -413,7 +444,7 @@ function classifyWikiSpot(
       isRelevant: true,
     };
   }
-  if (/神社|寺|城|史跡|旧居留地|赤レンガ/.test(title)) {
+  if (/(?:神社|天満宮|寺|城|城跡|史跡|旧居留地)$|赤レンガ/.test(title)) {
     return {
       category: '歴史・街歩きスポット',
       budgetText: '無料〜',
@@ -466,6 +497,17 @@ async function fetchWikiPages(url: string): Promise<WikiGeoPage[]> {
   return [...pages.values()];
 }
 
+/** 위키미디어 공용의 사진만 쓰고, 작가와 라이선스를 볼 수 있는 파일 페이지를 함께 넘긴다. */
+export function wikiImage(
+  source: string | undefined
+): Pick<PlaceItem, 'imageUrl' | 'imageCreditUrl'> {
+  const file = source?.match(
+    /\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?]+)/
+  )?.[1];
+  if (!source || !file) return { imageUrl: null };
+  return { imageUrl: source, imageCreditUrl: `https://commons.wikimedia.org/wiki/File:${file}` };
+}
+
 async function fetchWikipediaGeoSpots(
   lat: number,
   lng: number,
@@ -502,7 +544,7 @@ async function fetchWikipediaGeoSpots(
         name: page.title,
         category: classified.category,
         description: cleanDescription,
-        imageUrl: page.thumbnail?.source ?? null,
+        ...wikiImage(page.thumbnail?.source),
         lat: coord.lat,
         lng: coord.lon,
         distanceMeters,
@@ -555,35 +597,41 @@ async function fetchOsmRawSpots(
   for (const el of elements) {
     const tags = el.tags ?? {};
     const name = (tags['name:ja'] || tags.name || '').trim();
-    if (!name || name.length < 2) continue;
-
     const elLat = el.lat ?? el.center?.lat;
     const elLng = el.lon ?? el.center?.lon;
-    if (elLat === undefined || elLng === undefined) continue;
-
-    const distanceMeters = calcDistanceMeters(lat, lng, elLat, elLng);
-    const walkingMinutes = estimateWalkMinutes(distanceMeters);
-    const info = classifyOsmElement(tags);
-
-    items.push({
-      id: `osm_${el.type}_${el.id}`,
-      source: 'osm_overpass',
-      name,
-      category: info.category,
-      description: tags.description || info.description,
-      imageUrl: null,
-      lat: elLat,
-      lng: elLng,
-      distanceMeters,
-      walkingMinutes,
-      budgetText: info.budgetText,
-      openHoursText: info.openHoursText,
-      tags: info.tags,
-      externalUrl: tags.website || tags['contact:website'] || undefined,
-    });
+    if (name.length < 2 || elLat === undefined || elLng === undefined) continue;
+    items.push(toOsmPlace(`${el.type}_${el.id}`, name, elLat, elLng, tags, lat, lng));
   }
-
   return items;
+}
+
+function toOsmPlace(
+  id: string,
+  name: string,
+  placeLat: number,
+  placeLng: number,
+  tags: Record<string, string>,
+  lat: number,
+  lng: number
+): PlaceItem {
+  const distanceMeters = calcDistanceMeters(lat, lng, placeLat, placeLng);
+  const info = classifyOsmElement(tags);
+  return {
+    id: `osm_${id}`,
+    source: 'osm_overpass',
+    name,
+    category: info.category,
+    description: tags.description || info.description,
+    imageUrl: null,
+    lat: placeLat,
+    lng: placeLng,
+    distanceMeters,
+    walkingMinutes: estimateWalkMinutes(distanceMeters),
+    budgetText: info.budgetText,
+    openHoursText: info.openHoursText,
+    tags: info.tags,
+    externalUrl: tags.website || tags['contact:website'] || undefined,
+  };
 }
 
 export async function fetchOverpassSpots(
@@ -591,23 +639,39 @@ export async function fetchOverpassSpots(
 ): Promise<OverpassSpotsResponse> {
   const radius = Math.min(Math.max(req.radiusMeters ?? 2000, 500), 5000);
 
-  // Wikipedia GeoSearch(고속 + 실제 사진) + Overpass API(공원/영화관/서점/오락실) 병렬 조회
+  const selectedTags = req.selectedTags || [];
+  const fits = (place: PlaceItem) => matchesSelectedGenre(place, selectedTags);
+
+  const snapshot = snapshotSpots
+    .map((s) => toOsmPlace(s.id, s.name, s.lat, s.lng, s.tags, req.lat, req.lng))
+    .filter((place) => place.distanceMeters <= radius && fits(place));
+
+  // 주요 지역은 저장해 둔 데이터로 충분하고, 그 밖의 지역만 Overpass에 실시간으로 묻는다
   const [wikiPlaces, osmPlaces] = await Promise.all([
     fetchWikipediaGeoSpots(req.lat, req.lng, radius),
-    fetchOsmRawSpots(req.lat, req.lng, radius, req.selectedTags || []),
+    snapshot.length >= SNAPSHOT_ENOUGH
+      ? snapshot
+      : fetchOsmRawSpots(req.lat, req.lng, radius, selectedTags).then((live) => [
+          ...snapshot,
+          ...live,
+        ]),
   ]);
 
   // 사진이 있는 위키피디아 결과를 우선 병합하고 이름 중복 제거
   const seenNames = new Set<string>();
   const merged: PlaceItem[] = [];
 
-  for (const place of [...wikiPlaces, ...osmPlaces]) {
-    if (seenNames.has(place.name)) continue;
-    seenNames.add(place.name);
+  const byDistance = (a: PlaceItem, b: PlaceItem) => a.distanceMeters - b.distanceMeters;
+  for (const place of [...wikiPlaces, ...osmPlaces.sort(byDistance)]) {
+    const key = place.name.toLowerCase().replace(/\s+/g, '');
+    if (seenNames.has(key) || !fits(place)) continue;
+    seenNames.add(key);
     merged.push(place);
   }
 
-  merged.sort((a, b) => a.distanceMeters - b.distanceMeters);
+  // 세부 취향(게임센터·서점 등)까지 맞는 곳이 거리순 25곳에서 밀려나지 않게 먼저 둔다
+  const fineMatches = (p: PlaceItem) => p.tags.filter((tag) => selectedTags.includes(tag)).length;
+  merged.sort((a, b) => fineMatches(b) - fineMatches(a) || byDistance(a, b));
 
   return {
     places: merged.slice(0, 25),

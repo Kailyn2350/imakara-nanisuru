@@ -159,7 +159,9 @@ export const ResultCard: React.FC = () => {
             {t(`result.${emptyKey}Title`)}
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            {t(`result.${emptyKey}Subtitle`)}
+            {t(
+              radiusExpanded && !hasError ? 'result.expandedSubtitle' : `result.${emptyKey}Subtitle`
+            )}
           </p>
 
           <div className="mt-6 space-y-2.5">
@@ -272,6 +274,21 @@ export const ResultCard: React.FC = () => {
           {place.source === 'hotpepper' && place.imageUrl && !imageFailed && (
             <p className="px-5 pt-2 text-right text-[11px] text-slate-500 md:px-6 dark:text-slate-400">
               {t('result.photoCredit')}
+            </p>
+          )}
+
+          {place.imageCreditUrl && place.imageUrl && !imageFailed && (
+            <p className="px-5 pt-2 text-right text-[11px] text-slate-500 md:px-6 dark:text-slate-400">
+              <a
+                href={place.imageCreditUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block py-1 underline underline-offset-2 hover:text-indigo-600 dark:hover:text-indigo-300"
+              >
+                {place.imageCredit
+                  ? t('result.commonsCredit', { credit: place.imageCredit })
+                  : t('result.commonsCreditLink')}
+              </a>
             </p>
           )}
 

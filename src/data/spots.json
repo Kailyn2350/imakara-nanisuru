@@ -34,7 +34,9 @@
       "park_lawn"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Rinkoh_Park_01.jpg/960px-Rinkoh_Park_01.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "神奈川県横浜市西区みなとみらい1-1-1"
+    "address": "神奈川県横浜市西区みなとみらい1-1-1",
+    "imageCredit": "Ujinaport / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Rinkoh_Park_01.jpg"
   },
   {
     "id": "spot_yokohama_osanbashi",
@@ -70,7 +72,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Osanbashi_Pier.jpg/960px-Osanbashi_Pier.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://osanbashi.jp/",
-    "address": "神奈川県横浜市中区海岸通1-1-4"
+    "address": "神奈川県横浜市中区海岸通1-1-4",
+    "imageCredit": "Akonnchiroll / CC BY-SA 4.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Osanbashi_Pier.jpg"
   },
   {
     "id": "spot_yokohama_zounohana",
@@ -106,7 +110,9 @@
       "park_water_bench"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Zounohana_pier_%28Port_of_Yokohama%29.JPG/960px-Zounohana_pier_%28Port_of_Yokohama%29.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "神奈川県横浜市中区海岸通1丁目"
+    "address": "神奈川県横浜市中区海岸通1丁目",
+    "imageCredit": "妖精書士 / Public domain",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Zounohana_pier_(Port_of_Yokohama).JPG"
   },
   {
     "id": "spot_yokohama_akarenga",
@@ -143,7 +149,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Yokohama_Red_Brick_Warehouse_2012.JPG/960px-Yokohama_Red_Brick_Warehouse_2012.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.yokohama-akarenga.jp/",
-    "address": "神奈川県横浜市中区新港1-1"
+    "address": "神奈川県横浜市中区新港1-1",
+    "imageCredit": "Kakidai / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Yokohama_Red_Brick_Warehouse_2012.JPG"
   },
   {
     "id": "spot_yokohama_yamashita_park",
@@ -180,7 +188,9 @@
       "stroll_classic"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/YamashitakoenJP14Apr05.jpg/960px-YamashitakoenJP14Apr05.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "神奈川県横浜市中区山下町279"
+    "address": "神奈川県横浜市中区山下町279",
+    "imageCredit": "っ / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:YamashitakoenJP14Apr05.jpg"
   },
   {
     "id": "spot_yokohama_minatonomieru",
@@ -213,7 +223,9 @@
       "park_lawn"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Harbor_View_Park_%28Yokohama%29_Observation_deck.jpg/960px-Harbor_View_Park_%28Yokohama%29_Observation_deck.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "神奈川県横浜市中区山手町114"
+    "address": "神奈川県横浜市中区山手町114",
+    "imageCredit": "妖精書士 / CC0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Harbor_View_Park_(Yokohama)_Observation_deck.jpg"
   },
   {
     "id": "spot_yokohama_kishamichi",
@@ -248,7 +260,9 @@
       "stroll_classic"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Kisyamichi.jpg/960px-Kisyamichi.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "神奈川県横浜市中区新港2"
+    "address": "神奈川県横浜市中区新港2",
+    "imageCredit": "Tadashi.mima / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Kisyamichi.jpg"
   },
   {
     "id": "spot_yokohama_bayquarter_deck",
@@ -285,7 +299,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/BAY_QUARTER_YOKOHAMA_01.JPG/960px-BAY_QUARTER_YOKOHAMA_01.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.yokohama-bayquarter.com/",
-    "address": "神奈川県横浜市神奈川区金港町1-10"
+    "address": "神奈川県横浜市神奈川区金港町1-10",
+    "imageCredit": "Thirteen-fri / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:BAY_QUARTER_YOKOHAMA_01.JPG"
   },
   {
     "id": "spot_yokohama_motomachi",
@@ -319,7 +335,9 @@
       "browse_mall"
     ],
     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/Yokohama_motomachi_phoenix_arch.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-    "address": "神奈川県横浜市中区元町"
+    "address": "神奈川県横浜市中区元町",
+    "imageCredit": "意味無し / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Yokohama_motomachi_phoenix_arch.jpg"
   },
   {
     "id": "spot_yokohama_noge_stroll",
@@ -350,7 +368,9 @@
       "stroll_retro"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Horeca_steegje_in_Nogech%C5%8D_bij_nacht%2C_-7_april_2019.jpg/960px-Horeca_steegje_in_Nogech%C5%8D_bij_nacht%2C_-7_april_2019.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "神奈川県横浜市中区宮川町1-1"
+    "address": "神奈川県横浜市中区宮川町1-1",
+    "imageCredit": "Hkyu / CC BY 2.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Horeca_steegje_in_Nogech%C5%8D_bij_nacht,_-7_april_2019.jpg"
   },
   {
     "id": "spot_yokohama_asobuild",
@@ -385,7 +405,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/AsoBuild_01.jpg/960px-AsoBuild_01.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://asobuild.com/",
-    "address": "神奈川県横浜市西区高島2-14-9"
+    "address": "神奈川県横浜市西区高島2-14-9",
+    "imageCredit": "妖精書士 / CC0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:AsoBuild_01.jpg"
   },
   {
     "id": "spot_yokohama_world_porters",
@@ -419,7 +441,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Yokohama_World_Porters_on_23rd_June_2024.jpg/960px-Yokohama_World_Porters_on_23rd_June_2024.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.yim.co.jp/",
-    "address": "神奈川県横浜市中区新港2-2-1"
+    "address": "神奈川県横浜市中区新港2-2-1",
+    "imageCredit": "Tokumeigakarinoaoshima / CC BY-SA 4.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Yokohama_World_Porters_on_23rd_June_2024.jpg"
   },
   {
     "id": "spot_yokohama_burg13",
@@ -451,7 +475,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Hulic_Minatomirai_2017-03_%28Colette_Mare%29.jpg/960px-Hulic_Minatomirai_2017-03_%28Colette_Mare%29.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://tjoy.jp/yokohama_burg13",
-    "address": "神奈川県横浜市中区桜木町1-1-7 コレットマーレ6F"
+    "address": "神奈川県横浜市中区桜木町1-1-7 コレットマーレ6F",
+    "imageCredit": "Thirteen-fri / CC BY-SA 4.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Hulic_Minatomirai_2017-03_(Colette_Mare).jpg"
   },
   {
     "id": "spot_yokohama_markis",
@@ -488,7 +514,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/MARK_IS_minatomirai_5.jpg/960px-MARK_IS_minatomirai_5.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.mec-markis.jp/mm/",
-    "address": "神奈川県横浜市西区みなとみらい3-5-1"
+    "address": "神奈川県横浜市西区みなとみらい3-5-1",
+    "imageCredit": "Thirteen-fri / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:MARK_IS_minatomirai_5.jpg"
   },
   {
     "id": "spot_yokohama_museum",
@@ -517,7 +545,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Yokohama_Museum_of_Art_2009.jpg/960px-Yokohama_Museum_of_Art_2009.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://yokohama.art.museum/",
-    "address": "神奈川県横浜市西区みなとみらい3-4-1"
+    "address": "神奈川県横浜市西区みなとみらい3-4-1",
+    "imageCredit": "Wiiii / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Yokohama_Museum_of_Art_2009.jpg"
   },
   {
     "id": "spot_yokohama_newoman_roof",
@@ -552,7 +582,9 @@
       "browse_terrace"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Yokohama-station-NEWoMan-CIAL.jpg/960px-Yokohama-station-NEWoMan-CIAL.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "神奈川県横浜市西区南幸1-1-1 JR横浜タワー12F"
+    "address": "神奈川県横浜市西区南幸1-1-1 JR横浜タワー12F",
+    "imageCredit": "Tokyo-Good / CC BY-SA 4.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Yokohama-station-NEWoMan-CIAL.jpg"
   },
   {
     "id": "spot_yokohama_round1_west",
@@ -585,7 +617,9 @@
       "game_karaoke"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Yokohama_Station_20240630.jpg/960px-Yokohama_Station_20240630.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "神奈川県横浜市西区南幸2-8-16"
+    "address": "神奈川県横浜市西区南幸2-8-16",
+    "imageCredit": "Sakura Torch / CC0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Yokohama_Station_20240630.jpg"
   },
   {
     "id": "spot_tokyo_miyashita_park",
@@ -623,7 +657,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/MIYASHITA_PARK_2025%E5%B9%B41%E6%9C%8822%E6%97%A5%E3%81%AE%E6%B8%8B%E8%B0%B7_202501221307_IMG_2538.jpg/960px-MIYASHITA_PARK_2025%E5%B9%B41%E6%9C%8822%E6%97%A5%E3%81%AE%E6%B8%8B%E8%B0%B7_202501221307_IMG_2538.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.miyashita-park.tokyo/",
-    "address": "東京都渋谷区神宮前6-20-10"
+    "address": "東京都渋谷区神宮前6-20-10",
+    "imageCredit": "ウィ貴公子 / CC BY-SA 4.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:MIYASHITA_PARK_2025%E5%B9%B41%E6%9C%8822%E6%97%A5%E3%81%AE%E6%B8%8B%E8%B0%B7_202501221307_IMG_2538.jpg"
   },
   {
     "id": "spot_tokyo_yoyogi_park",
@@ -654,7 +690,9 @@
       "park_lawn"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Mainstreet_Yoyogipark.JPG/960px-Mainstreet_Yoyogipark.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "東京都渋谷区代々木神園町2-1"
+    "address": "東京都渋谷区代々木神園町2-1",
+    "imageCredit": "Shinjiro / CC BY 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Mainstreet_Yoyogipark.JPG"
   },
   {
     "id": "spot_tokyo_okushibu_stroll",
@@ -682,7 +720,9 @@
       "stroll_trendy"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/NHK_ENTERPRISES.jpg/960px-NHK_ENTERPRISES.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "東京都渋谷区神山町周辺"
+    "address": "東京都渋谷区神山町周辺",
+    "imageCredit": "Saka kk / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:NHK_ENTERPRISES.jpg"
   },
   {
     "id": "spot_tokyo_daikanyama_tsutaya",
@@ -753,7 +793,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Shibuya_Parco_2020.jpg/960px-Shibuya_Parco_2020.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://shibuya.parco.jp/",
-    "address": "東京都渋谷区宇田川町15-1"
+    "address": "東京都渋谷区宇田川町15-1",
+    "imageCredit": "Dick Thomas Johnson from Tokyo, Japan / CC BY 2.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Shibuya_Parco_2020.jpg"
   },
   {
     "id": "spot_tokyo_shibuya_sky",
@@ -784,7 +826,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/SHIBUYA_SCRAMBLE_SQUARE_East_Tower.jpg/960px-SHIBUYA_SCRAMBLE_SQUARE_East_Tower.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://www.shibuya-scramble-square.com/sky/",
-    "address": "東京都渋谷区渋谷2-24-12"
+    "address": "東京都渋谷区渋谷2-24-12",
+    "imageCredit": "Sakura Torch / CC BY-SA 4.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:SHIBUYA_SCRAMBLE_SQUARE_East_Tower.jpg"
   },
   {
     "id": "spot_tokyo_tocho_observatory",
@@ -817,7 +861,9 @@
       "night_free_view"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Tokyo_Metropolitan_Government_Building_No.1_200908.jpg/960px-Tokyo_Metropolitan_Government_Building_No.1_200908.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "東京都新宿区西新宿2-8-1"
+    "address": "東京都新宿区西新宿2-8-1",
+    "imageCredit": "Wiiii / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Tokyo_Metropolitan_Government_Building_No.1_200908.jpg"
   },
   {
     "id": "spot_tokyo_shinjuku_gyoen",
@@ -847,7 +893,9 @@
       "park_lawn"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG/960px-Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "東京都新宿区内藤町11"
+    "address": "東京都新宿区内藤町11",
+    "imageCredit": "Kakidai / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Shinjuku_Gyoen_National_Garden_-_sakura_3.JPG"
   },
   {
     "id": "spot_tokyo_shinjuku_wald9",
@@ -879,7 +927,9 @@
     ],
     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1a/%E3%83%9E%E3%83%AB%E3%82%A4%E3%82%B7%E3%83%86%E3%82%A31%E6%96%B0%E5%AE%BF_2007.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
     "externalUrl": "https://tjoy.jp/shinjuku_wald9",
-    "address": "東京都新宿区新宿3-1-26 新宿三丁目イーストビル9F"
+    "address": "東京都新宿区新宿3-1-26 新宿三丁目イーストビル9F",
+    "imageCredit": "呉 / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:%E3%83%9E%E3%83%AB%E3%82%A4%E3%82%B7%E3%83%86%E3%82%A31%E6%96%B0%E5%AE%BF_2007.jpg"
   },
   {
     "id": "spot_tokyo_kabukicho_tower",
@@ -913,7 +963,9 @@
       "culture_movie"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Tokyu_Kabukicho_Tower_2.jpg/960px-Tokyu_Kabukicho_Tower_2.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "東京都新宿区歌舞伎町1-29-1"
+    "address": "東京都新宿区歌舞伎町1-29-1",
+    "imageCredit": "Kakidai / CC BY-SA 4.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Tokyu_Kabukicho_Tower_2.jpg"
   },
   {
     "id": "spot_tokyo_minami_ikebukuro_park",
@@ -945,7 +997,9 @@
       "park_lawn"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Minami_ikebukuro_kouen.jpg/960px-Minami_ikebukuro_kouen.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "東京都豊島区南池袋2-21-1"
+    "address": "東京都豊島区南池袋2-21-1",
+    "imageCredit": "コヲダ / CC BY-SA 4.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Minami_ikebukuro_kouen.jpg"
   },
   {
     "id": "spot_tokyo_sunshine_tenbou",
@@ -981,7 +1035,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Sunshine_60.JPG/960px-Sunshine_60.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://sunshinecity.jp/observatory/",
-    "address": "東京都豊島区東池袋3-1 サンシャイン60ビル60F"
+    "address": "東京都豊島区東池袋3-1 サンシャイン60ビル60F",
+    "imageCredit": "Kakidai / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Sunshine_60.JPG"
   },
   {
     "id": "spot_tokyo_ikebukuro_junku",
@@ -1013,7 +1069,9 @@
       "browse_books"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Junkudo-Bookstore-Ikebukuro-01.jpg/960px-Junkudo-Bookstore-Ikebukuro-01.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "東京都豊島区南池袋2-15-5"
+    "address": "東京都豊島区南池袋2-15-5",
+    "imageCredit": "Rs1421 / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Junkudo-Bookstore-Ikebukuro-01.jpg"
   },
   {
     "id": "spot_tokyo_odaiba_beach",
@@ -1050,7 +1108,9 @@
       "park_water_bench"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Odaiba_Seashore_Park.jpg/960px-Odaiba_Seashore_Park.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "東京都港区台場1-4"
+    "address": "東京都港区台場1-4",
+    "imageCredit": "I, Ryoma35988 / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Odaiba_Seashore_Park.jpg"
   },
   {
     "id": "spot_tokyo_toyosu_gururi",
@@ -1119,7 +1179,9 @@
       "browse_mall"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Diver-City_Tokyo_as_see_from_FCG_Building.jpg/960px-Diver-City_Tokyo_as_see_from_FCG_Building.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "東京都江東区青海1-1-10"
+    "address": "東京都江東区青海1-1-10",
+    "imageCredit": "ITA-ATU / CC BY-SA 4.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Diver-City_Tokyo_as_see_from_FCG_Building.jpg"
   },
   {
     "id": "spot_tokyo_kitte_garden",
@@ -1155,7 +1217,9 @@
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/JP-Tower-01.jpg/960px-JP-Tower-01.jpg?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
     "externalUrl": "https://marunouchi.jp-kitte.jp/",
-    "address": "東京都千代田区丸の内2-7-2 JPタワー6F"
+    "address": "東京都千代田区丸の内2-7-2 JPタワー6F",
+    "imageCredit": "Rs1421 / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:JP-Tower-01.jpg"
   },
   {
     "id": "spot_tokyo_maruzen_oazo",
@@ -1188,6 +1252,8 @@
       "stroll_trendy"
     ],
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Nippon_Life_Insurance_Company%2CMarunouchi.JPG/960px-Nippon_Life_Insurance_Company%2CMarunouchi.JPG?utm_source=ja.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-    "address": "東京都千代田区丸の内1-6-4 丸の内オアゾ1F〜4F"
+    "address": "東京都千代田区丸の内1-6-4 丸の内オアゾ1F〜4F",
+    "imageCredit": "Kakidai / CC BY-SA 3.0",
+    "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Nippon_Life_Insurance_Company,Marunouchi.JPG"
   }
 ]
