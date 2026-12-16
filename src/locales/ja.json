@@ -15,7 +15,7 @@
     "startWithPreset": "このエリアで探す",
     "gpsDeniedNotice": "位置情報の利用がオフになっています。下の主要エリアから選んでそのまま始められます。",
     "gpsUnavailableNotice": "この端末では現在地を取得できませんでした。下の主要エリアから選んでください。",
-    "areaBadge": "横浜・東京エリア対応（順次拡大中）"
+    "areaBadge": "日本全国エリア対応（現在地GPS対応）"
   },
   "question": {
     "back": "前の質問へ",
@@ -62,7 +62,7 @@
     "label": "Sponsored"
   },
   "seo": {
-    "title": "横浜・東京で「今から何する？」に迷ったときのエリアガイド",
+    "title": "日本全国で「今から何する？」に迷ったときのエリアガイド",
     "creditPrefix": "グルメ情報提供：",
     "creditName": "Powered by ホットペッパーグルメ Webサービス"
   },

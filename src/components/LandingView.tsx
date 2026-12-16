@@ -124,18 +124,27 @@ export const LandingView: React.FC = () => {
               onChange={(e) => setSelectedPresetId(e.target.value)}
               className="block w-full max-w-full min-w-0 truncate rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
-              <optgroup label="横浜エリア">
+              <optgroup label="関東（横浜・東京）">
                 {presets
-                  .filter((p) => p.area === 'yokohama')
+                  .filter((p) => p.area === 'kanto')
                   .map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}（{p.subLabel}）
                     </option>
                   ))}
               </optgroup>
-              <optgroup label="東京エリア">
+              <optgroup label="関西（大阪・京都・神戸）">
                 {presets
-                  .filter((p) => p.area === 'tokyo')
+                  .filter((p) => p.area === 'kansai')
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}（{p.subLabel}）
+                    </option>
+                  ))}
+              </optgroup>
+              <optgroup label="名古屋・福岡・札幌・仙台">
+                {presets
+                  .filter((p) => p.area === 'other')
                   .map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}（{p.subLabel}）
@@ -157,7 +166,7 @@ export const LandingView: React.FC = () => {
 
           {/* Quick Tap Chips */}
           <div className="mt-3.5 flex flex-wrap gap-1.5">
-            {presets.map((preset) => (
+            {presets.slice(0, 8).map((preset) => (
               <button
                 key={preset.id}
                 type="button"

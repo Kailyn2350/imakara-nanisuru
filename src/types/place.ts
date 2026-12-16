@@ -1,4 +1,4 @@
-export type PlaceSource = 'hotpepper' | 'curated_spot' | 'google_ai_pro';
+export type PlaceSource = 'hotpepper' | 'curated_spot' | 'osm_overpass' | 'google_ai_pro';
 
 export interface PlaceItem {
   id: string;
@@ -40,7 +40,7 @@ export interface CuratedSpot {
 export interface StationPreset {
   id: string;
   name: string;
-  area: 'yokohama' | 'tokyo';
+  area: 'kanto' | 'kansai' | 'other';
   subLabel: string;
   lat: number;
   lng: number;

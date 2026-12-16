@@ -2,13 +2,17 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import recommendHandler from './api/recommend';
+import spotsHandler from './api/spots';
 
 function localApiProxyPlugin(): Plugin {
   return {
-    name: 'local-api-recommend-proxy',
+    name: 'local-api-proxy',
     configureServer(server) {
       server.middlewares.use('/api/recommend', (req, res) => {
         void recommendHandler(req, res);
+      });
+      server.middlewares.use('/api/spots', (req, res) => {
+        void spotsHandler(req, res);
       });
     },
   };

@@ -137,7 +137,7 @@ export function rankCuratedSpots(
 
   const allItems = spots.map(toPlaceItem);
 
-  // 1차 반경 추출 (부족할 경우 3km -> 5km -> 전체 순으로 자동 확장하여 0건 방지)
+  // 1차 반경 추출 (부족할 경우 3km -> 5km 순으로 확장, 5km 밖 타 지역 스팟은 제외하여 전국 Overpass API로 넘김)
   let candidates = allItems.filter((item) => item.distanceMeters <= baseRadius);
   if (candidates.length < 3 && baseRadius < 3000) {
     candidates = allItems.filter((item) => item.distanceMeters <= 3000);
@@ -146,8 +146,7 @@ export function rankCuratedSpots(
     candidates = allItems.filter((item) => item.distanceMeters <= 5000);
   }
   if (candidates.length === 0) {
-    // 요코하마/도쿄 외 지역에서 테스트할 때도 0건이 되지 않도록 가장 가까운 스팟들 반환
-    candidates = [...allItems].sort((a, b) => a.distanceMeters - b.distanceMeters).slice(0, 15);
+    return [];
   }
 
   // 2차 점수 계산 및 내림차순 정렬

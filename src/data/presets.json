@@ -2,7 +2,7 @@
   {
     "id": "yokohama",
     "name": "横浜駅",
-    "area": "yokohama",
+    "area": "kanto",
     "subLabel": "西口・東口・ベイクォーター",
     "lat": 35.4658,
     "lng": 139.6223
@@ -10,23 +10,15 @@
   {
     "id": "minatomirai",
     "name": "みなとみらい",
-    "area": "yokohama",
+    "area": "kanto",
     "subLabel": "赤レンガ・臨港パーク・ランドマーク",
     "lat": 35.4576,
     "lng": 139.6325
   },
   {
-    "id": "kannai_yamashita",
-    "name": "関内・山下公園・中華街",
-    "area": "yokohama",
-    "subLabel": "大さん橋・元町・山手",
-    "lat": 35.4437,
-    "lng": 139.6486
-  },
-  {
     "id": "shibuya",
     "name": "渋谷駅",
-    "area": "tokyo",
+    "area": "kanto",
     "subLabel": "宮下公園・奥渋谷・代々木公園",
     "lat": 35.6580,
     "lng": 139.7016
@@ -34,33 +26,89 @@
   {
     "id": "shinjuku",
     "name": "新宿駅",
-    "area": "tokyo",
+    "area": "kanto",
     "subLabel": "新宿御苑・都庁・歌舞伎町",
     "lat": 35.6896,
     "lng": 139.7006
   },
   {
+    "id": "tokyo_marunouchi",
+    "name": "東京・丸の内",
+    "area": "kanto",
+    "subLabel": "皇居外苑・KITTE・銀座",
+    "lat": 35.6812,
+    "lng": 139.7671
+  },
+  {
     "id": "ikebukuro",
     "name": "池袋駅",
-    "area": "tokyo",
+    "area": "kanto",
     "subLabel": "サンシャイン・南池袋公園",
     "lat": 35.7295,
     "lng": 139.7109
   },
   {
-    "id": "odaiba",
-    "name": "お台場・豊洲",
-    "area": "tokyo",
-    "subLabel": "海浜公園・ダイバーシティ・ららぽーと",
-    "lat": 35.6295,
-    "lng": 139.7765
+    "id": "osaka_umeda",
+    "name": "大阪・梅田駅",
+    "area": "kansai",
+    "subLabel": "グランフロント・中之島・茶屋町",
+    "lat": 34.7025,
+    "lng": 135.4959
   },
   {
-    "id": "tokyo_marunouchi",
-    "name": "東京・丸の内・銀座",
-    "area": "tokyo",
-    "subLabel": "皇居外苑・KITTE・日比谷",
-    "lat": 35.6812,
-    "lng": 139.7671
+    "id": "osaka_namba",
+    "name": "難波・心斎橋",
+    "area": "kansai",
+    "subLabel": "道頓堀・なんばパークス・アメ村",
+    "lat": 34.6687,
+    "lng": 135.5013
+  },
+  {
+    "id": "kyoto",
+    "name": "京都駅・河原町",
+    "area": "kansai",
+    "subLabel": "鴨川・京都タワー・先斗町",
+    "lat": 34.9858,
+    "lng": 135.7588
+  },
+  {
+    "id": "kobe_sannomiya",
+    "name": "神戸・三宮",
+    "area": "kansai",
+    "subLabel": "メリケンパーク・旧居留地",
+    "lat": 34.6937,
+    "lng": 135.1955
+  },
+  {
+    "id": "nagoya",
+    "name": "名古屋駅・栄",
+    "area": "other",
+    "subLabel": "久屋大通公園・オアシス21",
+    "lat": 35.1709,
+    "lng": 136.8815
+  },
+  {
+    "id": "fukuoka_hakata",
+    "name": "福岡・博多・天神",
+    "area": "other",
+    "subLabel": "キャナルシティ・大濠公園・中洲",
+    "lat": 33.5902,
+    "lng": 130.4017
+  },
+  {
+    "id": "sapporo",
+    "name": "札幌駅・大通",
+    "area": "other",
+    "subLabel": "大通公園・すすきの・時計台",
+    "lat": 43.0687,
+    "lng": 141.3508
+  },
+  {
+    "id": "sendai",
+    "name": "仙台駅",
+    "area": "other",
+    "subLabel": "定禅寺通・勾当台公園・国分町",
+    "lat": 38.2601,
+    "lng": 140.8824
   }
 ]

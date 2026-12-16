@@ -42,6 +42,8 @@ export const SeoGuideSection: React.FC = () => {
           >
             {t('seo.creditName')}
           </a>
+          <span className="mx-1.5 text-slate-300 dark:text-slate-600">|</span>
+          <span>地図・スポットデータ：© OpenStreetMap contributors</span>
         </p>
         <p className="mt-2 text-[10px] text-slate-400 dark:text-slate-500">
           © {new Date().getFullYear()} 今から何する？

@@ -125,15 +125,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setResults(ranked);
           setIsMockData(data.source === 'mock_fallback');
         } else {
-          await minLoadingDelay;
-          const ranked = rankCuratedSpots(curatedSpots, loc.lat, loc.lng, {
+          // 1) 자체 큐레이션 DB에서 현재 위치 반경 내 스팟 조회
+          const localCurated = rankCuratedSpots(curatedSpots, loc.lat, loc.lng, {
             selectedTags,
             currentHour,
             currentMinute,
             expandedRadius: expanded,
           });
-          setResults(ranked);
-          setIsMockData(false);
+
+          // 2) 주변 큐레이션 스팟이 5건 미만이면(오사카·후쿠오카·삿포로·지방 등) OpenStreetMap 무료 API 자동 호출
+          if (localCurated.length < 5 || expanded) {
+            const radiusMeters = expanded ? 4500 : selectedTags.includes('dist_20') ? 3000 : 2000;
+            const overpassPromise = fetch('/api/spots', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                lat: loc.lat,
+                lng: loc.lng,
+                selectedTags,
+                radiusMeters,
+              }),
+            })
+              .then(async (res) => {
+                if (!res.ok) return [] as PlaceItem[];
+                const json = (await res.json()) as { places?: PlaceItem[] };
+                return json.places ?? [];
+              })
+              .catch(() => [] as PlaceItem[]);
+
+            const [osmPlaces] = await Promise.all([overpassPromise, minLoadingDelay]);
+            const seenNames = new Set(localCurated.map((p) => p.name));
+            const merged = [
+              ...localCurated,
+              ...osmPlaces.filter((p) => !seenNames.has(p.name)),
+            ];
+
+            const ranked = rankPlaces(merged, {
+              selectedTags,
+              currentHour,
+              currentMinute,
+              expandedRadius: expanded,
+            });
+            setResults(ranked);
+            setIsMockData(false);
+          } else {
+            await minLoadingDelay;
+            setResults(localCurated);
+            setIsMockData(false);
+          }
         }
       } catch {
         // API 네트워크 오류 시에도 curated spots로 안전하게 폴백
