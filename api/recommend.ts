@@ -19,6 +19,9 @@ interface HotPepperShop {
   midnight?: string;
   free_drink?: string;
   free_food?: string;
+  wifi?: string;
+  card?: string;
+  non_smoking?: string;
   photo?: {
     pc?: { l?: string; m?: string };
     mobile?: { l?: string };
@@ -76,7 +79,8 @@ function normalizeHotPepperShop(
   originLat: number,
   originLng: number,
   currentHour: number,
-  affiliateBaseUrl?: string
+  affiliateBaseUrl?: string,
+  conditionNote?: string
 ): PlaceItem {
   const lat = Number(shop.lat);
   const lng = Number(shop.lng);
@@ -121,6 +125,28 @@ function normalizeHotPepperShop(
     tags.push('cuisine_japanese');
   }
 
+  const highlights: string[] = [];
+  if (shop.wifi && shop.wifi.includes('あり')) {
+    tags.push('wifi');
+    highlights.push('Wi-Fiあり');
+  }
+  if (shop.private_room && shop.private_room.includes('あり')) {
+    highlights.push('個室あり');
+  }
+  if (shop.free_drink && shop.free_drink.includes('あり')) {
+    highlights.push('飲み放題あり');
+  }
+  if (shop.free_food && shop.free_food.includes('あり')) {
+    highlights.push('食べ放題あり');
+  }
+  if (shop.card && shop.card.includes('利用可')) {
+    tags.push('card_ok');
+    highlights.push('カード可');
+  }
+  if (shop.non_smoking && shop.non_smoking.includes('禁煙')) {
+    highlights.push('禁煙席あり');
+  }
+
   const imageUrl =
     shop.photo?.pc?.l || shop.photo?.mobile?.l || shop.photo?.pc?.m || null;
 
@@ -139,6 +165,8 @@ function normalizeHotPepperShop(
     openHoursText,
     isClosingSoon: detectClosingSoon(openHoursText, currentHour),
     tags: Array.from(new Set(tags)),
+    highlights: highlights.length > 0 ? highlights : undefined,
+    conditionNote,
     externalUrl: wrapAffiliateUrl(shop.urls?.pc, affiliateBaseUrl),
     address: shop.address,
   };
@@ -160,8 +188,9 @@ function buildHotPepperParams(
 
   const tags = new Set(req.selectedTags || []);
 
-  // 세부 요리 장르 / 주점 장르 매핑 (핫페퍼 공식 장르 코드)
-  if (tags.has('cuisine_japanese')) params.set('genre', 'G004');
+  // 세부 요리 장르 / 주점 장르 / 공부·작업 카페 매핑
+  if (tags.has('study_work')) params.set('genre', 'G014');
+  else if (tags.has('cuisine_japanese')) params.set('genre', 'G004');
   else if (tags.has('cuisine_korean_yakiniku')) params.set('genre', 'G008,G017');
   else if (tags.has('cuisine_italian')) params.set('genre', 'G006');
   else if (tags.has('cuisine_chinese_ramen')) params.set('genre', 'G007,G013');
@@ -170,19 +199,23 @@ function buildHotPepperParams(
   else if (tags.has('bar')) params.set('genre', 'G012,G002');
   else if (tags.has('izakaya')) params.set('genre', 'G001');
 
-  // 노미호다이 / 타베호다이 전용 필터
+  // 전용 설비 파라미터
   if (tags.has('nomihodai')) params.set('free_drink', '1');
   if (tags.has('tabehodai')) params.set('free_food', '1');
+  if (tags.has('wifi')) params.set('wifi', '1');
+  if (tags.has('card_ok')) params.set('card', '1');
 
   // 세부 취향 키워드 매핑 (결과 부족 시 폴백에서 완화)
   if (options.includeKeyword) {
-    if (tags.has('cafe_sweets')) params.set('keyword', 'スイーツ');
+    if (tags.has('outlet')) params.set('keyword', '電源');
+    else if (tags.has('cafe_sweets')) params.set('keyword', 'スイーツ');
     else if (tags.has('cafe_night')) params.set('keyword', '夜カフェ');
     else if (tags.has('bar_beer')) params.set('keyword', 'ビール');
     else if (tags.has('bar_wine')) params.set('keyword', 'ワイン');
     else if (tags.has('bar_second_stop') || tags.has('izakaya_light')) params.set('keyword', '2軒目');
     else if (tags.has('izakaya_beer')) params.set('keyword', '焼き鳥');
     else if (tags.has('izakaya_sake')) params.set('keyword', '日本酒');
+    else if (tags.has('smoking_ok')) params.set('keyword', '喫煙');
   }
 
   if (tags.has('budget_1500')) params.set('budget', 'B001');
@@ -371,12 +404,19 @@ export async function handleRecommendRequest(body: RecommendRequest): Promise<Re
     let shops = firstJson.results?.shop ?? [];
     let fallbackUsed = false;
 
-    // 5건 미만일 경우 keyword / private_room / midnight 조건 완화 후 1회 폴백 재조회
+    let conditionNote: string | undefined;
+
+    // 3건 미만일 경우 keyword / private_room / midnight 조건 완화 후 1회 폴백 재조회
     if (
-      shops.length < 5 &&
+      shops.length < 3 &&
       (params.has('keyword') || params.has('private_room') || params.has('midnight'))
     ) {
       fallbackUsed = true;
+      if (body.selectedTags?.includes('outlet')) {
+        conditionNote = '※電源・コンセントの有無は店舗ページまたは現地でご確認ください';
+      } else if (params.has('keyword')) {
+        conditionNote = '※一部こだわり条件を緩和して周辺のおすすめを表示しています';
+      }
       const relaxedParams = buildHotPepperParams(body, apiKey, {
         includePrivateRoom: false,
         includeMidnight: false,
@@ -402,7 +442,14 @@ export async function handleRecommendRequest(body: RecommendRequest): Promise<Re
     }
 
     const normalized = shops.map((shop) =>
-      normalizeHotPepperShop(shop, body.lat, body.lng, body.currentHour, affiliateBaseUrl)
+      normalizeHotPepperShop(
+        shop,
+        body.lat,
+        body.lng,
+        body.currentHour,
+        affiliateBaseUrl,
+        conditionNote
+      )
     );
 
     return {

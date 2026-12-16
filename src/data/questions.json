@@ -8,6 +8,14 @@
       "subtitle": "シーンにぴったりの雰囲気を選びます",
       "options": [
         {
+          "id": "opt_solo",
+          "label": "ひとりで",
+          "subLabel": "気ままに・マイペースに",
+          "emoji": "🎧",
+          "tag": "solo",
+          "nextQuestionId": "q2_intent"
+        },
+        {
           "id": "opt_couple",
           "label": "恋人・デート",
           "subLabel": "2人でゆったり・いい雰囲気",
@@ -25,18 +33,10 @@
         },
         {
           "id": "opt_group",
-          "label": "グループ・複数人",
+          "label": "グループ（4人以上）",
           "subLabel": "わいわい盛り上がりたい",
           "emoji": "🎉",
           "tag": "group",
-          "nextQuestionId": "q2_intent"
-        },
-        {
-          "id": "opt_solo",
-          "label": "ひとりで",
-          "subLabel": "気ままに・マイペースに",
-          "emoji": "🎧",
-          "tag": "solo",
           "nextQuestionId": "q2_intent"
         }
       ]
@@ -44,7 +44,7 @@
     "q2_intent": {
       "id": "q2_intent",
       "stepGroup": "main_intent",
-      "title": "今の大きな気分は？",
+      "title": "今の目的は？",
       "subtitle": "一番ピンとくる方向をタップ",
       "options": [
         {
@@ -56,6 +56,14 @@
           "nextQuestionId": "q3_a_food_type"
         },
         {
+          "id": "opt_study_work",
+          "label": "勉強・作業・PC",
+          "subLabel": "作業カフェ・図書館・電源＆Wi-Fiあり",
+          "emoji": "💻",
+          "tag": "study_work",
+          "nextQuestionId": "q3_s_study_style"
+        },
+        {
           "id": "opt_walk_view",
           "label": "歩く・夜景・景色",
           "subLabel": "室内展望・海辺ベンチ・公園・レトロ街ブラ",
@@ -65,7 +73,7 @@
         },
         {
           "id": "opt_indoor_play",
-          "label": "室内で遊ぶ・休む",
+          "label": "室内で遊ぶ・時間つぶし",
           "subLabel": "カラオケ・映画・美術館・書店・ゲーム",
           "emoji": "🎮",
           "tag": "indoor_play",
@@ -78,7 +86,7 @@
       "id": "q3_a_food_type",
       "stepGroup": "detail",
       "title": "どんなジャンルがいい？",
-      "subtitle": "次の質問でさらに細かく絞り込みます",
+      "subtitle": "次のステップでさらに細かく選べます",
       "options": [
         {
           "id": "opt_cafe",
@@ -117,16 +125,16 @@
     "q4_a_cafe_style": {
       "id": "q4_a_cafe_style",
       "stepGroup": "detail",
-      "title": "カフェでどんな時間を過ごしたい？",
-      "subtitle": "今の気分に一番近いスタイル",
+      "title": "カフェの気分は？",
+      "subtitle": "ぴったりのお店に絞り込みます",
       "options": [
         {
           "id": "opt_cafe_coffee",
-          "label": "美味しいコーヒーでゆったり話す",
+          "label": "美味しいコーヒーでゆったり",
           "subLabel": "焙煎カフェ・落ち着くソファ席",
           "emoji": "🫘",
           "tag": "cafe_coffee",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_cafe_sweets",
@@ -134,23 +142,15 @@
           "subLabel": "デザート・スイーツでリフレッシュ",
           "emoji": "🍰",
           "tag": "cafe_sweets",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_cafe_night",
-          "label": "夜カフェ・軽くお酒もOKな店",
+          "label": "夜カフェ・軽くお酒もOK",
           "subLabel": "ごはん後の2軒目カフェにも",
           "emoji": "🌙",
           "tag": "cafe_night",
-          "nextQuestionId": "q5_a_mood"
-        },
-        {
-          "id": "opt_cafe_work",
-          "label": "静かに読書・ひとり休憩",
-          "subLabel": "長居しやすい落ち着いた空間",
-          "emoji": "📖",
-          "tag": "cafe_work",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         }
       ]
     },
@@ -166,7 +166,7 @@
           "subLabel": "ムード満点のオーセンティック系",
           "emoji": "🥃",
           "tag": "bar_cocktail",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_bar_wine",
@@ -174,7 +174,7 @@
           "subLabel": "タパスやチーズと一緒に",
           "emoji": "🍷",
           "tag": "bar_wine",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_bar_beer",
@@ -182,7 +182,7 @@
           "subLabel": "種類豊富なビールを楽しむ",
           "emoji": "🍻",
           "tag": "bar_beer",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_bar_second",
@@ -190,7 +190,7 @@
           "subLabel": "1〜2杯だけ気軽に寄れるお店",
           "emoji": "🥂",
           "tag": "bar_second_stop",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         }
       ]
     },
@@ -206,7 +206,7 @@
           "subLabel": "コスパよく何杯でも楽しむ",
           "emoji": "🍺",
           "tag": "nomihodai",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_iz_beer",
@@ -214,7 +214,7 @@
           "subLabel": "王道の大衆・炭火焼き系",
           "emoji": "🍢",
           "tag": "izakaya_beer",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_iz_sake",
@@ -222,7 +222,7 @@
           "subLabel": "美味しい魚としっとり和の肴",
           "emoji": "🍶",
           "tag": "izakaya_sake",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_iz_light",
@@ -230,7 +230,7 @@
           "subLabel": "お腹はいっぱい、あと少しだけ",
           "emoji": "🫒",
           "tag": "izakaya_light",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         }
       ]
     },
@@ -246,7 +246,7 @@
           "subLabel": "ほっと落ち着く日本の味",
           "emoji": "🍣",
           "tag": "cuisine_japanese",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_meal_kr",
@@ -254,7 +254,7 @@
           "subLabel": "旨辛・お肉でテンション上げる",
           "emoji": "🥩",
           "tag": "cuisine_korean_yakiniku",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_meal_it",
@@ -262,7 +262,7 @@
           "subLabel": "パスタ・ピザ・おしゃれディナー",
           "emoji": "🍝",
           "tag": "cuisine_italian",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_meal_cn",
@@ -270,96 +270,91 @@
           "subLabel": "ガッツリ満足・町中華も",
           "emoji": "🥟",
           "tag": "cuisine_chinese_ramen",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         },
         {
           "id": "opt_meal_tabe",
           "label": "食べ放題で思いっきり満腹！",
-          "subLabel": "お腹ペコペコ・ビュッフェや焼肉食べ放題",
+          "subLabel": "ビュッフェや焼肉食べ放題",
           "emoji": "🍖",
           "tag": "tabehodai",
-          "nextQuestionId": "q5_a_mood"
+          "nextQuestionId": "q5_a_chips"
         }
       ]
     },
-    "q5_a_mood": {
-      "id": "q5_a_mood",
-      "stepGroup": "mood",
-      "title": "お店の雰囲気・席のこだわりは？",
-      "subtitle": "居心地の良さで絞り込みます",
+    "q5_a_chips": {
+      "id": "q5_a_chips",
+      "stepGroup": "chips",
+      "multiSelect": true,
+      "title": "こだわり条件はありますか？",
+      "subtitle": "複数選択OK・選ばずにそのまま探すこともできます",
+      "options": [
+        { "id": "chip_private", "label": "個室あり", "emoji": "🚪", "tag": "private_room", "nextQuestionId": null },
+        { "id": "chip_cheap", "label": "コスパ・学生向け（〜1,500円）", "emoji": "🪙", "tag": "budget_1500", "nextQuestionId": null },
+        { "id": "chip_b3000", "label": "〜3,000円", "emoji": "💴", "tag": "budget_3000", "nextQuestionId": null },
+        { "id": "chip_b5000", "label": "〜5,000円", "emoji": "🥂", "tag": "budget_5000", "nextQuestionId": null },
+        { "id": "chip_quiet", "label": "静か・落ち着く", "emoji": "🕯️", "tag": "quiet", "nextQuestionId": null },
+        { "id": "chip_lively", "label": "賑やか・入りやすい", "emoji": "✨", "tag": "lively", "nextQuestionId": null },
+        { "id": "chip_midnight", "label": "深夜営業OK", "emoji": "🌙", "tag": "midnight", "nextQuestionId": null },
+        { "id": "chip_card", "label": "カード決済OK", "emoji": "💳", "tag": "card_ok", "nextQuestionId": null },
+        { "id": "chip_wifi", "label": "Wi-Fiあり", "emoji": "📶", "tag": "wifi", "nextQuestionId": null },
+        { "id": "chip_smoking", "label": "喫煙可", "emoji": "🚬", "tag": "smoking_ok", "nextQuestionId": null }
+      ]
+    },
+
+    "q3_s_study_style": {
+      "id": "q3_s_study_style",
+      "stepGroup": "detail",
+      "title": "どんな雰囲気で勉強・作業したい？",
+      "subtitle": "次の画面で電源・Wi-Fiなどを選べます",
       "options": [
         {
-          "id": "opt_private_room",
-          "label": "個室・半個室でゆっくり",
-          "subLabel": "周りを気にせず話したい",
-          "emoji": "🚪",
-          "tag": "private_room",
-          "nextQuestionId": "q6_a_budget"
+          "id": "opt_study_focus",
+          "label": "静かに集中（ひとり作業カフェ）",
+          "subLabel": "落ち着いてPC・資格勉強に没頭",
+          "emoji": "🎯",
+          "tag": "study_focus",
+          "nextQuestionId": "q4_s_chips"
         },
         {
-          "id": "opt_quiet",
-          "label": "静かで落ち着いた隠れ家",
-          "subLabel": "大人っぽい・長居しやすい",
-          "emoji": "🕯️",
-          "tag": "quiet",
-          "nextQuestionId": "q6_a_budget"
+          "id": "opt_study_talk",
+          "label": "友達と話しながら課題・打ち合わせ",
+          "subLabel": "声を出しても気兼ねない空間",
+          "emoji": "🗣️",
+          "tag": "study_talk",
+          "nextQuestionId": "q4_s_chips"
         },
         {
-          "id": "opt_lively",
-          "label": "賑やかで気軽に入りやすい",
-          "subLabel": "明るく活気のある雰囲気",
-          "emoji": "✨",
-          "tag": "lively",
-          "nextQuestionId": "q6_a_budget"
+          "id": "opt_study_long",
+          "label": "長居しても居心地がいいカフェ",
+          "subLabel": "2〜3時間ゆっくり滞在しやすい",
+          "emoji": "☕",
+          "tag": "study_long",
+          "nextQuestionId": "q4_s_chips"
         },
         {
-          "id": "opt_counter",
-          "label": "カウンター席・ふらっと気軽",
-          "subLabel": "1〜2人で横並び・サクッと立ち寄り",
-          "emoji": "🪑",
-          "tag": "counter_ok",
-          "nextQuestionId": "q6_a_budget"
+          "id": "opt_study_free",
+          "label": "無料スポット（図書館・ラウンジ）",
+          "subLabel": "お金をかけずに集中できる場所",
+          "emoji": "🏛️",
+          "tag": "study_free",
+          "nextQuestionId": "q4_s_chips"
         }
       ]
     },
-    "q6_a_budget": {
-      "id": "q6_a_budget",
-      "stepGroup": "budget",
-      "title": "1人あたりの予算は？",
-      "subtitle": "これをもとに今行けるお店を探します",
+    "q4_s_chips": {
+      "id": "q4_s_chips",
+      "stepGroup": "chips",
+      "multiSelect": true,
+      "title": "作業環境のこだわりを選択",
+      "subtitle": "複数選択OK・選ばずにそのまま探すこともできます",
       "options": [
-        {
-          "id": "opt_b1500",
-          "label": "〜1,500円",
-          "subLabel": "サクッとリーズナブルに",
-          "emoji": "🪙",
-          "tag": "budget_1500",
-          "nextQuestionId": null
-        },
-        {
-          "id": "opt_b3000",
-          "label": "〜3,000円",
-          "subLabel": "ちょうどいい定番ライン",
-          "emoji": "💴",
-          "tag": "budget_3000",
-          "nextQuestionId": null
-        },
-        {
-          "id": "opt_b5000",
-          "label": "〜5,000円",
-          "subLabel": "少し贅沢に楽しむ",
-          "emoji": "🥂",
-          "tag": "budget_5000",
-          "nextQuestionId": null
-        },
-        {
-          "id": "opt_bany",
-          "label": "こだわらない",
-          "subLabel": "良さそうならOK",
-          "emoji": "🌈",
-          "tag": "budget_any",
-          "nextQuestionId": null
-        }
+        { "id": "chip_s_outlet", "label": "電源・コンセント", "emoji": "🔌", "tag": "outlet", "nextQuestionId": null },
+        { "id": "chip_s_wifi", "label": "Wi-Fiあり", "emoji": "📶", "tag": "wifi", "nextQuestionId": null },
+        { "id": "chip_s_cheap", "label": "コスパ・学生向け", "emoji": "🪙", "tag": "budget_1500", "nextQuestionId": null },
+        { "id": "chip_s_midnight", "label": "夜遅くまでOK", "emoji": "🌙", "tag": "midnight", "nextQuestionId": null },
+        { "id": "chip_s_quiet", "label": "静か・穴場", "emoji": "🕯️", "tag": "quiet", "nextQuestionId": null },
+        { "id": "chip_s_card", "label": "カード決済OK", "emoji": "💳", "tag": "card_ok", "nextQuestionId": null }
       ]
     },
 
@@ -367,7 +362,7 @@
       "id": "q3_b_walk_type",
       "stepGroup": "detail",
       "title": "どんな景色・歩き方がいい？",
-      "subtitle": "次の質問でさらに細かく選びます",
+      "subtitle": "次のステップで細かいスタイルを選べます",
       "options": [
         {
           "id": "opt_night_view",
@@ -383,7 +378,7 @@
           "subLabel": "水辺の風を感じてリフレッシュ",
           "emoji": "🌊",
           "tag": "waterside",
-          "nextQuestionId": "q4_b_crowd"
+          "nextQuestionId": "q5_b_chips"
         },
         {
           "id": "opt_park_bench",
@@ -415,7 +410,7 @@
           "subLabel": "高層ビルから快適にパノラマ鑑賞",
           "emoji": "🏙️",
           "tag": "night_indoor_deck",
-          "nextQuestionId": "q5_b_distance"
+          "nextQuestionId": "q5_b_chips"
         },
         {
           "id": "opt_night_bench",
@@ -423,7 +418,7 @@
           "subLabel": "座ってゆっくり語らえる開放空間",
           "emoji": "🪑",
           "tag": "night_outdoor_bench",
-          "nextQuestionId": "q5_b_distance"
+          "nextQuestionId": "q5_b_chips"
         },
         {
           "id": "opt_night_free",
@@ -431,7 +426,7 @@
           "subLabel": "お金をかけずに静かに楽しむ",
           "emoji": "🆓",
           "tag": "night_free_view",
-          "nextQuestionId": "q5_b_distance"
+          "nextQuestionId": "q5_b_chips"
         },
         {
           "id": "opt_night_classic",
@@ -439,7 +434,7 @@
           "subLabel": "写真映えする華やかなロケーション",
           "emoji": "📸",
           "tag": "night_classic",
-          "nextQuestionId": "q5_b_distance"
+          "nextQuestionId": "q5_b_chips"
         }
       ]
     },
@@ -455,7 +450,7 @@
           "subLabel": "波や港を眺めながらまったり",
           "emoji": "🌊",
           "tag": "park_water_bench",
-          "nextQuestionId": "q5_b_distance"
+          "nextQuestionId": "q5_b_chips"
         },
         {
           "id": "opt_park_lawn",
@@ -463,7 +458,7 @@
           "subLabel": "テイクアウト片手にリラックス",
           "emoji": "🌿",
           "tag": "park_lawn",
-          "nextQuestionId": "q5_b_distance"
+          "nextQuestionId": "q5_b_chips"
         },
         {
           "id": "opt_park_rooftop",
@@ -471,7 +466,7 @@
           "subLabel": "駅近でおしゃれに一休み",
           "emoji": "🌇",
           "tag": "park_rooftop",
-          "nextQuestionId": "q5_b_distance"
+          "nextQuestionId": "q5_b_chips"
         }
       ]
     },
@@ -487,7 +482,7 @@
           "subLabel": "ディープでノスタルジックな散歩",
           "emoji": "🏮",
           "tag": "stroll_retro",
-          "nextQuestionId": "q5_b_distance"
+          "nextQuestionId": "q5_b_chips"
         },
         {
           "id": "opt_stroll_trendy",
@@ -495,7 +490,7 @@
           "subLabel": "人混みを少し外した大人ストリート",
           "emoji": "🛍️",
           "tag": "stroll_trendy",
-          "nextQuestionId": "q5_b_distance"
+          "nextQuestionId": "q5_b_chips"
         },
         {
           "id": "opt_stroll_classic",
@@ -503,56 +498,23 @@
           "subLabel": "歩いてるだけでワクワクする定番",
           "emoji": "✨",
           "tag": "stroll_classic",
-          "nextQuestionId": "q5_b_distance"
+          "nextQuestionId": "q5_b_chips"
         }
       ]
     },
-    "q4_b_crowd": {
-      "id": "q4_b_crowd",
-      "stepGroup": "mood",
-      "title": "人混みの好みは？",
-      "subtitle": "穴場寄りか、定番寄りか",
+    "q5_b_chips": {
+      "id": "q5_b_chips",
+      "stepGroup": "chips",
+      "multiSelect": true,
+      "title": "こだわり条件はありますか？",
+      "subtitle": "複数選択OK・選ばずにそのまま探すこともできます",
       "options": [
-        {
-          "id": "opt_less_crowded",
-          "label": "人が少ない穴場",
-          "subLabel": "静かに落ち着いて過ごしたい",
-          "emoji": "🌙",
-          "tag": "less_crowded",
-          "nextQuestionId": "q5_b_distance"
-        },
-        {
-          "id": "opt_popular",
-          "label": "雰囲気のある人気スポット",
-          "subLabel": "定番の華やかさ・映え感重視",
-          "emoji": "📸",
-          "tag": "popular",
-          "nextQuestionId": "q5_b_distance"
-        }
-      ]
-    },
-    "q5_b_distance": {
-      "id": "q5_b_distance",
-      "stepGroup": "distance",
-      "title": "どれくらい歩ける？",
-      "subtitle": "現在地からの目安距離",
-      "options": [
-        {
-          "id": "opt_dist_10",
-          "label": "すぐ近く（徒歩10分以内）",
-          "subLabel": "サクッと着くところ優先",
-          "emoji": "👟",
-          "tag": "dist_10",
-          "nextQuestionId": null
-        },
-        {
-          "id": "opt_dist_20",
-          "label": "少し歩いてもOK（徒歩20分以内）",
-          "subLabel": "散歩がてら少し広めに探す",
-          "emoji": "🚶",
-          "tag": "dist_20",
-          "nextQuestionId": null
-        }
+        { "id": "chip_b_less", "label": "人が少ない穴場", "emoji": "🌙", "tag": "less_crowded", "nextQuestionId": null },
+        { "id": "chip_b_pop", "label": "定番・人気スポット", "emoji": "📸", "tag": "popular", "nextQuestionId": null },
+        { "id": "chip_b_d10", "label": "徒歩10分以内", "emoji": "👟", "tag": "dist_10", "nextQuestionId": null },
+        { "id": "chip_b_d20", "label": "少し歩いてもOK（〜20分）", "emoji": "🚶", "tag": "dist_20", "nextQuestionId": null },
+        { "id": "chip_b_free", "label": "無料スポット", "emoji": "🆓", "tag": "budget_free", "nextQuestionId": null },
+        { "id": "chip_b_bench", "label": "ベンチで座りたい", "emoji": "🪑", "tag": "bench", "nextQuestionId": null }
       ]
     },
 
@@ -600,7 +562,7 @@
           "subLabel": "アクティブに盛り上がる",
           "emoji": "🎳",
           "tag": "game_active",
-          "nextQuestionId": "q5_c_budget"
+          "nextQuestionId": "q5_c_chips"
         },
         {
           "id": "opt_game_arcade",
@@ -608,7 +570,7 @@
           "subLabel": "30分〜サクッと気軽に遊ぶ",
           "emoji": "🕹️",
           "tag": "game_arcade",
-          "nextQuestionId": "q5_c_budget"
+          "nextQuestionId": "q5_c_chips"
         },
         {
           "id": "opt_game_karaoke",
@@ -616,7 +578,7 @@
           "subLabel": "歌うもよし、話しながら休憩もよし",
           "emoji": "🎤",
           "tag": "game_karaoke",
-          "nextQuestionId": "q5_c_budget"
+          "nextQuestionId": "q5_c_chips"
         },
         {
           "id": "opt_game_board",
@@ -624,7 +586,7 @@
           "subLabel": "普段と違うユニークな遊び",
           "emoji": "🧩",
           "tag": "game_board",
-          "nextQuestionId": "q5_c_budget"
+          "nextQuestionId": "q5_c_chips"
         }
       ]
     },
@@ -640,7 +602,7 @@
           "subLabel": "夜遅くまで楽しめるシネコン",
           "emoji": "🍿",
           "tag": "culture_movie",
-          "nextQuestionId": "q5_c_budget"
+          "nextQuestionId": "q5_c_chips"
         },
         {
           "id": "opt_cult_art",
@@ -648,7 +610,7 @@
           "subLabel": "静かにアートを眺める大人時間",
           "emoji": "🖼️",
           "tag": "culture_art",
-          "nextQuestionId": "q5_c_budget"
+          "nextQuestionId": "q5_c_chips"
         },
         {
           "id": "opt_cult_aqua",
@@ -656,7 +618,7 @@
           "subLabel": "デートにも人気の癒やし系",
           "emoji": "🐠",
           "tag": "culture_aquarium",
-          "nextQuestionId": "q5_c_budget"
+          "nextQuestionId": "q5_c_chips"
         }
       ]
     },
@@ -672,7 +634,7 @@
           "subLabel": "静かに知的好奇心を満たす",
           "emoji": "📖",
           "tag": "browse_books",
-          "nextQuestionId": "q5_c_budget"
+          "nextQuestionId": "q5_c_chips"
         },
         {
           "id": "opt_browse_mall",
@@ -680,7 +642,7 @@
           "subLabel": "ウィンドウショッピングを楽しむ",
           "emoji": "🛍️",
           "tag": "browse_mall",
-          "nextQuestionId": "q5_c_budget"
+          "nextQuestionId": "q5_c_chips"
         },
         {
           "id": "opt_browse_terrace",
@@ -688,40 +650,21 @@
           "subLabel": "買い物の合間に外でひと息",
           "emoji": "🪴",
           "tag": "browse_terrace",
-          "nextQuestionId": "q5_c_budget"
+          "nextQuestionId": "q5_c_chips"
         }
       ]
     },
-    "q5_c_budget": {
-      "id": "q5_c_budget",
-      "stepGroup": "budget",
-      "title": "予算の目安は？",
-      "subtitle": "無料で入れる施設もたくさんあります",
+    "q5_c_chips": {
+      "id": "q5_c_chips",
+      "stepGroup": "chips",
+      "multiSelect": true,
+      "title": "こだわり条件はありますか？",
+      "subtitle": "複数選択OK・選ばずにそのまま探すこともできます",
       "options": [
-        {
-          "id": "opt_c_free",
-          "label": "無料・見るだけ中心",
-          "subLabel": "お金をかけずに楽しむ",
-          "emoji": "🆓",
-          "tag": "budget_free",
-          "nextQuestionId": null
-        },
-        {
-          "id": "opt_c_2000",
-          "label": "〜2,000円",
-          "subLabel": "気軽に遊べる価格帯",
-          "emoji": "💴",
-          "tag": "budget_2000",
-          "nextQuestionId": null
-        },
-        {
-          "id": "opt_c_any",
-          "label": "こだわらない",
-          "subLabel": "面白そうならOK",
-          "emoji": "🌟",
-          "tag": "budget_any",
-          "nextQuestionId": null
-        }
+        { "id": "chip_c_free", "label": "無料・見るだけ中心", "emoji": "🆓", "tag": "budget_free", "nextQuestionId": null },
+        { "id": "chip_c_2000", "label": "〜2,000円", "emoji": "💴", "tag": "budget_2000", "nextQuestionId": null },
+        { "id": "chip_c_midnight", "label": "夜遅くまでOK", "emoji": "🌙", "tag": "midnight", "nextQuestionId": null },
+        { "id": "chip_c_quiet", "label": "静か・穴場", "emoji": "🕯️", "tag": "less_crowded", "nextQuestionId": null }
       ]
     }
   }

@@ -29,6 +29,7 @@ interface AppContextValue {
   closeProModal: () => void;
   startWithLocation: (loc: LocationState) => void;
   selectAnswer: (optionId: string) => void;
+  submitMultiSelect: (optionIds: string[]) => void;
   goBackQuestion: () => void;
   tweakLastCondition: () => void;
   restartAll: () => void;
@@ -88,17 +89,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setRadiusExpanded(expanded);
       setCurrentIndex(0);
 
-      const selectedTags = finalAnswers.map((a) => a.tag);
+      const selectedTags = finalAnswers.flatMap((a) =>
+        a.extraTags ? [a.tag, ...a.extraTags].filter(Boolean) : [a.tag].filter(Boolean)
+      );
       const now = new Date();
       const currentHour = now.getHours();
       const currentMinute = now.getMinutes();
 
       const minLoadingDelay = new Promise((resolve) => setTimeout(resolve, 750));
 
-      const isFoodDrink = selectedTags.includes('food_drink');
+      const isHotPepperRoute =
+        selectedTags.includes('food_drink') ||
+        (selectedTags.includes('study_work') && !selectedTags.includes('study_free'));
 
       try {
-        if (isFoodDrink) {
+        if (isHotPepperRoute) {
           const rangeCode: 2 | 3 | 4 | 5 = expanded ? 5 : 3;
           const fetchPromise = fetch('/api/recommend', {
             method: 'POST',
@@ -229,6 +234,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [answers, currentQuestionId, location, fetchRecommendations]
   );
 
+  const submitMultiSelect = useCallback(
+    (optionIds: string[]) => {
+      const node = questionMap[currentQuestionId];
+      if (!node || !location) return;
+
+      const selectedOpts = node.options.filter((o) => optionIds.includes(o.id));
+      const tags = selectedOpts.map((o) => o.tag);
+      const labels = selectedOpts.map((o) => o.label);
+
+      const nextAnswers: AnswerRecord[] =
+        selectedOpts.length > 0
+          ? [
+              ...answers,
+              {
+                questionId: node.id,
+                optionId: selectedOpts[0].id,
+                tag: tags[0],
+                label: labels[0],
+                extraTags: tags.slice(1),
+                extraLabels: labels.slice(1),
+              },
+            ]
+          : [...answers];
+
+      setAnswers(nextAnswers);
+      void fetchRecommendations(location, nextAnswers, false);
+    },
+    [answers, currentQuestionId, location, fetchRecommendations]
+  );
+
   const goBackQuestion = useCallback(() => {
     if (answers.length === 0) {
       setScreen('landing');
@@ -289,6 +324,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         closeProModal,
         startWithLocation,
         selectAnswer,
+        submitMultiSelect,
         goBackQuestion,
         tweakLastCondition,
         restartAll,

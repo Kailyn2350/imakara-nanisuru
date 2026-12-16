@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowLeft, RotateCcw, MapPin, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowLeft, RotateCcw, MapPin, ChevronRight, Check, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { t } from '../utils/i18n';
 
@@ -9,17 +9,31 @@ export const QuestionFlow: React.FC = () => {
     answers,
     location,
     selectAnswer,
+    submitMultiSelect,
     goBackQuestion,
     restartAll,
   } = useApp();
 
+  const [selectedChipIds, setSelectedChipIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setSelectedChipIds([]);
+  }, [currentQuestion?.id]);
+
   if (!currentQuestion) return null;
 
-  // Branch A는 6단계(세부 장르/스타일 포함), Branch B/C는 5단계
-  const isBranchA = answers.some((a) => a.tag === 'food_drink');
-  const totalSteps = isBranchA ? 6 : 5;
+  // study_work는 4단계, 그 외 분기는 4~5단계
+  const isStudyBranch = answers.some((a) => a.tag === 'study_work');
+  const isWaterside = answers.some((a) => a.tag === 'waterside');
+  const totalSteps = isStudyBranch || isWaterside ? 4 : 5;
   const currentStep = Math.min(answers.length + 1, totalSteps);
   const progressPercent = Math.round((currentStep / totalSteps) * 100);
+
+  const toggleChip = (optionId: string) => {
+    setSelectedChipIds((prev) =>
+      prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId]
+    );
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pt-3 pb-8 md:px-8 md:pt-8">
@@ -72,7 +86,7 @@ export const QuestionFlow: React.FC = () => {
         key={currentQuestion.id}
         className="mt-7 flex flex-1 flex-col animate-fade-slide-up"
       >
-        <div className="mb-6 space-y-1.5">
+        <div className="mb-5 space-y-1.5">
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             {currentQuestion.title}
           </h2>
@@ -86,45 +100,90 @@ export const QuestionFlow: React.FC = () => {
         {/* Selected Chips so far */}
         {answers.length > 0 && (
           <div className="mb-5 flex flex-wrap gap-1.5">
-            {answers.map((ans) => (
-              <span
-                key={ans.questionId}
-                className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
-              >
-                #{ans.label}
-              </span>
-            ))}
+            {answers.flatMap((ans) => {
+              const allLabels = ans.extraLabels ? [ans.label, ...ans.extraLabels] : [ans.label];
+              return allLabels.map((lbl, idx) => (
+                <span
+                  key={`${ans.questionId}_${idx}`}
+                  className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
+                >
+                  #{lbl}
+                </span>
+              ));
+            })}
           </div>
         )}
 
-        {/* Thumb-friendly Option Cards (2-col on PC) */}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
-          {currentQuestion.options.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => selectAnswer(opt.id)}
-              className="group flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-4 text-left shadow-sm transition-all duration-150 hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.98] dark:border-slate-800 dark:bg-slate-900/90 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/10"
-            >
-              <div className="flex items-center gap-3.5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-2xl transition-transform duration-150 group-hover:scale-105 dark:bg-slate-800">
-                  {opt.emoji}
+        {/* Multi-Select こだわり Chips UI vs Single-Select Cards */}
+        {currentQuestion.multiSelect ? (
+          <div className="flex flex-1 flex-col justify-between gap-6">
+            <div className="flex flex-wrap gap-2.5">
+              {currentQuestion.options.map((opt) => {
+                const isSelected = selectedChipIds.includes(opt.id);
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => toggleChip(opt.id)}
+                    aria-pressed={isSelected}
+                    className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm font-bold transition-all duration-150 active:scale-[0.97] ${
+                      isSelected
+                        ? 'border-indigo-600 bg-indigo-600 text-white shadow-md shadow-indigo-600/20 dark:border-indigo-400 dark:bg-indigo-500'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-500/60'
+                    }`}
+                  >
+                    <span className="text-base">{opt.emoji}</span>
+                    <span>{opt.label}</span>
+                    {isSelected && <Check className="h-4 w-4" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => submitMultiSelect(selectedChipIds)}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-4 text-base font-bold text-white shadow-lg shadow-indigo-600/25 transition-all duration-150 hover:bg-indigo-700 active:scale-[0.98] dark:bg-indigo-500 dark:hover:bg-indigo-400"
+              >
+                <Search className="h-5 w-5" />
+                <span>
+                  {selectedChipIds.length > 0
+                    ? `この条件（${selectedChipIds.length}件）で探す`
+                    : 'こだわらずこのまま探す'}
                 </span>
-                <div>
-                  <div className="text-base font-bold text-slate-900 dark:text-white">
-                    {opt.label}
-                  </div>
-                  {opt.subLabel && (
-                    <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                      {opt.subLabel}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+            {currentQuestion.options.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => selectAnswer(opt.id)}
+                className="group flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-4 text-left shadow-sm transition-all duration-150 hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.98] dark:border-slate-800 dark:bg-slate-900/90 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/10"
+              >
+                <div className="flex items-center gap-3.5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-2xl transition-transform duration-150 group-hover:scale-105 dark:bg-slate-800">
+                    {opt.emoji}
+                  </span>
+                  <div>
+                    <div className="text-base font-bold text-slate-900 dark:text-white">
+                      {opt.label}
                     </div>
-                  )}
+                    {opt.subLabel && (
+                      <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        {opt.subLabel}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <ChevronRight className="h-5 w-5 shrink-0 text-slate-300 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:text-slate-600" />
-            </button>
-          ))}
-        </div>
+                <ChevronRight className="h-5 w-5 shrink-0 text-slate-300 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:text-slate-600" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

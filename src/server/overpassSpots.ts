@@ -57,11 +57,18 @@ function estimateWalkMinutes(meters: number): number {
 
 function buildOverpassQuery(lat: number, lng: number, radius: number, selectedTags: string[]): string {
   const tagSet = new Set(selectedTags);
+  const isStudy = tagSet.has('study_work') || tagSet.has('study_free');
   const isIndoor = tagSet.has('indoor_play');
   const r = Math.min(radius, 2000);
   const filters: string[] = [];
 
-  if (isIndoor) {
+  if (isStudy) {
+    filters.push(
+      `node["amenity"="library"]["name"](around:${r},${lat},${lng});`,
+      `way["amenity"="library"]["name"](around:${r},${lat},${lng});`,
+      `node["amenity"="community_centre"]["name"](around:${r},${lat},${lng});`
+    );
+  } else if (isIndoor) {
     if (tagSet.has('game')) {
       filters.push(
         `node["leisure"="amusement_arcade"]["name"](around:${r},${lat},${lng});`,
@@ -121,6 +128,15 @@ function classifyOsmElement(osmTags: Record<string, string>): {
       budgetText: osmTags.fee === 'yes' ? '入園料あり' : '無料',
       openHoursText: osmTags.opening_hours || '24時間開放（一部施設除く）',
       tags: ['walk_view', 'park_bench', 'stroll', 'less_crowded', 'couple', 'friends', 'solo', 'free', 'budget_free', 'bench'],
+    };
+  }
+  if (amenity === 'library' || amenity === 'community_centre') {
+    return {
+      category: '図書館・無料学習スペース',
+      description: '静かに集中して勉強・読書・作業ができる公共の無料スポット。',
+      budgetText: '無料',
+      openHoursText,
+      tags: ['study_work', 'study_free', 'study_focus', 'quiet', 'solo', 'free', 'budget_free', 'indoor'],
     };
   }
   if (amenity === 'cinema') {
@@ -193,6 +209,14 @@ function classifyWikiSpot(title: string, extract: string): {
     return { category: '', budgetText: '', tags: [], isRelevant: false };
   }
 
+  if (/図書館|ライブラリー|学習センター|生涯学習/.test(combined)) {
+    return {
+      category: '図書館・無料学習スペース',
+      budgetText: '無料',
+      tags: ['study_work', 'study_free', 'study_focus', 'quiet', 'solo', 'free', 'budget_free'],
+      isRelevant: true,
+    };
+  }
   if (/公園|庭園|緑地|広場|パーク|植物園/.test(combined)) {
     return {
       category: '公園・庭園',
