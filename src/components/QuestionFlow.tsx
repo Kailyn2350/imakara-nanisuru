@@ -3,6 +3,9 @@ import { ArrowLeft, RotateCcw, MapPin, ChevronRight, Check, Search } from 'lucid
 import { useApp } from '../context/AppContext';
 import { t } from '../utils/i18n';
 
+// 함께 고르면 모순되는 조건(예산 상한, 조용함·활기참)은 하나만 선택된다
+const EXCLUSIVE_GROUPS = [/^budget_/, /^(quiet|lively)$/];
+
 export const QuestionFlow: React.FC = () => {
   const {
     currentQuestion,
@@ -10,7 +13,7 @@ export const QuestionFlow: React.FC = () => {
     location,
     selectAnswer,
     submitMultiSelect,
-    goBackQuestion,
+    goBack,
     restartAll,
   } = useApp();
 
@@ -30,8 +33,14 @@ export const QuestionFlow: React.FC = () => {
   const progressPercent = Math.round((currentStep / totalSteps) * 100);
 
   const toggleChip = (optionId: string) => {
+    const options = currentQuestion.options;
+    const tagOf = (id: string) => options.find((o) => o.id === id)?.tag ?? '';
+    const groupOf = (id: string) => EXCLUSIVE_GROUPS.findIndex((g) => g.test(tagOf(id)));
+    const group = groupOf(optionId);
     setSelectedChipIds((prev) =>
-      prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId]
+      prev.includes(optionId)
+        ? prev.filter((id) => id !== optionId)
+        : [...prev.filter((id) => group === -1 || groupOf(id) !== group), optionId]
     );
   };
 
@@ -42,7 +51,7 @@ export const QuestionFlow: React.FC = () => {
         <div className="flex items-center justify-between">
           <button
             type="button"
-            onClick={goBackQuestion}
+            onClick={goBack}
             className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -82,18 +91,13 @@ export const QuestionFlow: React.FC = () => {
       </div>
 
       {/* Question Card */}
-      <div
-        key={currentQuestion.id}
-        className="mt-7 flex flex-1 flex-col animate-fade-slide-up"
-      >
+      <div key={currentQuestion.id} className="mt-7 flex flex-1 flex-col animate-fade-slide-up">
         <div className="mb-5 space-y-1.5">
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             {currentQuestion.title}
           </h2>
           {currentQuestion.subtitle && (
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {currentQuestion.subtitle}
-            </p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{currentQuestion.subtitle}</p>
           )}
         </div>
 
@@ -140,7 +144,7 @@ export const QuestionFlow: React.FC = () => {
               })}
             </div>
 
-            <div className="space-y-2.5 pt-2">
+            <div className="sticky bottom-0 -mx-5 bg-gradient-to-t from-slate-50 from-75% to-transparent px-5 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] md:-mx-0 md:px-0 dark:from-[#0b1120]">
               <button
                 type="button"
                 onClick={() => submitMultiSelect(selectedChipIds)}
@@ -149,7 +153,7 @@ export const QuestionFlow: React.FC = () => {
                 <Search className="h-5 w-5" />
                 <span>
                   {selectedChipIds.length > 0
-                    ? `この条件（${selectedChipIds.length}件）で探す`
+                    ? `${selectedChipIds.length}つの条件で探す`
                     : 'こだわらずこのまま探す'}
                 </span>
               </button>

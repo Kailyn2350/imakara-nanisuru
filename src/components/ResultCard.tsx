@@ -9,6 +9,10 @@ import {
   RotateCcw,
   Sparkles,
   AlertTriangle,
+  ChevronLeft,
+  Share2,
+  Check,
+  CircleHelp,
   Navigation,
   Compass,
   Utensils,
@@ -20,7 +24,10 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { buildGoogleMapsUrl, formatDistance } from '../utils/location';
-import { getTagLabel, t } from '../utils/i18n';
+import { t } from '../utils/i18n';
+import { formatOpenHours, getJstNow, getOpenStatus } from '../utils/openingHours';
+import { getMatchedReasons } from '../utils/reasons';
+import { SHOW_PRO_PREVIEW } from '../utils/features';
 import type { PlaceItem } from '../types/place';
 
 function getFallbackStyle(place: PlaceItem): {
@@ -51,21 +58,81 @@ function getFallbackStyle(place: PlaceItem): {
   };
 }
 
-function getDisplayTags(place: PlaceItem): string[] {
-  const priority = place.tags.filter(
-    (tag) => !['food_drink', 'walk_view', 'indoor_play', 'outdoor', 'indoor'].includes(tag)
+const OpenBadge: React.FC<{ place: PlaceItem }> = ({ place }) => {
+  const status = getOpenStatus(place.openHoursText, getJstNow());
+  const base =
+    'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold shadow-sm';
+
+  if (status.state !== 'open') {
+    return (
+      <span className={`${base} bg-amber-100 text-amber-900`}>
+        <CircleHelp className="h-3.5 w-3.5" />
+        {t('result.hoursUnknown')}
+      </span>
+    );
+  }
+  if (status.minutesLeft === undefined) {
+    const isAllDay = place.openHoursText.includes('24時間');
+    return (
+      <span className={`${base} bg-emerald-700 text-white`}>
+        <Clock className="h-3.5 w-3.5" />
+        {t(isAllDay ? 'result.openAllDay' : 'result.openNow')}
+      </span>
+    );
+  }
+  const isClosingSoon = status.minutesLeft <= 60;
+  const Icon = isClosingSoon ? AlertTriangle : Clock;
+  return (
+    <span className={`${base} text-white ${isClosingSoon ? 'bg-rose-600' : 'bg-emerald-700'}`}>
+      <Icon className="h-3.5 w-3.5" />
+      {t(isClosingSoon ? 'result.closingSoon' : 'result.openUntil', {
+        time: status.closesAt ?? '',
+      })}
+    </span>
   );
-  return priority.slice(0, 3);
-}
+};
+
+const ShareButton: React.FC<{ place: PlaceItem; mapsUrl: string }> = ({ place, mapsUrl }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async () => {
+    const text = `「${place.name}」に行かない？\n${place.category}\n${mapsUrl}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+      } else {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      }
+    } catch {
+      // 사용자가 공유 창을 닫은 경우
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={() => void handleShare()}
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-xs font-bold text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-300"
+    >
+      {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
+      <span aria-live="polite">{t(copied ? 'result.shared' : 'result.share')}</span>
+    </button>
+  );
+};
 
 export const ResultCard: React.FC = () => {
   const {
     results,
     currentIndex,
-    isMockData,
+    answers,
+    hasError,
     radiusExpanded,
     nextCandidate,
-    tweakLastCondition,
+    previousCandidate,
+    retrySearch,
+    goBack,
     restartAll,
     expandSearchRadius,
     openProModal,
@@ -80,6 +147,7 @@ export const ResultCard: React.FC = () => {
   }, [activePlaceId]);
 
   if (isExhausted) {
+    const emptyKey = hasError ? 'error' : results.length === 0 ? 'empty' : 'allSeen';
     return (
       <div className="mx-auto w-full max-w-md px-5 pt-6 pb-4 animate-fade-slide-up md:pt-12">
         <div className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -87,27 +155,27 @@ export const ResultCard: React.FC = () => {
             <Compass className="h-7 w-7" />
           </div>
           <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-            {t('result.emptyTitle')}
+            {t(`result.${emptyKey}Title`)}
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            {t('result.emptySubtitle')}
+            {t(`result.${emptyKey}Subtitle`)}
           </p>
 
           <div className="mt-6 space-y-2.5">
-            {!radiusExpanded && (
+            {(hasError || !radiusExpanded) && (
               <button
                 type="button"
-                onClick={() => void expandSearchRadius()}
+                onClick={hasError ? retrySearch : expandSearchRadius}
                 className="flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-4 py-3.5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition-all hover:bg-indigo-700 active:scale-[0.98]"
               >
                 <Compass className="h-4 w-4" />
-                <span>{t('result.expandRadius')}</span>
+                <span>{t(hasError ? 'result.retry' : 'result.expandRadius')}</span>
               </button>
             )}
 
             <button
               type="button"
-              onClick={tweakLastCondition}
+              onClick={goBack}
               className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <SlidersHorizontal className="h-4 w-4" />
@@ -130,7 +198,8 @@ export const ResultCard: React.FC = () => {
 
   const place = results[currentIndex];
   const { gradient, Icon: FallbackIcon } = getFallbackStyle(place);
-  const displayTags = getDisplayTags(place);
+  const reasons = getMatchedReasons(place, answers);
+  const highlights = (place.highlights ?? []).filter((hl) => !reasons.includes(hl)).slice(0, 5);
   const mapsUrl = buildGoogleMapsUrl(place.lat, place.lng);
   const reviewsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${place.name} ${place.address || ''}`.trim()
@@ -140,15 +209,13 @@ export const ResultCard: React.FC = () => {
   return (
     <div className="px-5 pt-3 pb-4 md:px-8 md:pt-7">
       {/* Top Status Strip */}
-      <div className="mb-3 flex items-center justify-between text-xs md:mb-4">
-        <span className="font-bold text-indigo-600 dark:text-indigo-400">
-          {t('result.candidateCount', { current: currentIndex + 1, total: results.length })}
+      <div className="mb-1 flex items-center justify-between md:mb-2">
+        <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+          {currentIndex === 0
+            ? t('result.topPick')
+            : t('result.candidateCount', { current: currentIndex, total: results.length - 1 })}
         </span>
-        {isMockData && (
-          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
-            {t('result.mockBadge')}
-          </span>
-        )}
+        <ShareButton key={place.id} place={place} mapsUrl={mapsUrl} />
       </div>
 
       {/* Responsive Grid: 1-col on mobile, 12-col split on PC */}
@@ -187,13 +254,9 @@ export const ResultCard: React.FC = () => {
               </span>
             </div>
 
-            {/* Closing Soon Warning Badge */}
-            {place.isClosingSoon && (
-              <div className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-rose-600/95 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
-                <AlertTriangle className="h-3.5 w-3.5" />
-                <span>{t('result.closingSoon')}</span>
-              </div>
-            )}
+            <div className="absolute bottom-3 left-3">
+              <OpenBadge place={place} />
+            </div>
 
             {/* Distance Pill */}
             <div className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-800 shadow-sm dark:bg-slate-900/90 dark:text-slate-100">
@@ -216,11 +279,32 @@ export const ResultCard: React.FC = () => {
               </p>
             </div>
 
+            {reasons.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  {t('result.reasonTitle')}
+                </div>
+                <ul className="flex flex-wrap gap-1.5">
+                  {reasons.map((reason) => (
+                    <li
+                      key={reason}
+                      className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      {reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {/* Metadata Rows */}
             <div className="space-y-2 rounded-2xl bg-slate-50 p-3.5 text-xs dark:bg-slate-800/60">
               <div className="flex items-start gap-2.5 text-slate-700 dark:text-slate-200">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" />
-                <span className="leading-relaxed">{place.openHoursText}</span>
+                <span className="leading-relaxed whitespace-pre-line">
+                  {formatOpenHours(place.openHoursText)}
+                </span>
               </div>
               <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200">
                 <Wallet className="h-4 w-4 shrink-0 text-emerald-500" />
@@ -235,9 +319,9 @@ export const ResultCard: React.FC = () => {
             </div>
 
             {/* Facility Highlights (Wi-Fi, 個室, 飲み放題, カード可 etc.) */}
-            {place.highlights && place.highlights.length > 0 && (
+            {highlights.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
-                {place.highlights.slice(0, 5).map((hl) => (
+                {highlights.map((hl) => (
                   <span
                     key={hl}
                     className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
@@ -286,20 +370,6 @@ export const ResultCard: React.FC = () => {
                 <span>Googleマップで最新の口コミ・評価を見る →</span>
               </a>
             )}
-
-            {/* 3 Mood Tags */}
-            {displayTags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {displayTags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
-                  >
-                    #{getTagLabel(tag)}
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
         </article>
 
@@ -329,7 +399,7 @@ export const ResultCard: React.FC = () => {
             ) : (
               <button
                 type="button"
-                onClick={tweakLastCondition}
+                onClick={goBack}
                 className="flex items-center justify-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 active:scale-[0.98] md:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500" />
@@ -351,22 +421,34 @@ export const ResultCard: React.FC = () => {
           </div>
 
           {/* Phase 2 Pro Hook */}
-          <button
-            type="button"
-            onClick={openProModal}
-            className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 px-4 py-3 text-xs font-bold text-violet-700 transition-all hover:border-violet-300 active:scale-[0.99] dark:border-violet-500/30 dark:from-violet-950/50 dark:to-indigo-950/50 dark:text-violet-300"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>{t('result.proButton')}</span>
-          </button>
+          {SHOW_PRO_PREVIEW && (
+            <button
+              type="button"
+              onClick={openProModal}
+              className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 px-4 py-3 text-xs font-bold text-violet-700 transition-all hover:border-violet-300 active:scale-[0.99] dark:border-violet-500/30 dark:from-violet-950/50 dark:to-indigo-950/50 dark:text-violet-300"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{t('result.proButton')}</span>
+            </button>
+          )}
 
           {/* Secondary Text Actions */}
-          <div className="flex items-center justify-center gap-6 pt-1">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 pt-1">
+            {currentIndex > 0 && (
+              <button
+                type="button"
+                onClick={previousCandidate}
+                className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                <span>{t('result.previousCandidate')}</span>
+              </button>
+            )}
             {place.externalUrl && (
               <button
                 type="button"
-                onClick={tweakLastCondition}
-                className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                onClick={goBack}
+                className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 <span>{t('result.tweakCondition')}</span>
@@ -375,7 +457,7 @@ export const ResultCard: React.FC = () => {
             <button
               type="button"
               onClick={restartAll}
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>{t('result.restart')}</span>

@@ -20,7 +20,6 @@ export interface PlaceItem {
   walkingMinutes: number;
   budgetText: string; // 예: "無料", "1,500円〜2,000円"
   openHoursText: string;
-  isClosingSoon: boolean; // 마감 60분 이내 여부
   tags: string[]; // 예: ["couple", "waterside", "night_view", "less_crowded", "bench"]
   highlights?: string[]; // 설비·특징 요약 (예: ["Wi-Fiあり", "個室あり", "飲み放題あり"])
   conditionNote?: string; // 폴백 시 부드러운 안내 (예: "電源・コンセントの有無は店舗にご確認ください")
@@ -39,7 +38,6 @@ export interface CuratedSpot {
   lng: number;
   budgetText: string;
   openHoursText: string;
-  closingHour?: number; // 24시간 기준 마감 시각 (예: 21, 22, 23; 24시간 개방이면 undefined)
   bestTimeSlots: Array<'morning' | 'afternoon' | 'evening' | 'night'>;
   tags: string[];
   imageUrl: string | null;
@@ -95,12 +93,11 @@ export interface RecommendRequest {
   lng: number;
   selectedTags: string[];
   rangeCode: 2 | 3 | 4 | 5;
-  currentHour: number;
 }
 
 export interface RecommendResponse {
   places: PlaceItem[];
-  source: 'hotpepper' | 'mock_fallback';
+  source: 'hotpepper' | 'error';
   fallbackUsed?: boolean;
   message?: string;
 }

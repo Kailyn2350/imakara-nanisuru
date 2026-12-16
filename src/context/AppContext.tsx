@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import type {
   AnswerRecord,
   CuratedSpot,
@@ -10,6 +10,8 @@ import type {
 import questionsData from '../data/questions.json';
 import spotsData from '../data/spots.json';
 import { rankCuratedSpots, rankPlaces } from '../utils/scoring';
+import { getJstNow } from '../utils/openingHours';
+import { loadSnapshots, saveSnapshots, type Snapshot } from '../utils/snapshots';
 
 export type AppScreen = 'landing' | 'questions' | 'loading' | 'results';
 
@@ -20,7 +22,7 @@ interface AppContextValue {
   currentQuestion: QuestionNode | null;
   results: PlaceItem[];
   currentIndex: number;
-  isMockData: boolean;
+  hasError: boolean;
   radiusExpanded: boolean;
   isDark: boolean;
   isProModalOpen: boolean;
@@ -30,17 +32,29 @@ interface AppContextValue {
   startWithLocation: (loc: LocationState) => void;
   selectAnswer: (optionId: string) => void;
   submitMultiSelect: (optionIds: string[]) => void;
-  goBackQuestion: () => void;
-  tweakLastCondition: () => void;
+  goBack: () => void;
   restartAll: () => void;
   nextCandidate: () => void;
-  expandSearchRadius: () => Promise<void>;
+  previousCandidate: () => void;
+  retrySearch: () => void;
+  expandSearchRadius: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 const questionMap = questionsData.questions as Record<string, QuestionNode>;
 const curatedSpots = spotsData as CuratedSpot[];
+
+const LANDING: Snapshot = {
+  screen: 'landing',
+  location: null,
+  answers: [],
+  questionId: questionsData.startQuestionId,
+  results: [],
+  currentIndex: 0,
+  radiusExpanded: false,
+  hasError: false,
+};
 
 function getInitialDarkMode(): boolean {
   if (typeof window === 'undefined') return false;
@@ -51,272 +65,244 @@ function getInitialDarkMode(): boolean {
   return hour >= 18 || hour < 6;
 }
 
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return (await res.json()) as T;
+}
+
+async function findPlaces(
+  loc: LocationState,
+  answers: AnswerRecord[],
+  expanded: boolean
+): Promise<PlaceItem[]> {
+  const selectedTags = answers.flatMap((a) => [a.tag, ...(a.extraTags ?? [])]).filter(Boolean);
+  const context = { selectedTags, now: getJstNow(), expandedRadius: expanded };
+
+  const isHotPepperRoute =
+    selectedTags.includes('food_drink') ||
+    (selectedTags.includes('study_work') && !selectedTags.includes('study_free'));
+
+  if (isHotPepperRoute) {
+    const data = await postJson<RecommendResponse>('/api/recommend', {
+      lat: loc.lat,
+      lng: loc.lng,
+      selectedTags,
+      rangeCode: expanded ? 5 : 3,
+    });
+    if (data.source === 'error') throw new Error(data.message);
+    return rankPlaces(data.places, context);
+  }
+
+  // 1) 자체 큐레이션 DB 우선, 2) 부족하면(지방 등) Wikipedia·OpenStreetMap으로 보충
+  const curated = rankCuratedSpots(curatedSpots, loc.lat, loc.lng, context);
+  if (curated.length >= 5 && !expanded) return curated;
+
+  try {
+    const { places = [] } = await postJson<{ places?: PlaceItem[] }>('/api/spots', {
+      lat: loc.lat,
+      lng: loc.lng,
+      selectedTags,
+      radiusMeters: expanded ? 4500 : selectedTags.includes('dist_20') ? 3000 : 2000,
+    });
+    const seenNames = new Set(curated.map((p) => p.name));
+    return rankPlaces([...curated, ...places.filter((p) => !seenNames.has(p.name))], context);
+  } catch (err) {
+    if (curated.length > 0) return curated;
+    throw err;
+  }
+}
+
+function currentStep(): number {
+  const step = (window.history.state as { step?: unknown } | null)?.step;
+  return typeof step === 'number' ? step : 0;
+}
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [screen, setScreen] = useState<AppScreen>('landing');
-  const [location, setLocation] = useState<LocationState | null>(null);
-  const [answers, setAnswers] = useState<AnswerRecord[]>([]);
-  const [currentQuestionId, setCurrentQuestionId] = useState<string>(questionsData.startQuestionId);
-  const [results, setResults] = useState<PlaceItem[]>([]);
-  const [currentIndex, setCurrentIndex] = useState<number>(0);
-  const [isMockData, setIsMockData] = useState<boolean>(false);
-  const [radiusExpanded, setRadiusExpanded] = useState<boolean>(false);
+  // 화면 상태는 브라우저 기록 한 칸당 스냅샷 하나로 관리해, 뒤로 가기·새로고침에도 이어진다.
+  const snapshots = useRef<Snapshot[]>([]);
+  const [view, setView] = useState<Snapshot>(() => {
+    snapshots.current = loadSnapshots();
+    return snapshots.current[currentStep()] ?? LANDING;
+  });
+  const [isLoading, setIsLoading] = useState(false);
+  const requestId = useRef(0); // 검색 중 뒤로 가면 늦게 온 응답을 버리기 위한 번호
   const [isDark, setIsDark] = useState<boolean>(getInitialDarkMode);
   const [isProModalOpen, setIsProModalOpen] = useState<boolean>(false);
 
+  const show = useCallback((next: Snapshot, mode: 'push' | 'replace') => {
+    const step = currentStep() + (mode === 'push' ? 1 : 0);
+    snapshots.current = [...snapshots.current.slice(0, step), next];
+    saveSnapshots(snapshots.current);
+    if (mode === 'push') window.history.pushState({ step }, '');
+    else window.history.replaceState({ step }, '');
+    setView(next);
+    if (mode === 'push') window.scrollTo(0, 0);
+  }, []);
+
   useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    if (!snapshots.current[currentStep()]) {
+      snapshots.current = [LANDING];
+      window.history.replaceState({ step: 0 }, '');
     }
+    const onPopState = () => {
+      requestId.current += 1;
+      setIsLoading(false);
+      setView(snapshots.current[currentStep()] ?? LANDING);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
 
   const toggleTheme = useCallback(() => {
-    setIsDark((prev) => {
-      const next = !prev;
-      window.localStorage.setItem('imakara_theme', next ? 'dark' : 'light');
-      return next;
-    });
-  }, []);
+    const next = !isDark;
+    window.localStorage.setItem('imakara_theme', next ? 'dark' : 'light');
+    setIsDark(next);
+  }, [isDark]);
 
   const openProModal = useCallback(() => setIsProModalOpen(true), []);
   const closeProModal = useCallback(() => setIsProModalOpen(false), []);
 
-  const fetchRecommendations = useCallback(
-    async (loc: LocationState, finalAnswers: AnswerRecord[], expanded = false) => {
-      setScreen('loading');
-      setRadiusExpanded(expanded);
-      setCurrentIndex(0);
+  const search = useCallback(
+    async (
+      loc: LocationState,
+      answers: AnswerRecord[],
+      questionId: string,
+      expanded: boolean,
+      mode: 'push' | 'replace'
+    ) => {
+      const id = ++requestId.current;
+      setIsLoading(true);
+      window.scrollTo(0, 0);
 
-      const selectedTags = finalAnswers.flatMap((a) =>
-        a.extraTags ? [a.tag, ...a.extraTags].filter(Boolean) : [a.tag].filter(Boolean)
-      );
-      const now = new Date();
-      const currentHour = now.getHours();
-      const currentMinute = now.getMinutes();
-
-      const minLoadingDelay = new Promise((resolve) => setTimeout(resolve, 750));
-
-      const isHotPepperRoute =
-        selectedTags.includes('food_drink') ||
-        (selectedTags.includes('study_work') && !selectedTags.includes('study_free'));
-
+      const minLoadingDelay = new Promise((resolve) => setTimeout(resolve, 600));
+      let results: PlaceItem[] = [];
+      let hasError = false;
       try {
-        if (isHotPepperRoute) {
-          const rangeCode: 2 | 3 | 4 | 5 = expanded ? 5 : 3;
-          const fetchPromise = fetch('/api/recommend', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              lat: loc.lat,
-              lng: loc.lng,
-              selectedTags,
-              rangeCode,
-              currentHour,
-            }),
-          }).then(async (res) => {
-            if (!res.ok) throw new Error(`API error: ${res.status}`);
-            return (await res.json()) as RecommendResponse;
-          });
-
-          const [data] = await Promise.all([fetchPromise, minLoadingDelay]);
-          const ranked = rankPlaces(data.places, {
-            selectedTags,
-            currentHour,
-            currentMinute,
-            expandedRadius: expanded,
-          });
-          setResults(ranked);
-          setIsMockData(data.source === 'mock_fallback');
-        } else {
-          // 1) 자체 큐레이션 DB에서 현재 위치 반경 내 스팟 조회
-          const localCurated = rankCuratedSpots(curatedSpots, loc.lat, loc.lng, {
-            selectedTags,
-            currentHour,
-            currentMinute,
-            expandedRadius: expanded,
-          });
-
-          // 2) 주변 큐레이션 스팟이 5건 미만이면(오사카·후쿠오카·삿포로·지방 등) OpenStreetMap 무료 API 자동 호출
-          if (localCurated.length < 5 || expanded) {
-            const radiusMeters = expanded ? 4500 : selectedTags.includes('dist_20') ? 3000 : 2000;
-            const overpassPromise = fetch('/api/spots', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                lat: loc.lat,
-                lng: loc.lng,
-                selectedTags,
-                radiusMeters,
-              }),
-            })
-              .then(async (res) => {
-                if (!res.ok) return [] as PlaceItem[];
-                const json = (await res.json()) as { places?: PlaceItem[] };
-                return json.places ?? [];
-              })
-              .catch(() => [] as PlaceItem[]);
-
-            const [osmPlaces] = await Promise.all([overpassPromise, minLoadingDelay]);
-            const seenNames = new Set(localCurated.map((p) => p.name));
-            const merged = [
-              ...localCurated,
-              ...osmPlaces.filter((p) => !seenNames.has(p.name)),
-            ];
-
-            const ranked = rankPlaces(merged, {
-              selectedTags,
-              currentHour,
-              currentMinute,
-              expandedRadius: expanded,
-            });
-            setResults(ranked);
-            setIsMockData(false);
-          } else {
-            await minLoadingDelay;
-            setResults(localCurated);
-            setIsMockData(false);
-          }
-        }
+        [results] = await Promise.all([findPlaces(loc, answers, expanded), minLoadingDelay]);
       } catch {
-        // API 네트워크 오류 시에도 curated spots로 안전하게 폴백
-        await minLoadingDelay;
-        const fallbackRanked = rankCuratedSpots(curatedSpots, loc.lat, loc.lng, {
-          selectedTags,
-          currentHour,
-          currentMinute,
-          expandedRadius: true,
-        });
-        setResults(fallbackRanked);
-        setIsMockData(true);
+        hasError = true;
       }
+      if (id !== requestId.current) return;
 
-      setScreen('results');
+      setIsLoading(false);
+      show(
+        {
+          screen: 'results',
+          location: loc,
+          answers,
+          questionId,
+          results,
+          currentIndex: 0,
+          radiusExpanded: expanded,
+          hasError,
+        },
+        mode
+      );
     },
-    []
+    [show]
   );
 
-  const startWithLocation = useCallback((loc: LocationState) => {
-    setLocation(loc);
-    setAnswers([]);
-    setCurrentQuestionId(questionsData.startQuestionId);
-    setResults([]);
-    setCurrentIndex(0);
-    setRadiusExpanded(false);
-    setScreen('questions');
-  }, []);
+  const startWithLocation = useCallback(
+    (loc: LocationState) => show({ ...LANDING, screen: 'questions', location: loc }, 'push'),
+    [show]
+  );
 
   const selectAnswer = useCallback(
     (optionId: string) => {
-      const node = questionMap[currentQuestionId];
-      if (!node || !location) return;
-      const option = node.options.find((o) => o.id === optionId);
-      if (!option) return;
+      const node = questionMap[view.questionId];
+      const option = node?.options.find((o) => o.id === optionId);
+      if (!node || !option || !view.location) return;
 
-      const nextAnswers: AnswerRecord[] = [
-        ...answers,
-        {
-          questionId: node.id,
-          optionId: option.id,
-          tag: option.tag,
-          label: option.label,
-        },
+      const answers: AnswerRecord[] = [
+        ...view.answers,
+        { questionId: node.id, optionId: option.id, tag: option.tag, label: option.label },
       ];
-      setAnswers(nextAnswers);
-
       if (option.nextQuestionId && questionMap[option.nextQuestionId]) {
-        setCurrentQuestionId(option.nextQuestionId);
+        show({ ...view, answers, questionId: option.nextQuestionId }, 'push');
       } else {
-        void fetchRecommendations(location, nextAnswers, false);
+        void search(view.location, answers, view.questionId, false, 'push');
       }
     },
-    [answers, currentQuestionId, location, fetchRecommendations]
+    [view, show, search]
   );
 
   const submitMultiSelect = useCallback(
     (optionIds: string[]) => {
-      const node = questionMap[currentQuestionId];
-      if (!node || !location) return;
+      const node = questionMap[view.questionId];
+      if (!node || !view.location) return;
 
-      const selectedOpts = node.options.filter((o) => optionIds.includes(o.id));
-      const tags = selectedOpts.map((o) => o.tag);
-      const labels = selectedOpts.map((o) => o.label);
-
-      const nextAnswers: AnswerRecord[] =
-        selectedOpts.length > 0
-          ? [
-              ...answers,
-              {
-                questionId: node.id,
-                optionId: selectedOpts[0].id,
-                tag: tags[0],
-                label: labels[0],
-                extraTags: tags.slice(1),
-                extraLabels: labels.slice(1),
-              },
-            ]
-          : [...answers];
-
-      setAnswers(nextAnswers);
-      void fetchRecommendations(location, nextAnswers, false);
+      const [first, ...rest] = node.options.filter((o) => optionIds.includes(o.id));
+      const answers: AnswerRecord[] = first
+        ? [
+            ...view.answers,
+            {
+              questionId: node.id,
+              optionId: first.id,
+              tag: first.tag,
+              label: first.label,
+              extraTags: rest.map((o) => o.tag),
+              extraLabels: rest.map((o) => o.label),
+            },
+          ]
+        : view.answers;
+      void search(view.location, answers, view.questionId, false, 'push');
     },
-    [answers, currentQuestionId, location, fetchRecommendations]
+    [view, search]
   );
 
-  const goBackQuestion = useCallback(() => {
-    if (answers.length === 0) {
-      setScreen('landing');
-      return;
-    }
-    const previous = answers[answers.length - 1];
-    setAnswers((prev) => prev.slice(0, -1));
-    setCurrentQuestionId(previous.questionId);
-  }, [answers]);
-
-  const tweakLastCondition = useCallback(() => {
-    if (answers.length === 0) {
-      setScreen('questions');
-      setCurrentQuestionId(questionsData.startQuestionId);
-      return;
-    }
-    const last = answers[answers.length - 1];
-    setAnswers((prev) => prev.slice(0, -1));
-    setCurrentQuestionId(last.questionId);
-    setScreen('questions');
-  }, [answers]);
+  // 화면 안의 뒤로 버튼도 브라우저 뒤로 가기와 똑같이 동작한다
+  const goBack = useCallback(() => window.history.back(), []);
 
   const restartAll = useCallback(() => {
-    setAnswers([]);
-    setCurrentQuestionId(questionsData.startQuestionId);
-    setResults([]);
-    setCurrentIndex(0);
-    setRadiusExpanded(false);
-    setScreen('landing');
-  }, []);
+    requestId.current += 1;
+    setIsLoading(false);
+    if (view.screen !== 'landing') show(LANDING, 'push');
+  }, [view.screen, show]);
 
-  const nextCandidate = useCallback(() => {
-    setCurrentIndex((prev) => prev + 1);
-  }, []);
+  const moveCandidate = useCallback(
+    (delta: number) => {
+      const currentIndex = Math.max(0, Math.min(view.results.length, view.currentIndex + delta));
+      show({ ...view, currentIndex }, 'replace');
+      window.scrollTo(0, 0);
+    },
+    [view, show]
+  );
+  const nextCandidate = useCallback(() => moveCandidate(1), [moveCandidate]);
+  const previousCandidate = useCallback(() => moveCandidate(-1), [moveCandidate]);
 
-  const expandSearchRadius = useCallback(async () => {
-    if (!location) return;
-    await fetchRecommendations(location, answers, true);
-  }, [location, answers, fetchRecommendations]);
-
-  const currentQuestion = questionMap[currentQuestionId] ?? null;
+  const searchAgain = useCallback(
+    (expanded: boolean) => {
+      if (!view.location) return;
+      void search(view.location, view.answers, view.questionId, expanded, 'replace');
+    },
+    [view, search]
+  );
+  const retrySearch = useCallback(
+    () => searchAgain(view.radiusExpanded),
+    [searchAgain, view.radiusExpanded]
+  );
+  const expandSearchRadius = useCallback(() => searchAgain(true), [searchAgain]);
 
   return (
     <AppContext.Provider
       value={{
-        screen,
-        location,
-        answers,
-        currentQuestion,
-        results,
-        currentIndex,
-        isMockData,
-        radiusExpanded,
+        screen: isLoading ? 'loading' : view.screen,
+        location: view.location,
+        answers: view.answers,
+        currentQuestion: questionMap[view.questionId] ?? null,
+        results: view.results,
+        currentIndex: view.currentIndex,
+        hasError: view.hasError,
+        radiusExpanded: view.radiusExpanded,
         isDark,
         isProModalOpen,
         toggleTheme,
@@ -325,10 +311,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         startWithLocation,
         selectAnswer,
         submitMultiSelect,
-        goBackQuestion,
-        tweakLastCondition,
+        goBack,
         restartAll,
         nextCandidate,
+        previousCandidate,
+        retrySearch,
         expandSearchRadius,
       }}
     >

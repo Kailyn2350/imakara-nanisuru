@@ -1,5 +1,6 @@
 import type { CuratedSpot, PlaceItem } from '../types/place';
 import { calculateDistanceMeters, estimateWalkingMinutes } from './location';
+import { canVisitNow, getOpenStatus, type JstNow } from './openingHours';
 
 const CORE_DETAIL_TAGS = new Set([
   'cafe',
@@ -57,25 +58,19 @@ const FINE_GRAINED_TAGS = new Set([
 
 export interface ScoringContext {
   selectedTags: string[];
-  currentHour: number;
-  currentMinute?: number;
+  now: JstNow;
   expandedRadius?: boolean;
 }
 
-export function isSpotClosingSoon(
-  closingHour: number | undefined,
-  currentHour: number,
-  currentMinute = 0
-): boolean {
-  if (closingHour === undefined) return false;
-  const nowMinutes = currentHour * 60 + currentMinute;
-  const closeMinutes = closingHour * 60;
-  const diff = closeMinutes - nowMinutes;
-  return diff > 0 && diff <= 60;
-}
+const MAIN_INTENT_TAGS = ['food_drink', 'study_work', 'walk_view', 'indoor_play'];
+
+// 핫페퍼에서 "カフェ"로 등록돼 있지만 카페를 고른 사람이 기대하지 않는 업종
+const OFF_GENRE_CAFE =
+  /シーシャ|水たばこ|shisha|hookah|ネットカフェ|インターネット|サイバーカフェ|[マま]ん?ガ喫茶|漫画喫茶|DiCE|バグース/i;
 
 export function scorePlace(place: PlaceItem, context: ScoringContext): number {
-  const { selectedTags, currentHour } = context;
+  const { selectedTags, now } = context;
+  const currentHour = Math.floor(now.minutes / 60);
   let score = 0;
 
   const placeTagSet = new Set(place.tags);
@@ -129,9 +124,17 @@ export function scorePlace(place: PlaceItem, context: ScoringContext): number {
     score -= Math.floor(excess / 500);
   }
 
-  // 5. 마감 임박 페널티 (-5점)
-  if (place.isClosingSoon) {
-    score -= 5;
+  // 5. 영업 상태 보정: 확인 불가(-4), 마감 60분 이내(-5)
+  const status = getOpenStatus(place.openHoursText, now);
+  if (status.state === 'unknown') score -= 4;
+  if (status.minutesLeft !== undefined && status.minutesLeft <= 60) score -= 5;
+
+  // 고른 핵심 장르와 다르거나, 조건을 완화해 찾은 후보는 뒤로
+  const coreTag = selectedTags.find((tag) => CORE_DETAIL_TAGS.has(tag));
+  if (coreTag && !placeTagSet.has(coreTag)) score -= 6;
+  if (place.conditionNote) score -= 6;
+  if (selectedTags.includes('cafe') && OFF_GENRE_CAFE.test(`${place.name} ${place.description}`)) {
+    score -= 12;
   }
 
   // 6. 다양성 미세 랜덤성 (0 ~ 0.5)
@@ -140,19 +143,29 @@ export function scorePlace(place: PlaceItem, context: ScoringContext): number {
   return score;
 }
 
+/** 지금 갈 수 있고, 고른 목적(먹기·산책·실내 등)에 맞는 곳만 후보로 남긴다. */
+export function isEligible(place: PlaceItem, context: ScoringContext): boolean {
+  const intent = MAIN_INTENT_TAGS.find((tag) => context.selectedTags.includes(tag));
+  // 공부 카페는 핫페퍼에서 food_drink로 내려온다
+  const matchesIntent =
+    !intent ||
+    place.tags.includes(intent) ||
+    (intent === 'study_work' && place.source === 'hotpepper');
+  return (
+    matchesIntent &&
+    canVisitNow(getOpenStatus(place.openHoursText, context.now), place.walkingMinutes)
+  );
+}
+
 export function rankCuratedSpots(
   spots: CuratedSpot[],
   originLat: number,
   originLng: number,
   context: ScoringContext
 ): PlaceItem[] {
-  const { selectedTags, currentHour, currentMinute = 0, expandedRadius = false } = context;
+  const { selectedTags, expandedRadius = false } = context;
 
-  const baseRadius = expandedRadius
-    ? 5000
-    : selectedTags.includes('dist_20')
-      ? 3000
-      : 2000;
+  const baseRadius = expandedRadius ? 5000 : selectedTags.includes('dist_20') ? 3000 : 2000;
 
   const toPlaceItem = (spot: CuratedSpot): PlaceItem => {
     const distanceMeters = calculateDistanceMeters(originLat, originLng, spot.lat, spot.lng);
@@ -170,14 +183,13 @@ export function rankCuratedSpots(
       walkingMinutes,
       budgetText: spot.budgetText,
       openHoursText: spot.openHoursText,
-      isClosingSoon: isSpotClosingSoon(spot.closingHour, currentHour, currentMinute),
       tags: spot.tags,
       externalUrl: spot.externalUrl,
       address: spot.address,
     };
   };
 
-  const allItems = spots.map(toPlaceItem);
+  const allItems = spots.map(toPlaceItem).filter((item) => isEligible(item, context));
 
   // 1차 반경 추출 (부족할 경우 3km -> 5km 순으로 확장, 5km 밖 타 지역 스팟은 제외하여 전국 Overpass API로 넘김)
   let candidates = allItems.filter((item) => item.distanceMeters <= baseRadius);
@@ -203,10 +215,12 @@ export function rankCuratedSpots(
 }
 
 export function rankPlaces(places: PlaceItem[], context: ScoringContext): PlaceItem[] {
-  const scored = places.map((item) => ({
-    item,
-    score: scorePlace(item, context),
-  }));
+  const scored = places
+    .filter((item) => isEligible(item, context))
+    .map((item) => ({
+      item,
+      score: scorePlace(item, context),
+    }));
   scored.sort((a, b) => b.score - a.score);
   return scored.slice(0, 20).map((entry) => entry.item);
 }

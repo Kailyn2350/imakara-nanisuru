@@ -17,5 +17,5 @@
     "noFallthroughCasesInSwitch": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "api"]
+  "include": ["src", "api", "functions", "worker.ts"]
 }

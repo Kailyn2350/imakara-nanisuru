@@ -94,13 +94,12 @@ export const LandingView: React.FC = () => {
         lng: p.lng,
       }));
 
-    if (localMatches.length > 0) {
-      setSearchResults(localMatches);
-    }
+    // 이전 검색어의 결과가 남아 엉뚱한 곳이 선택되지 않도록 항상 갱신
+    setSearchResults(localMatches);
+    setHasSearched(false);
 
     // 2) 320ms 디바운스 후 전국 지오코딩 API 호출
     const timer = window.setTimeout(async () => {
-      abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
       setIsSearching(true);
@@ -123,11 +122,12 @@ export const LandingView: React.FC = () => {
           setHasSearched(true);
         }
       } finally {
-        setIsSearching(false);
+        if (abortRef.current === controller) setIsSearching(false);
       }
     }, 320);
 
     return () => {
+      abortRef.current?.abort();
       window.clearTimeout(timer);
     };
   }, [query]);
@@ -195,7 +195,7 @@ export const LandingView: React.FC = () => {
               <span>{isLocating ? t('landing.ctaGpsLoading') : t('landing.ctaGps')}</span>
             </button>
 
-            <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-slate-400 md:justify-start dark:text-slate-500">
+            <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-slate-500 md:justify-start dark:text-slate-400">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
               <span>位置情報は検索のみに使用し、保存しません</span>
             </p>
@@ -214,7 +214,7 @@ export const LandingView: React.FC = () => {
         {/* Mobile-only Divider */}
         <div className="relative flex items-center py-0.5 md:hidden">
           <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
-          <span className="mx-3 shrink-0 text-xs font-medium text-slate-400 dark:text-slate-500">
+          <span className="mx-3 shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">
             位置情報を使わずに探す
           </span>
           <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
@@ -230,7 +230,7 @@ export const LandingView: React.FC = () => {
               <MapPin className="h-4 w-4 text-indigo-500" />
               <span>駅名・エリア名から探す</span>
             </label>
-            <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               GPS不要
             </span>
           </div>
@@ -243,7 +243,7 @@ export const LandingView: React.FC = () => {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="例：渋谷、横浜、吉祥寺、梅田、鎌倉..."
+              placeholder="例：渋谷、梅田、鎌倉"
               autoComplete="off"
               className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pr-10 pl-10 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none transition-all focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500 dark:focus:bg-slate-800"
             />
@@ -285,7 +285,8 @@ export const LandingView: React.FC = () => {
                 ))
               ) : hasSearched && !isSearching ? (
                 <div className="px-4 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
-                  「{query}」に一致するエリアが見つかりませんでした。駅名や地名（例：渋谷、梅田）でお試しください。
+                  「{query}
+                  」に一致するエリアが見つかりませんでした。駅名や地名（例：渋谷、梅田）でお試しください。
                 </div>
               ) : null}
             </div>
@@ -294,7 +295,7 @@ export const LandingView: React.FC = () => {
           {/* Recent Locations (if any) */}
           {recentLocations.length > 0 && !query.trim() && (
             <div className="mt-4">
-              <div className="mb-2 flex items-center gap-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+              <div className="mb-2 flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 <Clock className="h-3 w-3" />
                 <span>最近探したエリア</span>
               </div>
@@ -316,7 +317,7 @@ export const LandingView: React.FC = () => {
           {/* 1-Tap Popular Area Chips */}
           {!query.trim() && (
             <div className="mt-4">
-              <div className="mb-2 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+              <div className="mb-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 人気エリアからワンタップで開始
               </div>
               <div className="flex flex-wrap gap-1.5">
