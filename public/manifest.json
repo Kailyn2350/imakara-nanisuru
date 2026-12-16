@@ -1,0 +1,18 @@
+{
+  "name": "今から何する？",
+  "short_name": "今から何する？",
+  "description": "現在地と4〜5問のタップで、今すぐ行けるおすすめの場所・お店を1件ずつ提案するモバイルWebアプリ。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#4f46e5",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "appName": "今から何する？",
+  "appTagline": "4〜5問タップで、今すぐ行ける1件を即決。",
+  "greetings": {
+    "morning": "おはよう、今日どこ行く？",
+    "afternoon": "今からどこ行く？",
+    "evening": "ごはんの後、どうする？",
+    "lateNight": "もう少しだけ、どうする？"
+  },
+  "landing": {
+    "ctaGps": "現在地から探す",
+    "ctaGpsLoading": "現在地を取得中...",
+    "orPreset": "または主要エリアから選ぶ",
+    "presetPlaceholder": "駅・エリアを選択してください",
+    "startWithPreset": "このエリアで探す",
+    "gpsDeniedNotice": "位置情報の利用がオフになっています。下の主要エリアから選んでそのまま始められます。",
+    "gpsUnavailableNotice": "この端末では現在地を取得できませんでした。下の主要エリアから選んでください。",
+    "areaBadge": "横浜・東京エリア対応（順次拡大中）"
+  },
+  "question": {
+    "back": "前の質問へ",
+    "restart": "最初から",
+    "stepOf": "ステップ {{current}} / {{total}}"
+  },
+  "loading": {
+    "title": "今ぴったりの場所をピックアップ中...",
+    "subtitle": "現在地と時間帯に合わせて並べています"
+  },
+  "result": {
+    "candidateCount": "おすすめ {{current}} / {{total}}",
+    "walkMinutes": "徒歩約{{minutes}}分",
+    "distanceMeters": "{{meters}}m",
+    "distanceKm": "{{km}}km",
+    "closingSoon": "まもなく閉店 / L.O.注意",
+    "openGoogleMaps": "Googleマップで行く",
+    "openDetails": "詳細・予約を見る",
+    "nextCandidate": "次の候補を見る",
+    "tweakCondition": "条件を少し変える",
+    "restart": "最初からやり直す",
+    "proButton": "AIでさらに穴場を探す (Pro)",
+    "mockBadge": "開発用サンプルデータ表示中",
+    "emptyTitle": "条件に合うおすすめをすべて確認しました！",
+    "emptySubtitle": "検索範囲を広げるか、少し条件を変えてもう一度探してみませんか？",
+    "expandRadius": "検索範囲を広げる（〜5km）",
+    "expandedNotice": "検索範囲を広げました！"
+  },
+  "proModal": {
+    "badge": "Phase 2 Coming Soon",
+    "title": "AIでさらに穴場を探す (Pro)",
+    "description": "リアルタイムの最新口コミとAIの深掘り分析を組み合わせて、「今の気分」にドンピシャな隠れ家スポットを提案するプレミアム機能です。",
+    "features": [
+      "Google最新レビューから混雑・雰囲気をAI分析",
+      "「雨の日」「終電前」「静かに長居」など自由文リクエスト",
+      "広告非表示 & お気に入り保存機能"
+    ],
+    "notifyNote": "正式リリース時にいち早くご案内予定です。",
+    "close": "とじる",
+    "notifyCta": "リリース通知を希望する（準備中）",
+    "notifyThanks": "ご興味ありがとうございます！公開準備を進めています。"
+  },
+  "ad": {
+    "label": "Sponsored"
+  },
+  "seo": {
+    "title": "横浜・東京で「今から何する？」に迷ったときのエリアガイド",
+    "creditPrefix": "グルメ情報提供：",
+    "creditName": "Powered by ホットペッパーグルメ Webサービス"
+  },
+  "tags": {
+    "couple": "恋人・デート",
+    "friends": "友達",
+    "solo": "ひとり",
+    "food_drink": "食べる・飲む",
+    "walk_view": "歩く・景色",
+    "indoor_play": "室内で遊ぶ",
+    "cafe": "カフェ・スイーツ",
+    "bar": "バー・軽く一杯",
+    "izakaya": "居酒屋",
+    "meal": "しっかり食事",
+    "quiet": "静か・落ち着く",
+    "lively": "賑やか・気軽",
+    "hidden": "隠れ家",
+    "budget_1500": "〜1,500円",
+    "budget_3000": "〜3,000円",
+    "budget_5000": "〜5,000円",
+    "budget_2000": "〜2,000円",
+    "budget_free": "無料",
+    "budget_any": "予算おまかせ",
+    "waterside": "海・川沿い",
+    "park_bench": "公園・ベンチ",
+    "night_view": "夜景・展望",
+    "stroll": "街ブラ",
+    "less_crowded": "穴場・人少なめ",
+    "popular": "人気スポット",
+    "dist_10": "徒歩10分以内",
+    "dist_20": "徒歩20分以内",
+    "game": "ゲーム・ボドゲ",
+    "culture": "映画・展示・カラオケ",
+    "browse": "ショッピング・書店",
+    "outdoor": "屋外",
+    "indoor": "室内",
+    "free": "無料",
+    "midnight": "深夜OK",
+    "bench": "ベンチあり"
+  }
+}

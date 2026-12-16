@@ -1,0 +1,66 @@
+[
+  {
+    "id": "yokohama",
+    "name": "横浜駅",
+    "area": "yokohama",
+    "subLabel": "西口・東口・ベイクォーター",
+    "lat": 35.4658,
+    "lng": 139.6223
+  },
+  {
+    "id": "minatomirai",
+    "name": "みなとみらい",
+    "area": "yokohama",
+    "subLabel": "赤レンガ・臨港パーク・ランドマーク",
+    "lat": 35.4576,
+    "lng": 139.6325
+  },
+  {
+    "id": "kannai_yamashita",
+    "name": "関内・山下公園・中華街",
+    "area": "yokohama",
+    "subLabel": "大さん橋・元町・山手",
+    "lat": 35.4437,
+    "lng": 139.6486
+  },
+  {
+    "id": "shibuya",
+    "name": "渋谷駅",
+    "area": "tokyo",
+    "subLabel": "宮下公園・奥渋谷・代々木公園",
+    "lat": 35.6580,
+    "lng": 139.7016
+  },
+  {
+    "id": "shinjuku",
+    "name": "新宿駅",
+    "area": "tokyo",
+    "subLabel": "新宿御苑・都庁・歌舞伎町",
+    "lat": 35.6896,
+    "lng": 139.7006
+  },
+  {
+    "id": "ikebukuro",
+    "name": "池袋駅",
+    "area": "tokyo",
+    "subLabel": "サンシャイン・南池袋公園",
+    "lat": 35.7295,
+    "lng": 139.7109
+  },
+  {
+    "id": "odaiba",
+    "name": "お台場・豊洲",
+    "area": "tokyo",
+    "subLabel": "海浜公園・ダイバーシティ・ららぽーと",
+    "lat": 35.6295,
+    "lng": 139.7765
+  },
+  {
+    "id": "tokyo_marunouchi",
+    "name": "東京・丸の内・銀座",
+    "area": "tokyo",
+    "subLabel": "皇居外苑・KITTE・日比谷",
+    "lat": 35.6812,
+    "lng": 139.7671
+  }
+]
