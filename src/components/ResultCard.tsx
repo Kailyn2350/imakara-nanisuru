@@ -21,6 +21,7 @@ import {
   MessageSquareText,
   Star,
   Info,
+  Bath,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { buildGoogleMapsUrl, formatDistance } from '../utils/location';
@@ -48,6 +49,12 @@ function getFallbackStyle(place: PlaceItem): {
     return {
       gradient: 'from-amber-500 via-orange-500 to-rose-500',
       Icon: Utensils,
+    };
+  }
+  if (place.tags.includes('relax')) {
+    return {
+      gradient: 'from-rose-500 via-orange-400 to-amber-400',
+      Icon: Bath,
     };
   }
   if (place.tags.includes('indoor_play')) {
