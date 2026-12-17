@@ -446,6 +446,39 @@
     "imageCreditUrl": "https://commons.wikimedia.org/wiki/File:Yokohama_World_Porters_on_23rd_June_2024.jpg"
   },
   {
+    "id": "spot_minatomirai_manyo",
+    "name": "横浜みなとみらい 万葉倶楽部",
+    "area": "yokohama",
+    "category": "温泉・スパ",
+    "description": "温泉に岩盤浴（別料金）、休憩スペースまでそろい、浴衣とタオルのレンタル付きで手ぶらでOK。最上階の展望足湯では、みなとみらいの夜景を眺めながらのんびりできる。",
+    "lat": 35.45595,
+    "lng": 139.63816,
+    "budgetText": "大人3,500円（入湯税別・深夜料金あり）",
+    "openHoursText": "24時間営業（年中無休・日により日帰り利用の時間変更あり）",
+    "bestTimeSlots": [
+      "afternoon",
+      "evening",
+      "night",
+      "late_night"
+    ],
+    "tags": [
+      "couple",
+      "friends",
+      "solo",
+      "indoor_play",
+      "relax",
+      "relax_spa",
+      "popular",
+      "indoor",
+      "budget_any",
+      "midnight",
+      "night_view"
+    ],
+    "imageUrl": null,
+    "externalUrl": "https://manyo.co.jp/mm21/",
+    "address": "神奈川県横浜市中区新港2-7-1"
+  },
+  {
     "id": "spot_yokohama_burg13",
     "name": "横浜ブルク13（桜木町駅すぐ）",
     "area": "yokohama",

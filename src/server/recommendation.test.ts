@@ -130,3 +130,13 @@ it('저장해 둔 지도 데이터에 성인·폐업 시설이 없다', () => {
   expect(snapshot.filter((s) => bad.test(s.name))).toEqual([]);
   expect(snapshot.length).toBeGreaterThan(500);
 });
+
+it('대형 온천과 동네 목욕탕을 구분하고, 폐업·숙박객 전용 시설은 뺀다', async () => {
+  const { toRawSpot } = await import('./osmFilters');
+  expect(toRawSpot('node', 1, 35, 139, { name: '横浜みなとみらい;万葉倶楽部', amenity: 'public_bath' })?.name).toBe(
+    '横浜みなとみらい 万葉倶楽部'
+  );
+  expect(toRawSpot('node', 2, 35, 139, { name: '銀泉湯(廃業)', amenity: 'public_bath' })).toBeNull();
+  expect(toRawSpot('node', 3, 35, 139, { name: '〇〇ホテル宿泊客専用大浴場', amenity: 'public_bath' })).toBeNull();
+  expect(toRawSpot('node', 4, 35, 139, { name: 'ホテルジム', leisure: 'sauna' })).toBeNull();
+});
