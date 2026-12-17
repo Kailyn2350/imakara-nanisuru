@@ -1,0 +1,931 @@
+{
+ "questions": {
+  "q1_companion": [
+   "Who are you with?",
+   "We match the vibe to your situation",
+   {
+    "opt_solo": [
+     "Just me",
+     "My own pace"
+    ],
+    "opt_couple": [
+     "Partner / date",
+     "Relaxed, nice atmosphere for two"
+    ],
+    "opt_friends": [
+     "Friends (2–3)",
+     "Easygoing and chatty"
+    ],
+    "opt_group": [
+     "Group (4+)",
+     "Lively and fun together"
+    ]
+   }
+  ],
+  "q2_intent": [
+   "What are you in the mood for?",
+   "Tap whatever feels right",
+   {
+    "opt_food_drink": [
+     "Eat & drink",
+     "Cafés, bars, izakaya, all-you-can-eat"
+    ],
+    "opt_study_work": [
+     "Study / work / laptop",
+     "Work cafés, libraries, outlets & Wi-Fi"
+    ],
+    "opt_walk_view": [
+     "Walks, night views, scenery",
+     "Observation decks, seaside benches, parks, retro streets"
+    ],
+    "opt_indoor_play": [
+     "Indoor fun / killing time",
+     "Karaoke, movies, museums, bookstores, games"
+    ]
+   }
+  ],
+  "q3_a_food_type": [
+   "What kind of place?",
+   "You can narrow it down next",
+   {
+    "opt_cafe": [
+     "Café & sweets",
+     "Coffee, desserts, night cafés"
+    ],
+    "opt_bar": [
+     "A drink / bar / second stop",
+     "Cocktails, wine, craft beer"
+    ],
+    "opt_izakaya": [
+     "Izakaya",
+     "All-you-can-drink, beer & yakitori, sake"
+    ],
+    "opt_meal": [
+     "Proper meal",
+     "Japanese, Korean, yakiniku, Italian, Chinese, buffets"
+    ]
+   }
+  ],
+  "q4_a_cafe_style": [
+   "What kind of café?",
+   "We'll narrow it down",
+   {
+    "opt_cafe_coffee": [
+     "Great coffee, slow time",
+     "Roasters and comfy sofas"
+    ],
+    "opt_cafe_sweets": [
+     "Cakes, parfaits and desserts",
+     "Recharge with something sweet"
+    ],
+    "opt_cafe_night": [
+     "Night café, drinks OK",
+     "Good after dinner too"
+    ]
+   }
+  ],
+  "q4_a_bar_style": [
+   "What and how do you want to drink?",
+   "Choose a type of bar",
+   {
+    "opt_bar_cocktail": [
+     "Cocktails or whisky, slowly",
+     "Classic, moody bars"
+    ],
+    "opt_bar_wine": [
+     "Wine & stylish bars",
+     "With tapas or cheese"
+    ],
+    "opt_bar_beer": [
+     "Craft beer bars",
+     "Lots of beers to try"
+    ],
+    "opt_bar_second": [
+     "Quick second stop",
+     "Just one or two drinks"
+    ]
+   }
+  ],
+  "q4_a_izakaya_style": [
+   "How do you want to drink?",
+   "From all-you-can-drink to a light second round",
+   {
+    "opt_iz_nomihodai": [
+     "All-you-can-drink!",
+     "Great value, drink freely"
+    ],
+    "opt_iz_beer": [
+     "Beer & highballs × yakitori",
+     "Classic, charcoal-grill izakaya"
+    ],
+    "opt_iz_sake": [
+     "Sake & shochu × sashimi",
+     "Good fish and Japanese bites"
+    ],
+    "opt_iz_light": [
+     "Light second round",
+     "Already full, just a little more"
+    ]
+   }
+  ],
+  "q4_a_meal_cuisine": [
+   "What do you want to eat?",
+   "Choose by hunger and mood",
+   {
+    "opt_meal_jp": [
+     "Japanese, seafood, sushi, tempura",
+     "Comforting Japanese flavors"
+    ],
+    "opt_meal_kr": [
+     "Korean, yakiniku, samgyeopsal",
+     "Spicy and meaty"
+    ],
+    "opt_meal_it": [
+     "Italian, Western, bistro",
+     "Pasta, pizza, a nice dinner"
+    ],
+    "opt_meal_cn": [
+     "Chinese, ramen, gyoza",
+     "Hearty and filling"
+    ],
+    "opt_meal_tabe": [
+     "All-you-can-eat!",
+     "Buffets and yakiniku tabehodai"
+    ]
+   }
+  ],
+  "q5_a_chips": [
+   "Any must-haves?",
+   "Pick several, or search without any",
+   {
+    "chip_private": [
+     "Private room"
+    ],
+    "chip_cheap": [
+     "Budget (up to ¥1,500)"
+    ],
+    "chip_b3000": [
+     "Up to ¥3,000"
+    ],
+    "chip_b5000": [
+     "Up to ¥5,000"
+    ],
+    "chip_quiet": [
+     "Quiet & calm"
+    ],
+    "chip_lively": [
+     "Lively & easy to enter"
+    ],
+    "chip_midnight": [
+     "Open late"
+    ],
+    "chip_card": [
+     "Cards accepted"
+    ],
+    "chip_wifi": [
+     "Wi-Fi"
+    ],
+    "chip_smoking": [
+     "Smoking OK"
+    ]
+   }
+  ],
+  "q3_s_study_style": [
+   "What kind of place to study or work?",
+   "You can pick outlets and Wi-Fi next",
+   {
+    "opt_study_focus": [
+     "Quiet focus (solo work café)",
+     "Laptop work and exam study"
+    ],
+    "opt_study_talk": [
+     "Talk through work with friends",
+     "OK to speak up"
+    ],
+    "opt_study_long": [
+     "A café you can stay at long",
+     "Comfortable for 2–3 hours"
+    ],
+    "opt_study_free": [
+     "Free spots (libraries, lounges)",
+     "Focus without spending"
+    ]
+   }
+  ],
+  "q4_s_chips": [
+   "Workspace must-haves",
+   "Pick several, or search without any",
+   {
+    "chip_s_outlet": [
+     "Power outlets"
+    ],
+    "chip_s_wifi": [
+     "Wi-Fi"
+    ],
+    "chip_s_cheap": [
+     "Budget-friendly"
+    ],
+    "chip_s_midnight": [
+     "Open late"
+    ],
+    "chip_s_quiet": [
+     "Quiet & uncrowded"
+    ],
+    "chip_s_card": [
+     "Cards accepted"
+    ]
+   }
+  ],
+  "q3_b_walk_type": [
+   "What kind of view or walk?",
+   "You can choose a style next",
+   {
+    "opt_night_view": [
+     "Night views & observation spots",
+     "Indoor decks, outdoor decks, free views"
+    ],
+    "opt_waterside": [
+     "Walk by the sea or river",
+     "Refresh in the waterside breeze"
+    ],
+    "opt_park_bench": [
+     "Rest in a park",
+     "Lawns, seaside benches, rooftop parks"
+    ],
+    "opt_stroll": [
+     "Stroll the streets",
+     "Retro alleys, stylish backstreets, main streets"
+    ]
+   }
+  ],
+  "q4_b_night_style": [
+   "How do you want to see the night view?",
+   "Choose by weather and cold",
+   {
+    "opt_night_indoor": [
+     "Indoor observation floor (rain-proof)",
+     "Comfortable panorama from a tower"
+    ],
+    "opt_night_bench": [
+     "Outdoor bench or deck",
+     "Sit, talk and feel the breeze"
+    ],
+    "opt_night_free": [
+     "Free, quick, hidden night views",
+     "Quiet and no cost"
+    ],
+    "opt_night_classic": [
+     "Illuminations & photo spots",
+     "Bright, photogenic places"
+    ]
+   }
+  ],
+  "q4_b_park_style": [
+   "What kind of park?",
+   "Choose how you want to spend it",
+   {
+    "opt_park_water": [
+     "Open benches by the water",
+     "Watch the waves and harbor"
+    ],
+    "opt_park_lawn": [
+     "Relax on lawns and greenery",
+     "With a takeout in hand"
+    ],
+    "opt_park_rooftop": [
+     "City rooftop terrace / sky park",
+     "A stylish break near the station"
+    ]
+   }
+  ],
+  "q4_b_stroll_style": [
+   "What kind of street vibe?",
+   "The feel of the area you want to walk",
+   {
+    "opt_stroll_retro": [
+     "Showa-retro alleys & shopping streets",
+     "Deep and nostalgic"
+    ],
+    "opt_stroll_trendy": [
+     "Stylish backstreets, shops & bookstores",
+     "Just off the crowds"
+    ],
+    "opt_stroll_classic": [
+     "Classic sightseeing streets",
+     "Exciting just to walk"
+    ]
+   }
+  ],
+  "q5_b_chips": [
+   "Any must-haves?",
+   "Pick several, or search without any",
+   {
+    "chip_b_less": [
+     "Less crowded"
+    ],
+    "chip_b_pop": [
+     "Classic & popular"
+    ],
+    "chip_b_d10": [
+     "Within 10 min walk"
+    ],
+    "chip_b_d20": [
+     "Longer walk OK (~20 min)"
+    ],
+    "chip_b_free": [
+     "Free"
+    ],
+    "chip_b_bench": [
+     "Somewhere to sit"
+    ]
+   }
+  ],
+  "q3_c_indoor_type": [
+   "What do you want to do indoors?",
+   "Fun regardless of the weather",
+   {
+    "opt_game": [
+     "Play & entertainment",
+     "Karaoke, darts, bowling, arcades"
+    ],
+    "opt_culture": [
+     "Movies, art and exhibits",
+     "Cinemas, museums, aquariums, observation decks"
+    ],
+    "opt_relax": [
+     "Onsen, spa or sauna",
+     "Big spa complexes, bedrock baths, local sento"
+    ],
+    "opt_browse": [
+     "Shopping & bookstores",
+     "Big bookstores, goods, malls"
+    ]
+   }
+  ],
+  "q4_c_game_style": [
+   "How do you want to play?",
+   "Match your energy right now",
+   {
+    "opt_game_active": [
+     "Bowling, darts, active fun",
+     "Get moving"
+    ],
+    "opt_game_arcade": [
+     "Arcades & claw games",
+     "Quick fun from 30 min"
+    ],
+    "opt_game_karaoke": [
+     "Karaoke in a private room",
+     "Sing or just chill and talk"
+    ],
+    "opt_game_board": [
+     "Escape rooms & activities",
+     "Escape games, trampolines, entertainment complexes"
+    ]
+   }
+  ],
+  "q4_c_culture_style": [
+   "What do you want to get into?",
+   "Relaxed indoor time",
+   {
+    "opt_cult_movie": [
+     "Movies & late shows",
+     "Cinemas open late"
+    ],
+    "opt_cult_art": [
+     "Museums, exhibits, galleries",
+     "Quiet time with art"
+    ],
+    "opt_cult_aqua": [
+     "Aquarium, zoo, planetarium",
+     "Relaxing and great for dates"
+    ]
+   }
+  ],
+  "q4_c_browse_style": [
+   "What do you want to browse?",
+   "Fun even without a plan",
+   {
+    "opt_browse_books": [
+     "Big or stylish bookstores",
+     "Feed your curiosity quietly"
+    ],
+    "opt_browse_mall": [
+     "Goods, fashion, malls",
+     "Window shopping"
+    ],
+    "opt_browse_terrace": [
+     "Station malls with rooftop terraces",
+     "Fresh air between shops"
+    ]
+   }
+  ],
+  "q5_c_chips": [
+   "Any must-haves?",
+   "Pick several, or search without any",
+   {
+    "chip_c_free": [
+     "Free / just looking"
+    ],
+    "chip_c_2000": [
+     "Up to ¥2,000"
+    ],
+    "chip_c_midnight": [
+     "Open late"
+    ],
+    "chip_c_quiet": [
+     "Quiet & uncrowded"
+    ]
+   }
+  ],
+  "q4_c_relax_style": [
+   "What kind of bath?",
+   "Many places rent towels on site",
+   {
+    "opt_relax_spa": [
+     "Relax at a spa complex",
+     "Bedrock baths, lounges, loungewear provided"
+    ],
+    "opt_relax_sento": [
+     "Quick local sento or sauna",
+     "Cheap and easy refresh"
+    ]
+   }
+  ]
+ },
+ "presets": {
+  "yokohama": [
+   "Yokohama Station",
+   "West/East exits, Bay Quarter"
+  ],
+  "minatomirai": [
+   "Minatomirai",
+   "Red Brick Warehouse, Rinko Park, Landmark"
+  ],
+  "shibuya": [
+   "Shibuya Station",
+   "Miyashita Park, Okushibuya, Yoyogi Park"
+  ],
+  "shinjuku": [
+   "Shinjuku Station",
+   "Shinjuku Gyoen, Tocho, Kabukicho"
+  ],
+  "tokyo_marunouchi": [
+   "Tokyo / Marunouchi",
+   "Imperial Palace Gardens, KITTE, Ginza"
+  ],
+  "ikebukuro": [
+   "Ikebukuro Station",
+   "Sunshine City, Minami-Ikebukuro Park"
+  ],
+  "osaka_umeda": [
+   "Osaka / Umeda",
+   "Grand Front, Nakanoshima, Chayamachi"
+  ],
+  "osaka_namba": [
+   "Namba / Shinsaibashi",
+   "Dotonbori, Namba Parks, Amemura"
+  ],
+  "kyoto": [
+   "Kyoto Station / Kawaramachi",
+   "Kamo River, Kyoto Tower, Pontocho"
+  ],
+  "kobe_sannomiya": [
+   "Kobe / Sannomiya",
+   "Meriken Park, Former Foreign Settlement"
+  ],
+  "odaiba": [
+   "Odaiba",
+   "Odaiba Seaside Park, DiverCity, Toyosu"
+  ],
+  "nagoya": [
+   "Nagoya Station / Sakae",
+   "Hisaya-odori Park, Oasis 21"
+  ],
+  "fukuoka_hakata": [
+   "Fukuoka / Hakata / Tenjin",
+   "Canal City, Ohori Park, Nakasu"
+  ],
+  "sapporo": [
+   "Sapporo Station / Odori",
+   "Odori Park, Susukino, Clock Tower"
+  ],
+  "sendai": [
+   "Sendai Station",
+   "Jozenji-dori, Kotodai Park, Kokubuncho"
+  ]
+ },
+ "spots": {
+  "spot_yokohama_rinko_park": [
+   "Rinko Park",
+   "An open seaside park where you can sit on a bench, feel the sea breeze and quietly talk while watching Yokohama Port at night.",
+   "Free",
+   "Open 24h"
+  ],
+  "spot_yokohama_osanbashi": [
+   "Osanbashi Pier (Yokohama International Passenger Terminal)",
+   "A wooden deck nicknamed \"the whale's back\" with a 360° night view of Minatomirai.",
+   "Free",
+   "Open 24h (rooftop deck)"
+  ],
+  "spot_yokohama_zounohana": [
+   "Zou-no-hana Park",
+   "Between the Red Brick Warehouse and Osanbashi — a less crowded spot to watch the harbor lights.",
+   "Free",
+   "Open 24h"
+  ],
+  "spot_yokohama_akarenga": [
+   "Yokohama Red Brick Warehouse (seaside plaza)",
+   "Historic red-brick buildings against the harbor — a classic spot, great for an evening walk under the lights.",
+   "Free+",
+   "Plaza 24h (shops 11:00–20:00)"
+  ],
+  "spot_yokohama_yamashita_park": [
+   "Yamashita Park",
+   "A classic seaside promenade lined with benches facing the Hikawa Maru and Bay Bridge.",
+   "Free",
+   "Open 24h"
+  ],
+  "spot_yokohama_minatonomieru": [
+   "Harbor View Park (Minato-no-Mieru-Oka)",
+   "A quiet, romantic hilltop park looking down on Yokohama Port and Bay Bridge.",
+   "Free",
+   "Open 24h"
+  ],
+  "spot_yokohama_kishamichi": [
+   "Kishamichi Promenade",
+   "A walkway over the water with the Ferris wheel and towers reflected below — one of Minatomirai's best walks.",
+   "Free",
+   "Open 24h"
+  ],
+  "spot_yokohama_bayquarter_deck": [
+   "Yokohama Bay Quarter Seaside Deck",
+   "Steps from Yokohama Station East Exit. A canal-side terrace for a breezy break or window shopping.",
+   "Free+",
+   "11:00–22:00 (deck open)"
+  ],
+  "spot_yokohama_motomachi": [
+   "Yokohama Motomachi Shopping Street",
+   "A cobbled street with an international feel — browse goods shops and bakeries at your own pace.",
+   "Free+",
+   "Shops ~10:00–20:00"
+  ],
+  "spot_yokohama_noge_stroll": [
+   "Noge & Miyakobashi Shopping Street",
+   "A curved, Showa-retro row of tiny bars along the Ooka River — perfect for a nostalgic evening walk.",
+   "Free+",
+   "Always open (bars evening–late)"
+  ],
+  "spot_yokohama_asobuild": [
+   "ASOBUILD (Yokohama Station)",
+   "Directly connected to Yokohama Station. Hands-on attractions, exhibits and a food alley — fun all day even in the rain.",
+   "Free–¥2,000",
+   "10:00–24:00 (varies by floor)"
+  ],
+  "spot_yokohama_world_porters": [
+   "Yokohama World Porters (VS PARK)",
+   "Active indoor games, arcades, shops and a rooftop garden all in one.",
+   "Free–¥2,500",
+   "10:30–21:00"
+  ],
+  "spot_minatomirai_manyo": [
+   "Manyo Club Yokohama Minatomirai",
+   "Hot spring baths, bedrock baths (extra fee) and lounges, with yukata and towel rental included — just show up. Soak your feet in the top-floor footbath while looking out over the Minatomirai night view.",
+   "Adults ¥3,500 (bath tax extra, late-night surcharge)",
+   "Open 24h, every day (day-use hours change on some days)"
+  ],
+  "spot_yokohama_burg13": [
+   "Yokohama Burg 13 (by Sakuragicho Sta.)",
+   "A cinema whose lobby looks out on the Minatomirai skyline — great for a spontaneous late show.",
+   "¥1,500–2,000",
+   "~9:00–23:30"
+  ],
+  "spot_yokohama_markis": [
+   "MARK IS Minatomirai (rooftop garden)",
+   "Connected to Minatomirai Station. Browse select shops and a big bookstore, then rest in the rooftop garden.",
+   "Free+",
+   "10:00–20:00 (Fri–Sun & holidays to 21:00)"
+  ],
+  "spot_yokohama_museum": [
+   "Yokohama Museum of Art",
+   "A calm museum with a spacious Grand Gallery and plenty of free areas.",
+   "Free–¥1,800",
+   "10:00–18:00 (closed Thu)"
+  ],
+  "spot_yokohama_newoman_roof": [
+   "NEWoMan Yokohama Rooftop (Umisora Deck)",
+   "A hidden rooftop deck connected to Yokohama Station — a quiet bench break in the bay breeze between shops.",
+   "Free",
+   "11:00–21:00"
+  ],
+  "spot_yokohama_round1_west": [
+   "Round1 & arcades, Yokohama West Exit",
+   "Bowling, darts, karaoke and arcades all in one place — perfect for a sudden second round or a rainy day.",
+   "¥1,000–2,000",
+   "10:00–24:00 (late on weekends)"
+  ],
+  "spot_tokyo_miyashita_park": [
+   "MIYASHITA PARK (rooftop park)",
+   "A sky park 3 minutes from Shibuya Station — sit on the lawn or a bench and look down on the city.",
+   "Free",
+   "8:00–23:00"
+  ],
+  "spot_tokyo_yoyogi_park": [
+   "Yoyogi Park",
+   "Refresh in the green heart of Tokyo — wide lawns and shady benches.",
+   "Free",
+   "Open 24h"
+  ],
+  "spot_tokyo_okushibu_stroll": [
+   "Okushibuya backstreets (Kamiyamacho & Tomigaya)",
+   "Grown-up backstreets away from Center Gai — independent bookstores, galleries and cafés.",
+   "Free+",
+   "Always open"
+  ],
+  "spot_tokyo_daikanyama_tsutaya": [
+   "Daikanyama T-Site (Tsutaya Books)",
+   "A calm, forest-like building for browsing art, architecture and travel books.",
+   "Free+",
+   "9:00–22:00"
+  ],
+  "spot_tokyo_shibuya_parco": [
+   "Shibuya PARCO (6F culture & rooftop)",
+   "Games, art and fashion in one building — and a little-known free rooftop terrace on 10F.",
+   "Free+",
+   "11:00–21:00"
+  ],
+  "spot_tokyo_shibuya_sky": [
+   "SHIBUYA SKY",
+   "An open-air deck 229 m above Shibuya Scramble Square, with views to Tokyo Tower and Mt. Fuji.",
+   "¥2,700–3,700",
+   "10:00–22:30 (last entry 21:20)"
+  ],
+  "spot_tokyo_tocho_observatory": [
+   "Tokyo Metropolitan Government Observatory (South)",
+   "A free panorama of Tokyo from 202 m — the best quick night view in Shinjuku.",
+   "Free",
+   "9:30–22:00 (last entry 21:30)"
+  ],
+  "spot_tokyo_shinjuku_gyoen": [
+   "Shinjuku Gyoen National Garden",
+   "Japanese gardens and lawns against the skyline — a quiet escape from the city.",
+   "¥500",
+   "9:00–16:30 (closed Mon; to 19:00 in some seasons)"
+  ],
+  "spot_tokyo_shinjuku_wald9": [
+   "Shinjuku Wald 9",
+   "A big cinema by Shinjuku-sanchome with late screenings — a popular alternative to a second round.",
+   "¥1,500–2,000",
+   "~8:00–24:00"
+  ],
+  "spot_tokyo_kabukicho_tower": [
+   "Tokyu Kabukicho Tower (namco TOKYO)",
+   "A neon-lit entertainment complex with claw games, music and food.",
+   "Free–¥2,000",
+   "11:00–1:00 (varies by floor)"
+  ],
+  "spot_tokyo_minami_ikebukuro_park": [
+   "Minami-Ikebukuro Park",
+   "An open lawn park 5 minutes from Ikebukuro Station, pleasantly lit at night — good for a takeout break.",
+   "Free",
+   "8:00–22:00"
+  ],
+  "spot_tokyo_sunshine_tenbou": [
+   "Sunshine 60 Observatory \"Tenbou Park\"",
+   "A sky park 251 m up with artificial grass and swing benches — enjoy the night view whatever the weather.",
+   "¥700–1,200",
+   "11:00–21:00"
+  ],
+  "spot_tokyo_ikebukuro_junku": [
+   "Junkudo Ikebukuro",
+   "One of Tokyo's biggest bookstores, packed from B1 to 9F — great for quiet solo time.",
+   "Free+",
+   "10:00–22:00"
+  ],
+  "spot_tokyo_odaiba_beach": [
+   "Odaiba Seaside Park",
+   "A beach and promenade facing Rainbow Bridge and Tokyo Tower — wonderful at night with the sound of waves.",
+   "Free",
+   "Open 24h"
+  ],
+  "spot_tokyo_toyosu_gururi": [
+   "Toyosu Gururi Park",
+   "Quieter than Odaiba — a bayside promenade with night views, sea breeze and plenty of benches.",
+   "Free",
+   "Open 24h"
+  ],
+  "spot_tokyo_divercity_round1": [
+   "DiverCity Tokyo Plaza (Round1)",
+   "Spo-Cha, bowling, darts and shopping — perfect indoor fun after a seaside walk.",
+   "Free–¥2,500",
+   "10:00–21:00 (Round1 open late)"
+  ],
+  "spot_tokyo_kitte_garden": [
+   "KITTE Garden (Marunouchi rooftop)",
+   "A free rooftop garden looking straight down on Tokyo Station — quiet night views from wooden decks.",
+   "Free",
+   "11:00–22:00 (Sun & holidays to 21:00)"
+  ],
+  "spot_tokyo_maruzen_oazo": [
+   "Maruzen Marunouchi & Imperial Palace Gardens",
+   "A calm big bookstore by Tokyo Station North Exit — then a walk along the palace moat.",
+   "Free+",
+   "9:00–21:00"
+  ]
+ },
+ "words": {
+  "公園": "Park",
+  "海辺": "Seaside",
+  "夜景": "Night view",
+  "デッキ": "Deck",
+  "穴場": "Hidden spot",
+  "街ブラ": "Stroll",
+  "展望": "Observation",
+  "プロムナード": "Promenade",
+  "ショッピング": "Shopping",
+  "商店街": "Shopping street",
+  "ディープ散歩": "Retro walk",
+  "室内エンタメ": "Indoor fun",
+  "遊び": "Play",
+  "室内アクティビティ": "Indoor activities",
+  "温泉": "Onsen",
+  "スパ": "Spa",
+  "映画": "Movies",
+  "室内カルチャー": "Indoor culture",
+  "屋上庭園": "Rooftop garden",
+  "美術館": "Art museum",
+  "展示": "Exhibits",
+  "テラス": "Terrace",
+  "ボウリング": "Bowling",
+  "ダーツ": "Darts",
+  "ゲーム": "Games",
+  "屋上テラス": "Rooftop terrace",
+  "自然散歩": "Nature walk",
+  "エリア": "Area",
+  "書店": "Bookstore",
+  "カルチャー": "Culture",
+  "スポット": "Spot",
+  "無料夜景": "Free night view",
+  "庭園": "Garden",
+  "レイトショー": "Late shows",
+  "芝生ベンチ": "Lawn & benches",
+  "室内公園": "Indoor park",
+  "大型書店": "Big bookstore",
+  "商業施設": "Mall",
+  "周辺スポット": "Nearby spot",
+  "散策": "Walk",
+  "図書館": "Library",
+  "無料学習スペース": "Free study space",
+  "ランドマーク": "Landmark",
+  "景色スポット": "Scenic spot",
+  "映画館": "Cinema",
+  "シアター": "Theater",
+  "ブックストア": "Bookstore",
+  "歴史": "History",
+  "街歩きスポット": "Walking spot",
+  "水族館": "Aquarium",
+  "水辺": "Waterside",
+  "散歩スポット": "Walking spot",
+  "博物館": "Museum",
+  "カラオケ": "Karaoke",
+  "エンタメ": "Entertainment",
+  "プラネタリウム": "Planetarium",
+  "動物園": "Zoo",
+  "銭湯": "Sento (bathhouse)",
+  "サウナ": "Sauna",
+  "謎解き": "Puzzle game",
+  "脱出ゲーム": "Escape room",
+  "体験": "Experience",
+  "アクティビティ": "Activities",
+  "穴場テラス": "Hidden terrace",
+  "穴場公園": "Hidden park",
+  "海辺デッキ": "Seaside deck",
+  "穴場エリア": "Hidden area",
+  "穴場夜景": "Hidden night view",
+  "夜景展望": "Night view",
+  "居酒屋": "Izakaya",
+  "ダイニングバー": "Dining bar",
+  "バル": "Bar",
+  "創作料理": "Fusion",
+  "和食": "Japanese",
+  "洋食": "Western",
+  "イタリアン": "Italian",
+  "フレンチ": "French",
+  "中華": "Chinese",
+  "焼肉": "Yakiniku",
+  "ホルモン": "Offal BBQ",
+  "韓国料理": "Korean",
+  "アジア": "Asian",
+  "エスニック料理": "Ethnic",
+  "各国料理": "International",
+  "パーティ": "Party",
+  "バー": "Bar",
+  "カクテル": "Cocktails",
+  "ラーメン": "Ramen",
+  "お好み焼き": "Okonomiyaki",
+  "もんじゃ": "Monjayaki",
+  "カフェ": "Café",
+  "スイーツ": "Sweets",
+  "その他グルメ": "Other food",
+  "グルメ": "Food",
+  "飲食店": "Restaurant",
+  "寿司": "Sushi",
+  "焼き鳥": "Yakitori",
+  "海鮮": "Seafood",
+  "ビール": "Beer",
+  "ワイン": "Wine",
+  "日本酒": "Sake",
+  "うどん": "Udon",
+  "そば": "Soba",
+  "天ぷら": "Tempura",
+  "とんかつ": "Tonkatsu",
+  "しゃぶしゃぶ": "Shabu-shabu",
+  "鍋": "Hot pot"
+ },
+ "descriptions": [
+  [
+   "温泉・スパ",
+   "A large bathing complex with lounges where you can relax whatever the weather. Towels and loungewear are usually available to rent."
+  ],
+  [
+   "銭湯|サウナ",
+   "A neighborhood bathhouse for a quick, cheap refresh. Bring a towel or buy one at the counter."
+  ],
+  [
+   "謎解き|脱出|体験|アクティビティ",
+   "Something different to do together — great with friends or on a date."
+  ],
+  [
+   "プラネタリウム",
+   "Sit back under a sky full of stars — a calm, special indoor spot."
+  ],
+  [
+   "動物園",
+   "Stroll and watch the animals — a nice change of pace."
+  ],
+  [
+   "水族館",
+   "Linger in front of the tanks — an indoor spot that works in any weather."
+  ],
+  [
+   "カラオケ",
+   "Private karaoke rooms — sing or just hang out. A popular second stop."
+  ],
+  [
+   "ゲーム|エンタメ|ボウリング|ダーツ|遊び",
+   "Indoor entertainment for easy fun with friends or a date."
+  ],
+  [
+   "映画|シアター",
+   "Catch a film on a whim — good for rainy days and late evenings."
+  ],
+  [
+   "美術館|博物館|展示|カルチャー",
+   "Enjoy art and exhibits in a calm indoor space."
+  ],
+  [
+   "図書館|学習",
+   "A free public space to study, read or work quietly."
+  ],
+  [
+   "書店|ブックストア",
+   "A bookstore to browse books and magazines at your own pace."
+  ],
+  [
+   "ショッピング|商業施設|商店街",
+   "Browse goods and fashion whatever the weather."
+  ],
+  [
+   "夜景|展望|ランドマーク|景色",
+   "A viewpoint over the surroundings — best from sunset into the night."
+  ],
+  [
+   "水辺|海辺|プロムナード",
+   "A waterside walk with a pleasant breeze."
+  ],
+  [
+   "公園|庭園|芝生",
+   "A park with greenery and benches — good for a walk after a meal."
+  ],
+  [
+   "歴史|街歩き|散策|街ブラ|周辺",
+   "An easy place to drop by on a walk around the area."
+  ]
+ ],
+ "foodDescription": "{{category}} nearby. See the details page for the menu and booking.",
+ "fallbackDescription": "An easy place to drop by nearby.",
+ "highlights": {
+  "Wi-Fiあり": "Wi-Fi",
+  "個室あり": "Private rooms",
+  "飲み放題あり": "All-you-can-drink",
+  "食べ放題あり": "All-you-can-eat",
+  "カード可": "Cards accepted",
+  "全面禁煙": "Non-smoking",
+  "一部禁煙": "Partly non-smoking"
+ },
+ "notes": {
+  "outlet": "* Please check power outlets on the shop page or on site",
+  "relaxed": "* Found by loosening the \"{{keyword}}\" filter",
+  "relaxedRoom": "* Found by loosening filters like private room or quiet"
+ }
+}

@@ -24,7 +24,16 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { buildGoogleMapsUrl, formatDistance } from '../utils/location';
-import { t } from '../utils/i18n';
+import { getLocale, t } from '../utils/i18n';
+import {
+  localizeClosingTime,
+  localizeHours,
+  localizePlace,
+  partnerSearchName,
+  type DisplayPlace,
+} from '../utils/localize';
+import { getPartnerLinks } from '../utils/partners';
+import { trackEvent } from '../utils/track';
 import { formatOpenHours, getJstNow, getOpenStatus } from '../utils/openingHours';
 import { getMatchedReasons } from '../utils/reasons';
 import { SHOW_PRO_PREVIEW } from '../utils/features';
@@ -87,17 +96,18 @@ const OpenBadge: React.FC<{ place: PlaceItem }> = ({ place }) => {
     <span className={`${base} text-white ${isClosingSoon ? 'bg-rose-600' : 'bg-emerald-700'}`}>
       <Icon className="h-3.5 w-3.5" />
       {t(isClosingSoon ? 'result.closingSoon' : 'result.openUntil', {
-        time: status.closesAt ?? '',
+        time: localizeClosingTime(status.closesAt ?? ''),
       })}
     </span>
   );
 };
 
-const ShareButton: React.FC<{ place: PlaceItem; mapsUrl: string }> = ({ place, mapsUrl }) => {
+const ShareButton: React.FC<{ place: DisplayPlace; mapsUrl: string }> = ({ place, mapsUrl }) => {
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
-    const text = `「${place.name}」に行かない？\n${place.category}\n${mapsUrl}`;
+    const name = place.originalName ? `${place.name} (${place.originalName})` : place.name;
+    const text = `${t('result.shareText', { name })}\n${place.category}\n${mapsUrl}`;
     try {
       if (navigator.share) {
         await navigator.share({ text });
@@ -160,7 +170,9 @@ export const ResultCard: React.FC = () => {
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             {t(
-              radiusExpanded && !hasError ? 'result.expandedSubtitle' : `result.${emptyKey}Subtitle`
+              radiusExpanded && !hasError
+                ? 'result.expandedSubtitle'
+                : `result.${emptyKey}Subtitle`,
             )}
           </p>
 
@@ -199,13 +211,15 @@ export const ResultCard: React.FC = () => {
     );
   }
 
-  const place = results[currentIndex];
+  const rawPlace = results[currentIndex];
+  const place = localizePlace(rawPlace);
+  const partnerLinks = getPartnerLinks(rawPlace, getLocale(), partnerSearchName(rawPlace));
   const { gradient, Icon: FallbackIcon } = getFallbackStyle(place);
   const reasons = getMatchedReasons(place, answers);
   const highlights = (place.highlights ?? []).filter((hl) => !reasons.includes(hl)).slice(0, 5);
   const mapsUrl = buildGoogleMapsUrl(place.lat, place.lng);
   const reviewsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${place.name} ${place.address || ''}`.trim()
+    `${rawPlace.name} ${place.address || ''}`.trim(),
   )}`;
   const remainingCount = results.length - currentIndex - 1;
 
@@ -216,7 +230,10 @@ export const ResultCard: React.FC = () => {
         <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
           {currentIndex === 0
             ? t('result.topPick')
-            : t('result.candidateCount', { current: currentIndex, total: results.length - 1 })}
+            : t('result.candidateCount', {
+                current: currentIndex,
+                total: results.length - 1,
+              })}
         </span>
         <ShareButton key={place.id} place={place} mapsUrl={mapsUrl} />
       </div>
@@ -265,8 +282,10 @@ export const ResultCard: React.FC = () => {
             <div className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-800 shadow-sm dark:bg-slate-900/90 dark:text-slate-100">
               <MapPin className="h-3.5 w-3.5 text-indigo-500" />
               <span>
-                {t('result.walkMinutes', { minutes: place.walkingMinutes })}（
-                {formatDistance(place.distanceMeters)}）
+                {t('result.walkMinutes', { minutes: place.walkingMinutes })}
+                {getLocale() === 'ja' ? '（' : ' ('}
+                {formatDistance(place.distanceMeters)}
+                {getLocale() === 'ja' ? '）' : ')'}
               </span>
             </div>
           </div>
@@ -298,6 +317,11 @@ export const ResultCard: React.FC = () => {
               <h2 className="text-xl leading-snug font-extrabold text-slate-900 md:text-2xl dark:text-white">
                 {place.name}
               </h2>
+              {place.originalName && (
+                <p lang="ja" className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  {t('result.originalName')}: {place.originalName}
+                </p>
+              )}
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {place.description}
               </p>
@@ -327,7 +351,7 @@ export const ResultCard: React.FC = () => {
               <div className="flex items-start gap-2.5 text-slate-700 dark:text-slate-200">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" />
                 <span className="leading-relaxed whitespace-pre-line">
-                  {formatOpenHours(place.openHoursText)}
+                  {place.hoursLabel ?? localizeHours(formatOpenHours(place.openHoursText))}
                 </span>
               </div>
               <div className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200">
@@ -368,7 +392,7 @@ export const ResultCard: React.FC = () => {
             {place.reviews && place.reviews.length > 0 ? (
               <div className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
                 <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
-                  ピックアップ口コミ
+                  {t('result.reviewsTitle')}
                 </div>
                 {place.reviews.slice(0, 2).map((rev, idx) => (
                   <div key={idx} className="space-y-0.5 text-xs">
@@ -391,7 +415,7 @@ export const ResultCard: React.FC = () => {
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
               >
                 <MessageSquareText className="h-3.5 w-3.5" />
-                <span>Googleマップで最新の口コミ・評価を見る →</span>
+                <span>{t('result.reviewsLink')}</span>
               </a>
             )}
           </div>
@@ -449,11 +473,40 @@ export const ResultCard: React.FC = () => {
             </button>
           </div>
 
+          {partnerLinks.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                {t('result.partnerTitle')}
+                <span className="ml-1.5 rounded border border-slate-400 px-1 text-[10px] font-bold text-slate-600 dark:border-slate-500 dark:text-slate-300">
+                  {t('result.adLabel')}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
+                {partnerLinks.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    onClick={() => trackEvent(`partner_${link.id}_${getLocale()}`)}
+                    className="flex items-center justify-center gap-1.5 rounded-2xl border border-orange-200 bg-orange-50 px-3 py-3 text-xs font-bold text-orange-800 transition-colors hover:bg-orange-100 active:scale-[0.98] md:text-sm dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-200 dark:hover:bg-orange-500/20"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>{link.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Phase 2 Pro Hook */}
           {SHOW_PRO_PREVIEW && (
             <button
               type="button"
-              onClick={openProModal}
+              onClick={() => {
+                trackEvent(`pro_open_${getLocale()}`);
+                openProModal();
+              }}
               className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-indigo-50 px-4 py-3 text-xs font-bold text-violet-700 transition-all hover:border-violet-300 active:scale-[0.99] dark:border-violet-500/30 dark:from-violet-950/50 dark:to-indigo-950/50 dark:text-violet-300"
             >
               <Sparkles className="h-3.5 w-3.5" />

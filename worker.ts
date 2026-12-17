@@ -10,6 +10,11 @@ import {
   onRequestOptions as geocodeOptions,
   onRequestGet as geocodeGet,
 } from './functions/api/geocode';
+import {
+  onRequestPost as eventPost,
+  onRequestGet as statsGet,
+  type KvLike,
+} from './functions/api/event';
 
 interface AssetsBinding {
   fetch: (request: Request) => Promise<Response>;
@@ -19,6 +24,7 @@ interface WorkerEnv {
   ASSETS: AssetsBinding;
   HOTPEPPER_API_KEY?: string;
   AFFILIATE_BASE_URL?: string;
+  STATS?: KvLike;
 }
 
 export default {
@@ -51,6 +57,10 @@ export default {
         headers: { 'Content-Type': 'application/json' },
       });
     }
+
+    if (url.pathname === '/api/event' && request.method === 'POST')
+      return eventPost({ request, env });
+    if (url.pathname === '/api/stats' && request.method === 'GET') return statsGet({ env });
 
     return env.ASSETS.fetch(request);
   },

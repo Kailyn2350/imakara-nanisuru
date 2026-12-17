@@ -8,6 +8,7 @@ import { ResultCard } from './components/ResultCard';
 import { AdBannerSlot } from './components/AdBannerSlot';
 import { ProModal } from './components/ProModal';
 import { SeoGuideSection } from './components/SeoGuideSection';
+import { LanguageSuggestion, LanguageSwitcher } from './components/LanguageSwitcher';
 import { SHOW_AD_SLOT, SHOW_PRO_PREVIEW } from './utils/features';
 import { t } from './utils/i18n';
 
@@ -29,15 +30,19 @@ const AppShell: React.FC = () => {
             </span>
           </button>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? 'ライトモードに切替' : 'ダークモードに切替'}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-amber-300 dark:hover:bg-slate-800"
-          >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? t('app.themeLight') : t('app.themeDark')}
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-amber-300 dark:hover:bg-slate-800"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+          </div>
         </header>
+        <LanguageSuggestion />
 
         {/* Main Active Screen */}
         <main className="flex flex-1 flex-col">

@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { LocationState } from '../types/place';
 
 const EARTH_RADIUS_METERS = 6371000;
@@ -33,7 +34,7 @@ export function getCurrentLocation(timeoutMs = 8000): Promise<LocationResult | L
           location: {
             lat: position.coords.latitude,
             lng: position.coords.longitude,
-            label: '現在地',
+            label: t('location.current'),
             source: 'gps',
           },
         });

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { X, Sparkles, CheckCircle2, Bell } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { getProFeatures, t } from '../utils/i18n';
+import { getLocale, getProFeatures, t } from '../utils/i18n';
+import { trackEvent } from '../utils/track';
 
 export const ProModal: React.FC = () => {
   const { isProModalOpen, closeProModal } = useApp();
@@ -72,7 +73,10 @@ export const ProModal: React.FC = () => {
           ) : (
             <button
               type="button"
-              onClick={() => setNotified(true)}
+              onClick={() => {
+                trackEvent(`pro_want_${getLocale()}`);
+                setNotified(true);
+              }}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3.5 text-sm font-bold text-white shadow-md shadow-violet-600/20 transition-all hover:opacity-95 active:scale-[0.98]"
             >
               <Bell className="h-4 w-4" />

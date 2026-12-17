@@ -1,3 +1,4 @@
+import { getLocale } from './i18n';
 import type { AnswerRecord, LocationState, PlaceItem } from '../types/place';
 
 export interface Snapshot {
@@ -11,7 +12,7 @@ export interface Snapshot {
   hasError: boolean;
 }
 
-const STORAGE_KEY = 'imakara_session';
+const STORAGE_KEY = `imakara_session_${getLocale()}`; // 언어마다 따로 저장 (답변 문구가 언어별)
 
 export function loadSnapshots(): Snapshot[] {
   try {

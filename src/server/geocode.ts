@@ -25,10 +25,10 @@ interface NominatimItem {
   class?: string;
 }
 
-async function searchNominatim(query: string): Promise<GeocodeResultItem[]> {
+async function searchNominatim(query: string, lang: string): Promise<GeocodeResultItem[]> {
   const url =
     `https://nominatim.openstreetmap.org/search?format=json&countrycodes=jp` +
-    `&accept-language=ja&limit=6&q=${encodeURIComponent(query)}`;
+    `&accept-language=${lang},ja&limit=6&q=${encodeURIComponent(query)}`;
 
   try {
     const res = await fetch(url, {
@@ -45,7 +45,7 @@ async function searchNominatim(query: string): Promise<GeocodeResultItem[]> {
       const primary = (item.name || parts[0] || query).trim();
       const subParts = parts
         .slice(1)
-        .filter((p) => p !== '日本' && !/^\d{3}-\d{4}$/.test(p))
+        .filter((p) => !/^(日本|일본|Japan)$/.test(p) && !/^\d{3}-\d{4}$/.test(p))
         .slice(0, 3)
         .reverse();
 
@@ -94,7 +94,10 @@ async function searchGsiJapan(query: string): Promise<GeocodeResultItem[]> {
   }
 }
 
-export async function searchJapanLocations(rawQuery: string): Promise<GeocodeResponse> {
+export async function searchJapanLocations(
+  rawQuery: string,
+  lang: 'ja' | 'ko' | 'en' = 'ja'
+): Promise<GeocodeResponse> {
   const query = rawQuery.trim();
   if (query.length < 1) {
     return { results: [] };
@@ -102,7 +105,7 @@ export async function searchJapanLocations(rawQuery: string): Promise<GeocodeRes
 
   // Nominatim(역·랜드마크·동네명 강함) + 国土地理院(일본 주소 초고속) 병렬 조회
   const [nomResults, gsiResults] = await Promise.all([
-    searchNominatim(query),
+    searchNominatim(query, lang),
     searchGsiJapan(query),
   ]);
 

@@ -6,10 +6,13 @@ import type {
   PlaceItem,
   QuestionNode,
   RecommendResponse,
+  StationPreset,
 } from '../types/place';
 import questionsData from '../data/questions.json';
 import spotsData from '../data/spots.json';
 import presetsData from '../data/presets.json';
+import { localizePresets, localizeQuestions } from '../utils/localize';
+import { getLocale, localeHome } from '../utils/i18n';
 import { matchesSelectedGenre, rankCuratedSpots, rankPlaces } from '../utils/scoring';
 import { getJstNow } from '../utils/openingHours';
 import { loadSnapshots, saveSnapshots, type Snapshot } from '../utils/snapshots';
@@ -43,7 +46,8 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const questionMap = questionsData.questions as Record<string, QuestionNode>;
+const questionMap = localizeQuestions(questionsData as unknown as { questions: Record<string, QuestionNode> })
+  .questions as Record<string, QuestionNode>;
 const curatedSpots = spotsData as CuratedSpot[];
 
 const LANDING: Snapshot = {
@@ -222,8 +226,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     const area = new URLSearchParams(window.location.search).get('area');
     if (!area) return;
-    window.history.replaceState(window.history.state, '', '/');
-    const preset = presetsData.find((p) => p.id === area);
+    window.history.replaceState(window.history.state, '', localeHome(getLocale()));
+    const preset = localizePresets(presetsData as StationPreset[]).find((p) => p.id === area);
     if (preset) {
       startWithLocation({
         lat: preset.lat,
