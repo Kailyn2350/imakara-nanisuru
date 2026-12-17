@@ -14,9 +14,10 @@ import presetsData from '../data/presets.json';
 import type { StationPreset } from '../types/place';
 import { getCurrentLocation } from '../utils/location';
 import { useApp } from '../context/AppContext';
-import { t } from '../utils/i18n';
+import { getLocale, t } from '../utils/i18n';
+import { localizePresets } from '../utils/localize';
 
-const presets = presetsData as StationPreset[];
+const presets = localizePresets(presetsData as StationPreset[]);
 const RECENT_STORAGE_KEY = 'imakara_recent_locations';
 
 interface SearchLocationItem {
@@ -85,7 +86,7 @@ export const LandingView: React.FC = () => {
 
     // 1) 로컬 인기 프리셋 즉시 필터링
     const localMatches: SearchLocationItem[] = presets
-      .filter((p) => p.name.includes(trimmed) || p.subLabel.includes(trimmed))
+      .filter((p) => p.searchText.includes(trimmed.toLowerCase()))
       .map((p) => ({
         id: `preset_${p.id}`,
         name: p.name,
@@ -105,7 +106,7 @@ export const LandingView: React.FC = () => {
       setIsSearching(true);
 
       try {
-        const res = await fetch(`/api/geocode?q=${encodeURIComponent(trimmed)}`, {
+        const res = await fetch(`/api/geocode?q=${encodeURIComponent(trimmed)}&lang=${getLocale()}`, {
           signal: controller.signal,
         });
         if (!res.ok) throw new Error('Geocode failed');
@@ -197,7 +198,7 @@ export const LandingView: React.FC = () => {
 
             <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-slate-500 md:justify-start dark:text-slate-400">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-              <span>位置情報は検索のみに使用し、保存しません</span>
+              <span>{t('landing.privacy')}</span>
             </p>
 
             {gpsNotice && (
@@ -215,7 +216,7 @@ export const LandingView: React.FC = () => {
         <div className="relative flex items-center py-0.5 md:hidden">
           <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
           <span className="mx-3 shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">
-            位置情報を使わずに探す
+            {t('landing.noGpsDivider')}
           </span>
           <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
         </div>
@@ -228,10 +229,10 @@ export const LandingView: React.FC = () => {
               className="flex items-center gap-1.5 text-sm font-bold text-slate-800 dark:text-slate-100"
             >
               <MapPin className="h-4 w-4 text-indigo-500" />
-              <span>駅名・エリア名から探す</span>
+              <span>{t('landing.searchLabel')}</span>
             </label>
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              GPS不要
+              {t('landing.noGps')}
             </span>
           </div>
 
@@ -243,7 +244,7 @@ export const LandingView: React.FC = () => {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="例：渋谷、梅田、鎌倉"
+              placeholder={t('landing.placeholder')}
               autoComplete="off"
               className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pr-10 pl-10 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none transition-all focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500 dark:focus:bg-slate-800"
             />
@@ -253,7 +254,7 @@ export const LandingView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                aria-label="検索をクリア"
+                aria-label={t('landing.clear')}
                 className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-600 dark:hover:bg-slate-700"
               >
                 <X className="h-3.5 w-3.5" />
@@ -285,8 +286,7 @@ export const LandingView: React.FC = () => {
                 ))
               ) : hasSearched && !isSearching ? (
                 <div className="px-4 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
-                  「{query}
-                  」に一致するエリアが見つかりませんでした。駅名や地名（例：渋谷、梅田）でお試しください。
+                  {t('landing.notFound', { query })}
                 </div>
               ) : null}
             </div>
@@ -297,7 +297,7 @@ export const LandingView: React.FC = () => {
             <div className="mt-4">
               <div className="mb-2 flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 <Clock className="h-3 w-3" />
-                <span>最近探したエリア</span>
+                <span>{t('landing.recent')}</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {recentLocations.map((item) => (
@@ -318,7 +318,7 @@ export const LandingView: React.FC = () => {
           {!query.trim() && (
             <div className="mt-4">
               <div className="mb-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                人気エリアからワンタップで開始
+                {t('landing.popular')}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {presets.slice(0, 10).map((preset) => (
@@ -347,7 +347,7 @@ export const LandingView: React.FC = () => {
 
       {/* Bottom Mini Tip */}
       <div className="mt-8 rounded-2xl bg-slate-100/80 px-4 py-3 text-center text-xs text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
-        カフェ・バー・居酒屋から海辺の夜景・室内エンタメまで、今の時間帯に合う1件だけをサクッと提案します。
+        {t('landing.tip')}
       </div>
     </div>
   );

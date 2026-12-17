@@ -699,6 +699,8 @@ function toOsmPlace(
     id: `osm_${id}`,
     source: 'osm_overpass',
     name,
+    nameEn: tags['name:en'] || undefined,
+    nameKo: tags['name:ko'] || undefined,
     category: info.category,
     description: tags.description || info.description,
     imageUrl: null,

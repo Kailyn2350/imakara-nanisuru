@@ -11,6 +11,8 @@ export interface PlaceItem {
   id: string;
   source: PlaceSource;
   name: string;
+  nameEn?: string; // 지도 데이터의 영어 이름 (있을 때만)
+  nameKo?: string; // 지도 데이터의 한국어 이름 (있을 때만)
   category: string;
   description: string; // 한 줄 추천 이유
   imageUrl: string | null;

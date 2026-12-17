@@ -153,8 +153,8 @@ export const QuestionFlow: React.FC = () => {
                 <Search className="h-5 w-5" />
                 <span>
                   {selectedChipIds.length > 0
-                    ? `${selectedChipIds.length}つの条件で探す`
-                    : 'こだわらずこのまま探す'}
+                    ? t('question.searchWith', { count: selectedChipIds.length })
+                    : t('question.searchAsIs')}
                 </span>
               </button>
             </div>

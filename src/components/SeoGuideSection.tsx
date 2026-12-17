@@ -14,26 +14,25 @@ export const SeoGuideSection: React.FC<{ creditOnly?: boolean }> = ({ creditOnly
           <div className="grid grid-cols-1 gap-4 text-xs leading-relaxed md:grid-cols-2 md:gap-6">
             <div>
               <h3 className="font-bold text-slate-700 dark:text-slate-300">
-                横浜・みなとみらいエリアの定番＆穴場2軒目ガイド
+                {t('seo.guide1Title')}
               </h3>
               <p className="mt-1">
-                食事のあと「もう少し話したい」「海辺を少し歩きたい」ときは、臨港パークや象の鼻パーク、横浜港大さん橋のウッドデッキが定番。雨の日や肌寒い夜は横浜駅直結のアソビルやNEWoMan屋上、桜木町すぐの横浜ブルク13のレイトショーも人気です。
+                {t('seo.guide1Body')}
               </p>
             </div>
 
             <div>
               <h3 className="font-bold text-slate-700 dark:text-slate-300">
-                渋谷・新宿・池袋・お台場で今すぐ行けるスポット探し
+                {t('seo.guide2Title')}
               </h3>
               <p className="mt-1">
-                渋谷ならMIYASHITA
-                PARK屋上や奥渋谷の静かな夜カフェ、新宿なら無料で東京の夜景を一望できる東京都庁展望室やバルト9、お台場・豊洲なら人混みを避けやすい豊洲ぐるり公園など、今の時間帯と気分に合わせて最適な1件をご提案します。
+                {t('seo.guide2Body')}
               </p>
             </div>
           </div>
 
-          <nav aria-label="エリア別ガイド">
-            <h3 className="text-xs font-bold text-slate-700 dark:text-slate-300">エリア別ガイド</h3>
+          <nav aria-label={t('seo.areaGuides')}>
+            <h3 className="text-xs font-bold text-slate-700 dark:text-slate-300">{t('seo.areaGuides')}</h3>
             <ul className="mt-2 flex flex-wrap gap-2">
               {AREA_LINKS.map(({ slug, area }) => (
                 <li key={slug}>
@@ -65,7 +64,7 @@ export const SeoGuideSection: React.FC<{ creditOnly?: boolean }> = ({ creditOnly
             {t('seo.creditName')}
           </a>
           <span className="mx-1.5 text-slate-300 dark:text-slate-600">|</span>
-          <span>地図・スポットデータ：© OpenStreetMap contributors</span>
+          <span>{t('seo.osmCredit')}</span>
         </p>
         <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">{t('seo.adNotice')}</p>
         <p className="mt-1 text-xs">
@@ -77,7 +76,7 @@ export const SeoGuideSection: React.FC<{ creditOnly?: boolean }> = ({ creditOnly
           </a>
         </p>
         <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">
-          © {new Date().getFullYear()} 今から何する？
+          © {new Date().getFullYear()} {t('seo.copyright')}
         </p>
       </div>
     </footer>

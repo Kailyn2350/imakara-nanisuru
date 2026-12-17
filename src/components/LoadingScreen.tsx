@@ -19,7 +19,7 @@ export const LoadingScreen: React.FC = () => {
         {t('loading.title')}
       </h2>
       <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-        {location ? `${location.label}周辺で探しています` : t('loading.subtitle')}
+        {location ? t('loading.near', { label: location.label }) : t('loading.subtitle')}
       </p>
 
       {/* Condition Summary Tags */}

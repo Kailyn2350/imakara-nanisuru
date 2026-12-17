@@ -162,6 +162,8 @@ export function renderAbout(): string {
 export function renderSitemap(): string {
   const entries: [path: string, updated?: string][] = [
     [''],
+    ['ko/'],
+    ['en/'],
     ...AREA_GUIDES.map((g): [string, string] => [`${g.slug}/`, GUIDE_UPDATED]),
     ['about/', ABOUT_UPDATED],
   ];

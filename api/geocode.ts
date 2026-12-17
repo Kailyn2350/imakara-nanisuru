@@ -18,7 +18,9 @@ export default async function handler(
 
   const parsedUrl = new URL(req.url || '/', 'http://localhost');
   const q = parsedUrl.searchParams.get('q') || '';
-  const data = await searchJapanLocations(q);
+  const langParam = parsedUrl.searchParams.get('lang');
+  const lang = langParam === 'ko' || langParam === 'en' ? langParam : 'ja';
+  const data = await searchJapanLocations(q, lang);
   res.statusCode = 200;
   res.end(JSON.stringify(data));
 }
