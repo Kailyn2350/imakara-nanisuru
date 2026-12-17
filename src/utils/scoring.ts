@@ -14,6 +14,7 @@ const CORE_DETAIL_TAGS = new Set([
   'game',
   'culture',
   'browse',
+  'relax',
 ]);
 
 const FINE_GRAINED_TAGS = new Set([
@@ -54,6 +55,8 @@ const FINE_GRAINED_TAGS = new Set([
   'browse_books',
   'browse_mall',
   'browse_terrace',
+  'relax_spa',
+  'relax_sento',
 ]);
 
 export interface ScoringContext {

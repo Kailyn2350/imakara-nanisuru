@@ -2,6 +2,8 @@ import type { PlaceItem } from '../types/place';
 import { osmHoursToJapanese } from '../utils/openingHours';
 import { matchesSelectedGenre } from '../utils/scoring';
 import snapshotData from '../data/osmSpots.json';
+import presetsData from '../data/presets.json';
+import { POSTPASS_URL, buildSpotsSql, parsePostpass, type RawOsmSpot } from './osmFilters';
 
 const OVERPASS_MIRRORS = [
   'https://overpass-api.de/api/interpreter',
@@ -40,7 +42,12 @@ interface SnapshotSpot {
   tags: Record<string, string>;
 }
 const snapshotSpots = snapshotData as unknown as SnapshotSpot[];
-const SNAPSHOT_ENOUGH = 5; // 이만큼 있으면 느린 공개 Overpass 서버를 부르지 않는다
+/** 미리 받아 둔 데이터가 덮는 범위: 프리셋 지역 중심에서 이 거리(m) 안 */
+const SNAPSHOT_RADIUS = 3000;
+const insideSnapshot = (lat: number, lng: number, radius: number) =>
+  presetsData.some(
+    (p) => calcDistanceMeters(lat, lng, p.lat, p.lng) + Math.min(radius, 1500) <= SNAPSHOT_RADIUS
+  );
 
 interface OverpassJson {
   elements?: OsmElement[];
@@ -118,7 +125,10 @@ function buildOverpassQuery(
   return `[out:json][timeout:6];(${filters.join('')});out center 25;`;
 }
 
-function classifyOsmElement(osmTags: Record<string, string>): {
+function classifyOsmElement(
+  osmTags: Record<string, string>,
+  name = osmTags.name ?? ''
+): {
   category: string;
   description: string;
   budgetText: string;
@@ -132,6 +142,56 @@ function classifyOsmElement(osmTags: Record<string, string>): {
   const parsedHours = osmTags.opening_hours ? osmHoursToJapanese(osmTags.opening_hours) : null;
   const openHoursText = parsedHours ?? '営業時間・開放時間は現地または公式情報をご確認ください';
 
+  if (amenity === 'public_bath' || leisure === 'sauna' || leisure === 'water_park') {
+    const isSpa =
+      leisure === 'water_park' ||
+      /スパ|SPA|Spa|温泉|倶楽部|万葉|テルマー|ラクーア|岩盤|健康ランド|湯けむり|天然/.test(name);
+    return {
+      category: isSpa ? '温泉・スパ' : '銭湯・サウナ',
+      description: isSpa
+        ? '大きなお風呂や休憩スペースで、天気を気にせずのんびり過ごせる温浴施設。'
+        : '地元の人に親しまれるお風呂屋さん。さっと汗を流してリフレッシュできる。',
+      budgetText: isSpa ? '2,000円〜目安' : '〜1,000円目安',
+      openHoursText,
+      tags: [
+        'indoor_play',
+        'relax',
+        isSpa ? 'relax_spa' : 'relax_sento',
+        'less_crowded',
+        'solo',
+        'friends',
+        ...(isSpa ? ['couple', 'budget_any'] : ['budget_2000']),
+        'indoor',
+      ],
+    };
+  }
+  if (
+    leisure === 'escape_game' ||
+    leisure === 'trampoline_park' ||
+    leisure === 'ice_rink' ||
+    leisure === 'miniature_golf' ||
+    tourism === 'theme_park'
+  ) {
+    return {
+      category: leisure === 'escape_game' ? '謎解き・脱出ゲーム' : '体験・アクティビティ',
+      description: 'いつもと違う体験で盛り上がれる遊びスポット。友達やデートにも。',
+      budgetText: '2,000円〜目安',
+      openHoursText,
+      tags: ['indoor_play', 'game', 'game_board', 'popular', 'friends', 'couple', 'budget_any', 'indoor'],
+    };
+  }
+  if (tourism === 'zoo' || amenity === 'planetarium') {
+    return {
+      category: amenity === 'planetarium' ? 'プラネタリウム' : '動物園',
+      description:
+        amenity === 'planetarium'
+          ? '満天の星を座ってゆったり眺められる、非日常の室内スポット。'
+          : '動物たちをのんびり眺めながら歩ける、気分転換にぴったりの場所。',
+      budgetText: '〜2,000円目安',
+      openHoursText,
+      tags: ['indoor_play', 'culture', 'culture_aquarium', 'popular', 'couple', 'friends', 'solo', 'budget_2000'],
+    };
+  }
   if (tourism === 'viewpoint') {
     return {
       category: '展望・景色スポット',
@@ -562,6 +622,25 @@ async function fetchWikipediaGeoSpots(
   }
 }
 
+/** Geofabrik의 Postpass에서 반경 안 놀거리·공원을 실시간으로 받는다. 실패하면 빈 배열 */
+async function fetchPostpassSpots(lat: number, lng: number, radiusMeters: number): Promise<RawOsmSpot[]> {
+  try {
+    const res = await fetch(POSTPASS_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        'User-Agent': 'ImakaraNanisuruApp/1.0 (https://imakarago.com)',
+      },
+      body: new URLSearchParams({ data: buildSpotsSql(lat, lng, Math.min(radiusMeters, 4500)) }),
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return [];
+    return parsePostpass(await res.json());
+  } catch {
+    return [];
+  }
+}
+
 async function fetchOsmRawSpots(
   lat: number,
   lng: number,
@@ -615,7 +694,7 @@ function toOsmPlace(
   lng: number
 ): PlaceItem {
   const distanceMeters = calcDistanceMeters(lat, lng, placeLat, placeLng);
-  const info = classifyOsmElement(tags);
+  const info = classifyOsmElement(tags, name);
   return {
     id: `osm_${id}`,
     source: 'osm_overpass',
@@ -634,6 +713,23 @@ function toOsmPlace(
   };
 }
 
+/** 프리셋 지역 밖: Postpass로 찾고, 그 서버가 안 되면 Overpass로 */
+async function fetchLivePlaces(
+  lat: number,
+  lng: number,
+  radius: number,
+  selectedTags: string[],
+  fits: (place: PlaceItem) => boolean
+): Promise<PlaceItem[]> {
+  const raw = await fetchPostpassSpots(lat, lng, radius);
+  if (raw.length > 0) {
+    return raw
+      .map((s) => toOsmPlace(s.id, s.name, s.lat, s.lng, s.tags, lat, lng))
+      .filter((place) => fits(place));
+  }
+  return fetchOsmRawSpots(lat, lng, radius, selectedTags);
+}
+
 export async function fetchOverpassSpots(
   req: OverpassSpotsRequest
 ): Promise<OverpassSpotsResponse> {
@@ -649,12 +745,9 @@ export async function fetchOverpassSpots(
   // 주요 지역은 저장해 둔 데이터로 충분하고, 그 밖의 지역만 Overpass에 실시간으로 묻는다
   const [wikiPlaces, osmPlaces] = await Promise.all([
     fetchWikipediaGeoSpots(req.lat, req.lng, radius),
-    snapshot.length >= SNAPSHOT_ENOUGH
+    insideSnapshot(req.lat, req.lng, radius)
       ? snapshot
-      : fetchOsmRawSpots(req.lat, req.lng, radius, selectedTags).then((live) => [
-          ...snapshot,
-          ...live,
-        ]),
+      : fetchLivePlaces(req.lat, req.lng, radius, selectedTags, fits),
   ]);
 
   // 사진이 있는 위키피디아 결과를 우선 병합하고 이름 중복 제거
