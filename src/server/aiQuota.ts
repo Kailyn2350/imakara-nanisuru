@@ -5,6 +5,8 @@
 export const DAILY_AI_CALLS = 150; // 추천 한 번에 5~6회
 /** 구글 사진은 한 달 1,000장까지 무료라, 그 전에 멈춘다 */
 export const MONTHLY_GOOGLE_PHOTOS = 900;
+/** 하루에 몰려도 멈추게 한다. 31일 내내 다 써도 930장이라 무료 한도 안이다. */
+export const DAILY_GOOGLE_PHOTOS = 30;
 const KEEP_MS = 36 * 60 * 60 * 1000;
 
 interface QuotaStub {
@@ -25,12 +27,13 @@ interface QuotaState {
 
 const jstDay = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 
-/** 구글의 무료 한도는 미국 태평양 시간의 달을 기준으로 다시 시작한다 */
-const pacificMonth = () =>
+/** 구글의 무료 한도는 미국 태평양 시간의 달을 기준으로 다시 시작한다 (YYYY-MM-DD) */
+const pacificDay = () =>
   new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Los_Angeles',
     year: 'numeric',
     month: '2-digit',
+    day: '2-digit',
   }).format(new Date());
 
 /** IPv6는 한 집이 /64를 통째로 쓰므로 앞 네 묶음까지만 같은 주소로 본다 */
@@ -58,13 +61,17 @@ export class AiQuota {
     return Response.json({ ok: count <= DAILY_AI_CALLS });
   }
 
-  /** 사이트 전체가 이번 달에 쓴 구글 사진 수 */
+  /** 사이트 전체가 쓴 구글 사진 수. 오늘 몫과 이번 달 몫이 모두 남아야 허락한다. */
   private async takePhoto(): Promise<Response> {
-    const month = pacificMonth();
-    const saved = await this.state.storage.get<{ month: string; count: number }>('photos');
-    const count = saved?.month === month ? saved.count : 0;
-    if (count >= MONTHLY_GOOGLE_PHOTOS) return Response.json({ ok: false });
-    await this.state.storage.put('photos', { month, count: count + 1 });
+    const day = pacificDay();
+    const saved = await this.state.storage.get<{ day: string; today: number; month: number }>(
+      'photos'
+    );
+    const today = saved?.day === day ? saved.today : 0;
+    const month = saved?.day.slice(0, 7) === day.slice(0, 7) ? saved.month : 0;
+    if (today >= DAILY_GOOGLE_PHOTOS || month >= MONTHLY_GOOGLE_PHOTOS)
+      return Response.json({ ok: false });
+    await this.state.storage.put('photos', { day, today: today + 1, month: month + 1 });
     return Response.json({ ok: true });
   }
 
