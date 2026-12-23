@@ -76,14 +76,14 @@ describe('AI 검색 조건', () => {
 describe('AI 순위', () => {
   it('목록에 없는 번호와 중복은 버린다', () => {
     const ranking = [
-      { number: 9, reason: '없는 곳' },
-      { number: 2, reason: '걸어서 3분이라 가까워요' },
-      { number: 2, reason: '중복' },
-      { number: '1', reason: '近いです' },
+      { number: 9, answer: 1 },
+      { number: 2, answer: 1 },
+      { number: 2, answer: 2 },
+      { number: '1', answer: 7 },
     ];
-    expect(toRanking({ ranking }, 3, 'ko')).toEqual([
-      { index: 1, reason: '걸어서 3분이라 가까워요' },
-      { index: 0, reason: '' },
+    expect(toRanking({ ranking }, 3, 2)).toEqual([
+      { index: 1, answer: 0 },
+      { index: 0, answer: null },
     ]);
   });
 });
