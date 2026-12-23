@@ -35,6 +35,7 @@ import {
   type DisplayPlace,
 } from '../utils/localize';
 import { getPartnerLinks } from '../utils/partners';
+import { useGooglePhoto } from '../utils/googlePhoto';
 import { shareUrl } from '../utils/share';
 import { trackEvent } from '../utils/track';
 import { formatOpenHours, getJstNow, getOpenStatus } from '../utils/openingHours';
@@ -181,6 +182,11 @@ export const ResultCard: React.FC = () => {
   const isExhausted = results.length === 0 || currentIndex >= results.length;
   const activePlaceId = !isExhausted ? results[currentIndex]?.id : undefined;
   const [imageFailed, setImageFailed] = useState(false);
+  // 무료 한도를 아끼려고 1순위 카드에서만 구글 사진을 찾는다
+  const googlePhoto = useGooglePhoto(
+    isExhausted ? undefined : results[currentIndex],
+    currentIndex === 0
+  );
 
   useEffect(() => {
     setImageFailed(false);
@@ -251,6 +257,7 @@ export const ResultCard: React.FC = () => {
   const reviewsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${rawPlace.name} ${place.address || ''}`.trim(),
   )}`;
+  const photoUrl = place.imageUrl ?? googlePhoto?.url;
   const remainingCount = results.length - currentIndex - 1;
 
   return (
@@ -279,9 +286,9 @@ export const ResultCard: React.FC = () => {
         >
           {/* Hero Image / Gradient Fallback */}
           <div className="relative h-48 w-full overflow-hidden md:h-68">
-            {place.imageUrl && !imageFailed ? (
+            {photoUrl && !imageFailed ? (
               <img
-                src={place.imageUrl}
+                src={photoUrl}
                 alt={place.name}
                 className="h-full w-full object-cover"
                 loading="eager"
@@ -296,6 +303,15 @@ export const ResultCard: React.FC = () => {
                 <span className="mt-2 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-semibold backdrop-blur-sm">
                   {place.category}
                 </span>
+                <a
+                  href={reviewsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 mb-6 inline-flex min-h-11 items-center gap-1 text-xs font-bold underline underline-offset-4"
+                >
+                  {t('result.seePhotos')}
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
               </div>
             )}
 
@@ -327,6 +343,34 @@ export const ResultCard: React.FC = () => {
           {place.source === 'hotpepper' && place.imageUrl && !imageFailed && (
             <p className="px-5 pt-2 text-right text-[11px] text-slate-500 md:px-6 dark:text-slate-400">
               {t('result.photoCredit')}
+            </p>
+          )}
+
+          {googlePhoto && !place.imageUrl && !imageFailed && (
+            <p className="px-5 pt-2 text-right text-[11px] text-slate-500 md:px-6 dark:text-slate-400">
+              {t('result.photoBy')}{' '}
+              {googlePhoto.authorUrl ? (
+                <a
+                  href={googlePhoto.authorUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block py-1 underline underline-offset-2"
+                >
+                  {googlePhoto.author}
+                </a>
+              ) : (
+                googlePhoto.author
+              )}
+              {' · '}
+              <a
+                href={googlePhoto.mapsUrl ?? reviewsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                translate="no"
+                className="inline-block py-1 whitespace-nowrap underline underline-offset-2"
+              >
+                Google Maps
+              </a>
             </p>
           )}
 

@@ -19,6 +19,7 @@ export const ABOUT_BODY = `
 <li><b>AIの質問とおすすめ順</b>：質問への答え、今の時間帯、近くの候補の情報（種類・予算・徒歩時間など）をCloudflareのAIサービスへ送り、次の質問とおすすめの順番を作ります。緯度・経度や選んだ駅名は送りません。答えの内容は当サイトのデータベースに保存しません。使いすぎを防ぐため、IPアドレスを変換した値と利用回数だけを最長2日間保存します。AIを使わない「いつもの質問」も選べます。</li>
 <li><b>ブラウザに残す情報</b>：画面の明るさ設定、最近選んだエリア、表示中の検索結果をお使いの端末に保存します。ブラウザの設定から削除できます。</li>
 <li><b>外部サービス</b>：サイトの配信にCloudflareを利用しています。写真はWikimedia Commonsやホットペッパーグルメから直接読み込むため、IPアドレスなどが各サービスに伝わります。</li>
+<li><b>Google マップの写真</b>：写真がない場所では、その場所の名前と位置をGoogleへ送り、写真をGoogleのサーバーから直接読み込むことがあります。お使いの方の現在地は送りません。この機能には<a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener">Google マップの利用規約</a>と<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleのプライバシーポリシー</a>が適用されます。</li>
 <li><b>アクセス解析</b>：ページの閲覧数や参照元を知るために、Cloudflare Web Analyticsを利用しています。Cookieは使わず、個人を特定する情報は収集しません。</li>
 <li><b>広告リンク</b>：広告のリンクを開くと、予約の成果を確認するために、広告配信会社や予約サイトがCookieを使うことがあります。</li>
 </ul>
