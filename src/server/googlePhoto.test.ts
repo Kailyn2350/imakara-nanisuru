@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AiQuota, MONTHLY_GOOGLE_PHOTOS, type QuotaNamespace } from './aiQuota';
+import { AiQuota, DAILY_GOOGLE_PHOTOS, MONTHLY_GOOGLE_PHOTOS, type QuotaNamespace } from './aiQuota';
 import { DETAIL_FIELDS, findGooglePhoto, isPhotoTarget, SEARCH_FIELDS } from './googlePhoto';
 import { onRequestPost } from '../../functions/api/photo';
 
@@ -33,7 +33,10 @@ function mockGoogle(photos: unknown[] = [{
   const media = () => google.mock.calls.filter(([url]) => url.includes('/media')).length;
   return { google, media };
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe('구글 지도 사진', () => {
   it('무료 필드만 요청하고 작가와 출처를 함께 돌려준다', async () => {
@@ -51,14 +54,22 @@ describe('구글 지도 사진', () => {
     expect([SEARCH_FIELDS, DETAIL_FIELDS]).toEqual(['places.id', 'id,photos']);
   });
 
-  it('한 달 상한을 넘기면 유료 사진 호출을 하지 않는다', async () => {
+  it('하루와 한 달 상한을 넘기면 유료 사진 호출을 하지 않는다', async () => {
     const { media } = mockGoogle();
     const quota = counter();
-    for (let i = 0; i < MONTHLY_GOOGLE_PHOTOS; i++)
-      expect(await findGooglePhoto(target, env(quota))).not.toBeNull();
-    expect(await findGooglePhoto(target, env(quota))).toBeNull();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    // 미국 태평양 시간으로 1월 1일부터 31일까지, 매일 상한보다 많이 찾는다
+    for (let day = 1; day <= 31; day++) {
+      vi.setSystemTime(new Date(Date.UTC(2027, 0, day, 20)));
+      const before = media();
+      for (let i = 0; i < DAILY_GOOGLE_PHOTOS + 3; i++) await findGooglePhoto(target, env(quota));
+      expect(media() - before).toBeLessThanOrEqual(DAILY_GOOGLE_PHOTOS);
+    }
     expect(media()).toBe(MONTHLY_GOOGLE_PHOTOS);
-    expect(MONTHLY_GOOGLE_PHOTOS).toBeLessThan(1000);
+    expect(DAILY_GOOGLE_PHOTOS * 31).toBeLessThan(1000);
+    // 다음 달이 되면 다시 쓸 수 있다
+    vi.setSystemTime(new Date(Date.UTC(2027, 1, 1, 20)));
+    expect(await findGooglePhoto(target, env(quota))).not.toBeNull();
   });
 
   it('횟수를 셀 수 없거나 쓸 사진이 없으면 유료 호출을 하지 않는다', async () => {
