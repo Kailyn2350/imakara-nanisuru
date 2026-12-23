@@ -30,6 +30,8 @@ export interface PlaceItem {
   reviews?: PlaceReview[]; // Phase 2 Google Places 리뷰 연동용
   externalUrl?: string; // 핫페퍼 상세/예약 URL (제휴 래핑 적용)
   address?: string;
+  aiRank?: number; // AI가 매긴 순위 (1부터)
+  aiMatch?: string; // AI가 이 장소를 고를 때 맞춘 사용자의 답
 }
 
 export interface CuratedSpot {
@@ -90,6 +92,7 @@ export interface AnswerRecord {
   optionId: string;
   tag: string;
   label: string;
+  question?: string; // AI에 앞의 대화를 알려 줄 때 쓰는 질문 문구
   extraTags?: string[];
   extraLabels?: string[];
 }
