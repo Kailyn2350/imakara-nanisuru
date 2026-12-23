@@ -55,7 +55,8 @@ export const GENRES: Record<string, { intent: string; about: string; styles: Rec
     about: 'proper meal',
     styles: {
       cuisine_japanese: 'Japanese, sushi',
-      cuisine_korean_yakiniku: 'yakiniku, Korean',
+      yakiniku_only: 'yakiniku, grilled meat',
+      cuisine_korean_yakiniku: 'Korean food',
       cuisine_italian: 'Italian, Western',
       cuisine_chinese_ramen: 'ramen, Chinese',
       tabehodai: 'all-you-can-eat',
@@ -333,6 +334,8 @@ export function toPlans(json: Record<string, unknown> | null): AiPlan[] {
         genre.intent,
         id,
         ...(typeof style === 'string' && Object.hasOwn(genre.styles, style) ? [style] : []),
+        // 점수와 추천 이유는 한식·야키니쿠 태그를 함께 쓴다
+        ...(id === 'meal' && style === 'yakiniku_only' ? ['cuisine_korean_yakiniku'] : []),
         ...single.slice(0, 3),
       ],
     });
