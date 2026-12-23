@@ -1,3 +1,4 @@
+import { brandOf, DISHES } from './chainBrands';
 import type { CuratedSpot, PlaceItem } from '../types/place';
 import { calculateDistanceMeters, estimateWalkingMinutes } from './location';
 import { isKnownChain } from './chains';
@@ -36,6 +37,8 @@ const FINE_GRAINED_TAGS = new Set([
   'cuisine_italian',
   'cuisine_chinese_ramen',
   'tabehodai',
+  'burger',
+  'curry',
   'night_indoor_deck',
   'night_outdoor_bench',
   'night_free_view',
@@ -145,6 +148,13 @@ export function scorePlace(place: PlaceItem, context: ScoringContext): number {
   if (selectedTags.includes('chain') && isKnownChain(place.name)) score += 8;
   if (selectedTags.includes('local_shop') && isKnownChain(place.name)) score -= 12;
 
+  // 요리를 콕 집었으면 그 요리 전문점을 앞에 둔다
+  const dish = DISHES.find(({ tag }) => selectedTags.includes(tag));
+  if (dish?.category.test(`${place.name} ${brandOf(place.name)?.kind.category}`)) score += 12;
+
+  // 직접 적은 가게가 있으면 맨 앞에 둔다
+  if (selectedTags.some((tag) => tag.startsWith('brand_') && placeTagSet.has(tag))) score += 30;
+
   // 6. 다양성 미세 랜덤성 (0 ~ 0.5)
   score += Math.random() * 0.5;
 
@@ -243,5 +253,18 @@ export function rankPlaces(places: PlaceItem[], context: ScoringContext): PlaceI
       score: scorePlace(item, context),
     }));
   scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, 20).map((entry) => entry.item);
+  return mixChains(
+    scored.map((entry) => entry.item),
+    context.selectedTags
+  ).slice(0, 20);
+}
+
+/** 지도에서 찾은 체인점은 3번째부터 네 곳에 한 곳씩 섞는다. 체인점이나 햄버거·카레를 골랐으면 점수 순서 그대로 */
+function mixChains(ranked: PlaceItem[], selectedTags: string[]): PlaceItem[] {
+  if (['chain', 'burger', 'curry'].some((tag) => selectedTags.includes(tag))) return ranked;
+  const isChain = (place: PlaceItem) => place.id.startsWith('chain_');
+  const chains = ranked.filter(isChain);
+  const mixed = ranked.filter((place) => !isChain(place));
+  chains.forEach((place, i) => mixed.splice(2 + i * 4, 0, place));
+  return mixed;
 }

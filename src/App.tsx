@@ -5,11 +5,11 @@ import { LandingView } from './components/LandingView';
 import { QuestionFlow } from './components/QuestionFlow';
 import { LoadingScreen } from './components/LoadingScreen';
 import { ResultCard } from './components/ResultCard';
-import { AdBannerSlot } from './components/AdBannerSlot';
+import { PartnerBanner } from './components/PartnerBanner';
 import { ProModal } from './components/ProModal';
 import { SeoGuideSection } from './components/SeoGuideSection';
 import { LanguageSuggestion, LanguageSwitcher } from './components/LanguageSwitcher';
-import { SHOW_AD_SLOT, SHOW_PRO_PREVIEW } from './utils/features';
+import { SHOW_PRO_PREVIEW } from './utils/features';
 import { t } from './utils/i18n';
 
 const AppShell: React.FC = () => {
@@ -52,11 +52,7 @@ const AppShell: React.FC = () => {
           {screen === 'results' && (
             <>
               <ResultCard />
-              {SHOW_AD_SLOT && (
-                <div className="md:px-3">
-                  <AdBannerSlot />
-                </div>
-              )}
+              <PartnerBanner />
             </>
           )}
         </main>

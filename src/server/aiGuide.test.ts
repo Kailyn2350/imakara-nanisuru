@@ -34,7 +34,12 @@ describe('AI 질문', () => {
       ...Object.values(EXTRAS).flat(),
     ];
     // 체인점·동네 가게 취향은 AI 질문에만 있고 점수 계산에서 쓴다
-    expect(tags.filter((tag) => !knownTags.has(tag))).toEqual(['yakiniku_only', 'chain', 'local_shop']);
+    expect(tags.filter((tag) => !knownTags.has(tag))).toEqual([
+      'yakiniku_only',
+      'curry',
+      'chain',
+      'local_shop',
+    ]);
   });
 
   it('모델 응답 형식이 달라도 JSON을 읽는다', () => {

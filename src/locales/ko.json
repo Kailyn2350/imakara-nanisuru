@@ -130,9 +130,10 @@
     "notifyThanks": "감사해요! 원하는 분이 많은 기능부터 만들게요."
   },
   "ad": {
-    "label": "Sponsored",
-    "slotAria": "광고 영역",
-    "slotPlaceholder": "광고 영역 (320×50 / 반응형 배너)"
+    "slotAria": "광고",
+    "title": "근처 체험·입장권 찾아보기",
+    "areaTitle": "{{area}} 근처 체험·입장권 찾아보기",
+    "partner": "{{partner}}에서 보기"
   },
   "seo": {
     "title": "일본에서 \"지금 뭐 하지?\" 고민될 때 보는 지역 가이드",
@@ -243,6 +244,9 @@
     "indoor": "실내",
     "free": "무료",
     "midnight": "심야 OK",
-    "bench": "벤치 있음"
+    "bench": "벤치 있음",
+    "burger": "햄버거·패스트푸드",
+    "curry": "카레",
+    "chain": "체인점"
   }
 }

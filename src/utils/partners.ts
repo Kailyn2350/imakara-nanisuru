@@ -1,5 +1,7 @@
 import type { PlaceItem } from '../types/place';
 import type { Locale } from './i18n';
+import presets from '../data/presets.json';
+import { calculateDistanceMeters } from './location';
 
 /** 밸류커머스 MyLink (사이트 ID 3793064). 이 주소를 거쳐 들어가면 예약 시 보수가 집계된다. */
 const VC_SID = '3793064';
@@ -11,6 +13,71 @@ const VC_PID: Record<PartnerLink['id'], string> = {
 
 function viaValueCommerce(id: PartnerLink['id'], url: string): string {
   return `https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=${VC_SID}&pid=${VC_PID[id]}&vc_url=${encodeURIComponent(url)}`;
+}
+
+/** 아소뷰는 주소로 검색어를 받지 않아 도도부현 페이지로 보낸다 */
+const PREFECTURES: Record<string, [name: string, code: string]> = {
+  yokohama: ['神奈川', '14'],
+  minatomirai: ['神奈川', '14'],
+  osaka_umeda: ['大阪', '27'],
+  osaka_namba: ['大阪', '27'],
+  kyoto: ['京都', '26'],
+  kobe_sannomiya: ['兵庫', '28'],
+  nagoya: ['愛知', '23'],
+  fukuoka_hakata: ['福岡', '40'],
+  sapporo: ['北海道', '01'],
+  sendai: ['宮城', '04'],
+};
+
+function asoviewArea(at: { lat: number; lng: number }): {
+  area: string | null;
+  url: string;
+} {
+  const near = presets
+    .map((p) => ({
+      id: p.id,
+      meters: calculateDistanceMeters(at.lat, at.lng, p.lat, p.lng),
+    }))
+    .sort((a, b) => a.meters - b.meters)[0];
+  if (near.meters > 10_000) return { area: null, url: 'https://www.asoview.com/' };
+  const [area, code] = PREFECTURES[near.id] ?? ['東京', '13'];
+  return { area, url: `https://www.asoview.com/location/prf${code}0000/` };
+}
+
+/** 결과 화면 아래 배너: 근처 체험·티켓 찾기 (일본어는 아소뷰, 한국어·영어는 Klook) */
+export function getAreaBanner(
+  locale: Locale,
+  areaName: string | null,
+  at: { lat: number; lng: number }
+): {
+  id: PartnerLink['id'];
+  partner: string;
+  area: string | null;
+  url: string;
+} {
+  if (locale === 'ja') {
+    const { area, url } = asoviewArea(at);
+    return {
+      id: 'asoview',
+      partner: 'アソビュー！',
+      area,
+      url: viaValueCommerce('asoview', url),
+    };
+  }
+  const area =
+    areaName
+      ?.split(/[・·/]/)[0]
+      .replace(/(駅|역| Station)$/, '')
+      .trim() || null;
+  const q = area && encodeURIComponent(area);
+  const base = `https://www.klook.com/${locale === 'ko' ? 'ko' : 'en-US'}/`;
+  const url = q ? `${base}search/result/?query=${q}` : base;
+  return {
+    id: 'klook',
+    partner: 'Klook',
+    area,
+    url: viaValueCommerce('klook', url),
+  };
 }
 
 export interface PartnerLink {
@@ -40,7 +107,7 @@ export function isTicketable(place: PlaceItem): boolean {
 
 /**
  * 언어별 제휴 예약 사이트 검색 링크.
- * 일본어: 아소뷰(국내 레저), 한국어·영어: Klook·KKday(외국인 여행자용)
+ * 일본어: 아소뷰(국내 레저, 지역 페이지), 한국어·영어: Klook·KKday(외국인 여행자용)
  * query는 그 언어로 보이는 이름을 쓴다 (각 사이트가 그 언어 이름으로 검색된다).
  */
 export function getPartnerLinks(...args: Parameters<typeof buildPartnerLinks>): PartnerLink[] {
@@ -54,11 +121,12 @@ function buildPartnerLinks(place: PlaceItem, locale: Locale, query: string): Par
   if (!isTicketable(place)) return [];
   const q = encodeURIComponent(query.replace(/[（(].*?[)）]/g, '').trim());
   if (locale === 'ja') {
+    const { area, url } = asoviewArea(place);
     return [
       {
         id: 'asoview',
-        label: 'アソビュー！で探す',
-        url: `https://www.asoview.com/search/?q=${q}`,
+        label: area ? `アソビュー！で${area}の体験を探す` : 'アソビュー！で探す',
+        url,
       },
     ];
   }

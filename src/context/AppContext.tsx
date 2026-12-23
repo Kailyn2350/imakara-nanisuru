@@ -180,6 +180,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const snapshots = useRef<Snapshot[]>([]);
   const [view, setView] = useState<Snapshot>(() => {
     snapshots.current = loadSnapshots();
+    // 공유 링크를 본 뒤 같은 탭에서 첫 화면 주소를 열면 새로 시작한다
+    if (snapshots.current[currentStep()]?.isShared && !openedShareQuery()) snapshots.current = [];
     return snapshots.current[currentStep()] ?? LANDING;
   });
   // 공유 링크로 처음 들어왔으면 그 장소부터 불러온다 (새로고침이면 위에서 이어진다)

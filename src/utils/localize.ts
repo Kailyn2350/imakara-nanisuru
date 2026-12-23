@@ -12,6 +12,7 @@ interface LocaleContent {
   descriptions: [string, string][];
   foodDescription: string;
   fallbackDescription: string;
+  chainDescription: string;
   highlights: Record<string, string>;
   notes: { outlet: string; relaxed: string; relaxedRoom: string; relaxedBudget: string };
 }
@@ -207,7 +208,9 @@ export function localizePlace(place: DisplayPlace): DisplayPlace {
 
   let description = curated?.[1] ?? place.description;
   if (!curated && JP_TEXT.test(description)) {
-    if (place.source === 'hotpepper') {
+    if (place.id.startsWith('chain_')) {
+      description = c.chainDescription;
+    } else if (place.source === 'hotpepper') {
       description = c.foodDescription.replace('{{category}}', category);
     } else {
       const hit = c.descriptions.find(([re]) => new RegExp(re).test(place.category));

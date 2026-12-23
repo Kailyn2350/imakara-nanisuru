@@ -130,9 +130,10 @@
     "notifyThanks": "Thanks! We build the most requested features first."
   },
   "ad": {
-    "label": "Sponsored",
-    "slotAria": "Ad space",
-    "slotPlaceholder": "Ad space (320×50 / responsive banner)"
+    "slotAria": "Ad",
+    "title": "Find activities & tickets nearby",
+    "areaTitle": "Activities & tickets around {{area}}",
+    "partner": "See on {{partner}}"
   },
   "seo": {
     "title": "Area guides for when you can't decide what to do in Japan",
@@ -243,6 +244,9 @@
     "indoor": "Indoor",
     "free": "Free",
     "midnight": "Open late",
-    "bench": "Benches"
+    "bench": "Benches",
+    "burger": "Burgers & fast food",
+    "curry": "Curry",
+    "chain": "Chain"
   }
 }

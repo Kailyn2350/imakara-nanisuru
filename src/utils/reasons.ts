@@ -8,7 +8,13 @@ const COMPANIONS = new Set(['solo', 'couple', 'friends', 'group']);
 export function getMatchedReasons(place: PlaceItem, answers: AnswerRecord[]): string[] {
   const selected = answers.flatMap((a) => [a.tag, ...(a.extraTags ?? [])]);
   return [...new Set(selected)]
-    .filter((tag) => place.tags.includes(tag) && !TOO_BROAD.has(tag) && !COMPANIONS.has(tag))
+    .filter(
+      (tag) =>
+        place.tags.includes(tag) &&
+        !TOO_BROAD.has(tag) &&
+        !/^(brand|dish)_/.test(tag) &&
+        !COMPANIONS.has(tag)
+    )
     .map(getTagLabel)
     .slice(0, 4);
 }

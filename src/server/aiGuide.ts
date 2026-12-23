@@ -6,6 +6,7 @@
  * - 실패하거나 하루 무료 한도를 넘으면 오류를 돌려주고, 화면은 기본 질문으로 이어 간다.
  */
 import type { AiPlan, AiQuestion, AiRankCandidate, AiRanking, AiTurn } from '../types/ai';
+import { brandInText, brandTag, dishInText } from '../utils/chainBrands';
 import { aiQuestionCount, FIXED_QUESTIONS, MAX_AI_QUESTIONS, type Activity } from '../types/ai';
 
 export interface AiBinding {
@@ -24,11 +25,18 @@ const LANGUAGE: Record<Locale, string> = {
 };
 
 /** 검색에 쓸 수 있는 장르와, 그 장르 안에서 고를 수 있는 세부 취향 (questions.json의 태그와 같다) */
-export const GENRES: Record<string, { intent: string; about: string; styles: Record<string, string> }> = {
+export const GENRES: Record<
+  string,
+  { intent: string; about: string; styles: Record<string, string> }
+> = {
   cafe: {
     intent: 'food_drink',
     about: 'cafe',
-    styles: { cafe_coffee: 'good coffee', cafe_sweets: 'cake, parfait', cafe_night: 'night cafe' },
+    styles: {
+      cafe_coffee: 'good coffee',
+      cafe_sweets: 'cake, parfait',
+      cafe_night: 'night cafe',
+    },
   },
   bar: {
     intent: 'food_drink',
@@ -59,6 +67,8 @@ export const GENRES: Record<string, { intent: string; about: string; styles: Rec
       cuisine_korean_yakiniku: 'Korean food',
       cuisine_italian: 'Italian, Western',
       cuisine_chinese_ramen: 'ramen, Chinese',
+      burger: 'hamburger, fried chicken, sandwich, fast food',
+      curry: 'curry rice',
       tabehodai: 'all-you-can-eat',
     },
   },
@@ -72,7 +82,11 @@ export const GENRES: Record<string, { intent: string; about: string; styles: Rec
       night_classic: 'famous illumination spot',
     },
   },
-  waterside: { intent: 'walk_view', about: 'seaside or river walk', styles: {} },
+  waterside: {
+    intent: 'walk_view',
+    about: 'seaside or river walk',
+    styles: {},
+  },
   park_bench: {
     intent: 'walk_view',
     about: 'park, sitting on a bench',
@@ -118,21 +132,35 @@ export const GENRES: Record<string, { intent: string; about: string; styles: Rec
   browse: {
     intent: 'indoor_play',
     about: 'shopping, browsing',
-    styles: { browse_books: 'bookstore', browse_mall: 'shops, mall', browse_terrace: 'rooftop terrace' },
+    styles: {
+      browse_books: 'bookstore',
+      browse_mall: 'shops, mall',
+      browse_terrace: 'rooftop terrace',
+    },
   },
 };
 
 /** 장르 큰 갈래마다 붙일 수 있는 조건 태그 */
 export const EXTRAS: Record<string, string[]> = {
-  food_drink: ['chain', 'local_shop', 'quiet', 'lively', 'private_room', 'budget_1500', 'budget_3000', 'budget_5000'],
+  food_drink: [
+    'chain',
+    'local_shop',
+    'quiet',
+    'lively',
+    'private_room',
+    'budget_1500',
+    'budget_3000',
+    'budget_5000',
+  ],
   walk_view: ['less_crowded', 'popular', 'budget_free', 'bench', 'dist_10', 'dist_20'],
   indoor_play: ['less_crowded', 'budget_free', 'budget_2000'],
 };
 
 const DETAIL_TOPIC: Record<Activity, string> = {
-  meal: 'what they want to eat. Cover these kinds in simple words: Japanese food or sushi, grilled meat or Korean, Italian or Western, ramen or Chinese',
+  meal: 'what they want to eat. Cover these kinds in simple words: Japanese food or sushi, grilled meat or Korean, Italian or Western, ramen or Chinese, burgers or curry. Pick the 4 that fit them best',
   cafe: 'what kind of cafe they want (for example: good coffee, cake or parfait, a calm place to talk)',
-  drink: 'what kind of drinking place they want (for example: izakaya with beer and yakitori, all-you-can-drink, sake with seafood, a bar with cocktails or wine)',
+  drink:
+    'what kind of drinking place they want (for example: izakaya with beer and yakitori, all-you-can-drink, sake with seafood, a bar with cocktails or wine)',
   see: 'what they want to see. Cover these kinds: aquarium or planetarium, art museum or exhibition, movie, night view from a building',
   play: 'what they want to play. Cover these kinds: karaoke, arcade games, bowling or darts, escape game or hands-on activity',
   walk: 'where they want to walk. Cover these kinds: night view, seaside or river, park, retro or stylish streets',
@@ -254,7 +282,10 @@ export function isInLanguage(text: string, locale: Locale): boolean {
   return /[a-z]/i.test(text) && !hangul && !kana && !kanji;
 }
 
-export function toQuestion(json: Record<string, unknown> | null, locale: Locale): AiQuestion | null {
+export function toQuestion(
+  json: Record<string, unknown> | null,
+  locale: Locale
+): AiQuestion | null {
   if (!json) return null;
   const title = cleanText(json.question, 60);
   if (!isInLanguage(title, locale)) return null;
@@ -265,7 +296,10 @@ export function toQuestion(json: Record<string, unknown> | null, locale: Locale)
         ? String(option?.emoji).trim().slice(0, 8)
         : '✨',
       // 이모지는 따로 보여 주므로 문구에서는 뺀다
-      label: cleanText(String(option?.label ?? '').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, ''), 40),
+      label: cleanText(
+        String(option?.label ?? '').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, ''),
+        40
+      ),
     }))
     .filter((option) => {
       if (!isInLanguage(option.label, locale) || seen.has(option.label)) return false;
@@ -308,10 +342,21 @@ export async function nextQuestion(
 
 /** AI가 식사 종류를 빠뜨렸을 때 답에 나온 음식 이름으로 채운다 (나중에 한 답이 우선) */
 const MEAL_WORDS: [string, RegExp][] = [
-  ['cuisine_japanese', /초밥|스시|일식|돈카츠|돈까스|텐동|튀김|덮밥|우동|소바|寿司|鮨|すし|和食|定食|天ぷら|とんかつ|丼|うどん|そば|sushi|tempura|tonkatsu|japanese/i],
+  [
+    'burger',
+    /햄버거|버거|치킨|패스트푸드|샌드위치|ハンバーガー|バーガー|フライドチキン|ファストフード|サンド|burger|fried chicken|fast food|sandwich/i,
+  ],
+  ['curry', /카레|커리|カレー|curry/i],
+  [
+    'cuisine_japanese',
+    /초밥|스시|일식|돈카츠|돈까스|텐동|튀김|덮밥|우동|소바|寿司|鮨|すし|和食|定食|天ぷら|とんかつ|丼|うどん|そば|sushi|tempura|tonkatsu|japanese/i,
+  ],
   ['yakiniku_only', /야키니쿠|소고기|고기 ?구이|焼肉|焼き肉|yakiniku|grilled meat/i],
   ['cuisine_korean_yakiniku', /한식|삼겹살|韓国|サムギョプサル|korean/i],
-  ['cuisine_italian', /파스타|피자|양식|이탈리|パスタ|ピザ|洋食|イタリアン|pasta|pizza|italian|western/i],
+  [
+    'cuisine_italian',
+    /파스타|피자|양식|이탈리|パスタ|ピザ|洋食|イタリアン|pasta|pizza|italian|western/i,
+  ],
   ['cuisine_chinese_ramen', /라멘|라면|중식|중화|만두|ラーメン|中華|餃子|ramen|chinese|dumpling/i],
 ];
 function mealFromAnswers(turns: AiTurn[]): string | undefined {
@@ -335,10 +380,26 @@ export function toPlans(json: Record<string, unknown> | null, turns: AiTurn[] = 
       (tag, i, all): tag is string => allowed.includes(tag) && all.indexOf(tag) === i
     );
     // 모델이 취향을 extras에 넣거나 설명을 덧붙여 적기도 해서, 아는 취향 이름이 들어 있으면 받아들인다
-    const said = [style, ...(Array.isArray(extras) ? extras : [])].filter((v) => typeof v === 'string');
+    const said = [style, ...(Array.isArray(extras) ? extras : [])].filter(
+      (v) => typeof v === 'string'
+    );
+    // 가게 이름을 직접 적었으면 그 체인을 찾는다
+    const brand = turns
+      .map((turn) => brandInText(turn.answer))
+      .filter((b) => b?.kind.genre === id)
+      .at(-1);
     const known =
+      brand?.kind.styles.find((name) => Object.hasOwn(genre.styles, name)) ??
       Object.keys(genre.styles).find((name) => said.some((v) => v.includes(name))) ??
       (id === 'meal' ? mealFromAnswers(turns) : undefined);
+    // 요리를 콕 집은 마지막 답을 반영한다 ("회전초밥 체인" → 초밥집만)
+    const dish =
+      id === 'meal' && (!known || known === 'cuisine_japanese' || known === 'tabehodai')
+        ? turns
+            .map((turn) => dishInText(turn.answer))
+            .filter(Boolean)
+            .at(-1)
+        : undefined;
     // 1,500엔 이하의 이자카야·바는 거의 없어 '저렴하게'도 3,000엔 이하로 찾는다
     const budgeted = picked.map((tag) =>
       tag === 'budget_1500' && (id === 'izakaya' || id === 'bar') ? 'budget_3000' : tag
@@ -350,6 +411,12 @@ export function toPlans(json: Record<string, unknown> | null, turns: AiTurn[] = 
         !(tag === 'lively' && budgeted.includes('quiet')) &&
         !(tag === 'chain' && budgeted.includes('local_shop'))
     );
+    if (brand) {
+      plans.push({
+        tags: [genre.intent, id, ...(known ? [known] : []), 'chain', brandTag(brand)],
+      });
+      continue;
+    }
     plans.push({
       tags: [
         genre.intent,
@@ -357,6 +424,7 @@ export function toPlans(json: Record<string, unknown> | null, turns: AiTurn[] = 
         ...(known ? [known] : []),
         // 점수와 추천 이유는 한식·야키니쿠 태그를 함께 쓴다
         ...(known === 'yakiniku_only' ? ['cuisine_korean_yakiniku'] : []),
+        ...(dish ? [dish] : []),
         ...single.slice(0, 3),
       ],
     });
