@@ -86,6 +86,17 @@ describe('질문 주제와 예산', () => {
     ]);
   });
 
+  it('AI가 음식 종류를 빠뜨리면 답에 나온 음식으로 채운다', () => {
+    const meal = (...answers: string[]) =>
+      toPlans(
+        { plans: [{ genre: 'meal', style: 'sushi' }] },
+        answers.map((answer) => ({ question: '', answer }))
+      )[0].tags;
+    expect(meal('초밥', '조금 비싸도 특별한 곳')).toContain('cuisine_japanese');
+    expect(meal('ラーメンが食べたい')).toContain('cuisine_chinese_ramen');
+    expect(meal('배부르게 먹고 싶어')).toEqual(['food_drink', 'meal']);
+  });
+
   it('고기 구이는 한식당이 아니라 야키니쿠 가게만 찾는다', () => {
     const [{ tags }] = toPlans({ plans: [{ genre: 'meal', style: 'yakiniku_only' }] });
     expect(tags).toEqual(['food_drink', 'meal', 'yakiniku_only', 'cuisine_korean_yakiniku']);
