@@ -54,7 +54,7 @@ export const GENRES: Record<string, { intent: string; about: string; styles: Rec
     intent: 'food_drink',
     about: 'proper meal',
     styles: {
-      cuisine_japanese: 'Japanese, sushi',
+      cuisine_japanese: 'Japanese food, sushi, tempura, set meals',
       yakiniku_only: 'yakiniku, grilled meat',
       cuisine_korean_yakiniku: 'Korean food',
       cuisine_italian: 'Italian, Western',
@@ -318,6 +318,9 @@ export function toPlans(json: Record<string, unknown> | null): AiPlan[] {
     const picked = (Array.isArray(extras) ? extras : []).filter(
       (tag, i, all): tag is string => allowed.includes(tag) && all.indexOf(tag) === i
     );
+    // 모델이 취향을 extras에 넣거나 설명을 덧붙여 적기도 해서, 아는 취향 이름이 들어 있으면 받아들인다
+    const said = [style, ...(Array.isArray(extras) ? extras : [])].filter((v) => typeof v === 'string');
+    const known = Object.keys(genre.styles).find((name) => said.some((v) => v.includes(name)));
     // 1,500엔 이하의 이자카야·바는 거의 없어 '저렴하게'도 3,000엔 이하로 찾는다
     const budgeted = picked.map((tag) =>
       tag === 'budget_1500' && (id === 'izakaya' || id === 'bar') ? 'budget_3000' : tag
@@ -333,9 +336,9 @@ export function toPlans(json: Record<string, unknown> | null): AiPlan[] {
       tags: [
         genre.intent,
         id,
-        ...(typeof style === 'string' && Object.hasOwn(genre.styles, style) ? [style] : []),
+        ...(known ? [known] : []),
         // 점수와 추천 이유는 한식·야키니쿠 태그를 함께 쓴다
-        ...(id === 'meal' && style === 'yakiniku_only' ? ['cuisine_korean_yakiniku'] : []),
+        ...(known === 'yakiniku_only' ? ['cuisine_korean_yakiniku'] : []),
         ...single.slice(0, 3),
       ],
     });
@@ -360,7 +363,7 @@ export async function makePlans(
   const system = [
     'Turn the answers of someone in Japan into search conditions for places they can visit right now.',
     'Choose 1 or 2 plans. The first plan is the best match. Add a second plan only when another genre also fits the answers well.',
-    'Use only the ids listed below. style and extras are optional: add an extra only when an answer clearly says so.',
+    'Use only the ids listed below. Always give the style when an answer names a kind of food, drink, view or game. Add an extra only when an answer clearly says so.',
     'budget_1500, budget_2000, budget_3000 and budget_5000 are the maximum yen per person.',
     'chain means a familiar chain is preferred. local_shop means a hidden local place that is not a chain.',
     genres,
