@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { brandInText, brandOf } from '../utils/chainBrands';
+import photos from '../data/chainPhotos.json';
+import { brandInText, brandOf, CHAIN_BRANDS } from '../utils/chainBrands';
 import { getJstNow } from '../utils/openingHours';
 import { rankPlaces } from '../utils/scoring';
 import { toPlans } from './aiGuide';
@@ -97,6 +98,18 @@ describe('체인점', () => {
     const places = await find(plans('회전초밥 먹고 싶어').slice(1));
     expect(places.length).toBeGreaterThan(0);
     expect(places.every((p) => p.category === '回転寿司')).toBe(true);
+  });
+
+  it('사진은 아는 브랜드에만, 작가와 라이선스를 함께 붙인다', async () => {
+    const ids = new Set(CHAIN_BRANDS.map((b) => b.id));
+    for (const [id, photo] of Object.entries(photos)) {
+      expect(ids.has(id)).toBe(true);
+      expect(photo.url).toMatch(/^https:\/\/(thumb|upload)\.wikimedia\.org\//);
+      expect(photo.credit).toMatch(/ \/ (CC0|CC BY|Public domain)/);
+      expect(photo.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    }
+    const [burgerKing] = await find(['meal', 'burger', 'chain', 'brand_burgerking']);
+    expect(burgerKing.imageUrl).toBe(photos.burgerking.url);
   });
 
   it('공유 링크로 다시 찾는다', async () => {

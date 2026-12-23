@@ -342,6 +342,9 @@ export const ResultCard: React.FC = () => {
                   ? t('result.commonsCredit', { credit: place.imageCredit })
                   : t('result.commonsCreditLink')}
               </a>
+              {place.id.startsWith('chain_') && (
+                <span className="block">{t('result.chainPhotoNote')}</span>
+              )}
             </p>
           )}
 
