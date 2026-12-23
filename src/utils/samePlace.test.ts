@@ -16,6 +16,12 @@ it('표기가 달라도 같은 장소면 중복으로 본다', () => {
   expect(osmNear('横浜ブルク13')).toEqual(['横浜ブルク13']);
 });
 
+it('큰 공원은 중심 좌표가 떨어져 있어도 같은 곳으로 본다', () => {
+  expect(osmNear('代々木公園')).toEqual(
+    expect.arrayContaining(['YOYOGI Park 都立代々木公園', '代々木公園'])
+  );
+});
+
 it('가까이 있는 다른 장소는 남긴다', () => {
   expect(osmNear('サンシャイン60')).toEqual([]);
   expect(osmNear('ジュンク堂書店')).toEqual(['ジュンク堂書店 池袋本店']);
