@@ -49,7 +49,11 @@ export async function onRequestPost({
   } catch {
     return json({ error: 'Invalid request payload' }, 400);
   }
-  const { locale, turns, companion, candidates } = body ?? {};
+  const { locale, turns, companion, candidates, model } = body ?? {};
+  const ai: AiBinding = {
+    model: typeof model === 'string' ? model : undefined,
+    run: (name, input) => env.AI!.run(name, input),
+  };
   if (!isLocale(locale) || !isTurns(turns)) return json({ error: 'Invalid request payload' }, 400);
 
   const hour = Math.floor(getJstNow().minutes / 60);
@@ -58,16 +62,16 @@ export async function onRequestPost({
       case '/api/ai/question': {
         if (typeof companion !== 'string' || !COMPANIONS.includes(companion) || turns.length > AI_QUESTION_COUNT)
           return json({ error: 'Invalid request payload' }, 400);
-        const question = await nextQuestion(env.AI, { locale, companion, turns, hour });
+        const question = await nextQuestion(ai, { locale, companion, turns, hour });
         return question ? json({ question }) : json({ error: 'No usable question' }, 502);
       }
       case '/api/ai/plan': {
-        const plans = await makePlans(env.AI, { turns, hour });
+        const plans = await makePlans(ai, { turns, hour });
         return plans.length > 0 ? json({ plans }) : json({ error: 'No usable plan' }, 502);
       }
       case '/api/ai/rank': {
         if (!isCandidates(candidates)) return json({ error: 'Invalid request payload' }, 400);
-        const ranking = await rankCandidates(env.AI, { locale, turns, candidates, hour });
+        const ranking = await rankCandidates(ai, { turns, candidates, hour });
         return ranking.length > 0 ? json({ ranking }) : json({ error: 'No usable ranking' }, 502);
       }
       default:

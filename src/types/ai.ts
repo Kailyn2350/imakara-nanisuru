@@ -23,5 +23,5 @@ export interface AiRankCandidate {
 
 export interface AiRanking {
   index: number;
-  reason: string;
+  answer: number | null; // 이 장소가 가장 잘 맞는 답의 순서 (0부터)
 }
