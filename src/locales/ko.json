@@ -35,7 +35,27 @@
     "searchAsIs": "조건 없이 바로 찾기",
     "aiBadge": "AI가 내 답에 맞춰 질문하고 있어요",
     "aiThinking": "다음 질문을 생각하고 있어요…",
-    "aiSkip": "기본 질문으로 빠르게 고르기"
+    "aiSkip": "기본 질문으로 빠르게 고르기",
+    "typeLabel": "직접 입력",
+    "typePlaceholder": "직접 입력 (예: 배부르게 먹고 싶어)",
+    "typeSubmit": "이 내용으로 진행"
+  },
+  "activity": {
+    "title": "지금 뭐 하고 싶어요?",
+    "meal": "든든하게 밥 먹기",
+    "mealSub": "점심·저녁·라멘·고기",
+    "cafe": "카페·디저트",
+    "cafeSub": "커피·케이크·수다",
+    "drink": "술 한잔",
+    "drinkSub": "이자카야·바·무제한",
+    "see": "구경하기",
+    "seeSub": "수족관·미술관·영화",
+    "play": "신나게 놀기",
+    "playSub": "노래방·게임·볼링",
+    "walk": "산책·경치 보기",
+    "walkSub": "야경·바닷가·공원·골목",
+    "time": "시간 때우기",
+    "timeSub": "30분부터 몇 시간까지"
   },
   "loading": {
     "title": "지금 딱 맞는 곳을 고르는 중...",

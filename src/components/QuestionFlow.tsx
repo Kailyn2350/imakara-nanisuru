@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, RotateCcw, Sparkles, MapPin, ChevronRight, Check, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { AI_QUESTION_COUNT } from '../types/ai';
+import { aiQuestionCount, FIXED_QUESTIONS, MAX_TYPED_ANSWER } from '../types/ai';
+import { ACTIVITY_QUESTION } from '../utils/aiGuide';
 import { t } from '../utils/i18n';
 
 // 함께 고르면 모순되는 조건(예산 상한, 조용함·활기참)은 하나만 선택된다
@@ -13,6 +14,7 @@ export const QuestionFlow: React.FC = () => {
     answers,
     location,
     selectAnswer,
+    answerWithText,
     submitMultiSelect,
     goBack,
     restartAll,
@@ -22,9 +24,11 @@ export const QuestionFlow: React.FC = () => {
   } = useApp();
 
   const [selectedChipIds, setSelectedChipIds] = useState<string[]>([]);
+  const [typed, setTyped] = useState('');
 
   useEffect(() => {
     setSelectedChipIds([]);
+    setTyped('');
   }, [currentQuestion?.id]);
 
   if (!currentQuestion) return null;
@@ -32,7 +36,7 @@ export const QuestionFlow: React.FC = () => {
   // study_work는 4단계, 그 외 분기는 4~5단계
   const isStudyBranch = answers.some((a) => a.tag === 'study_work');
   const isWaterside = answers.some((a) => a.tag === 'waterside');
-  const totalSteps = isAiFlow ? AI_QUESTION_COUNT + 1 : isStudyBranch || isWaterside ? 4 : 5;
+  const totalSteps = isAiFlow ? aiQuestionCount(answers[0]?.tag) + FIXED_QUESTIONS : isStudyBranch || isWaterside ? 4 : 5;
   const currentStep = Math.min(answers.length + 1, totalSteps);
   const progressPercent = Math.round((currentStep / totalSteps) * 100);
 
@@ -101,7 +105,7 @@ export const QuestionFlow: React.FC = () => {
         className="mt-7 flex flex-1 flex-col animate-fade-slide-up"
       >
         <div className="mb-5 space-y-1.5" aria-live="polite">
-          {isAiFlow && (
+          {isAiFlow && (isAiThinking || currentQuestion.id !== ACTIVITY_QUESTION) && (
             <span className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-300">
               <Sparkles className="h-3.5 w-3.5" />
               {t('question.aiBadge')}
@@ -210,6 +214,35 @@ export const QuestionFlow: React.FC = () => {
               </button>
             ))}
           </div>
+        )}
+
+        {isAiFlow && !isAiThinking && (
+          <form
+            className="mt-3 flex items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white py-2 pr-2 pl-4 focus-within:border-indigo-400 dark:border-slate-700 dark:bg-slate-900/90 dark:focus-within:border-indigo-500"
+            onSubmit={(e) => {
+              e.preventDefault();
+              answerWithText(typed);
+            }}
+          >
+            <input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              maxLength={MAX_TYPED_ANSWER}
+              enterKeyHint="send"
+              autoComplete="off"
+              aria-label={t('question.typeLabel')}
+              placeholder={t('question.typePlaceholder')}
+              className="min-w-0 flex-1 bg-transparent py-2 text-base text-slate-900 outline-none placeholder:text-sm placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+            />
+            <button
+              type="submit"
+              disabled={!typed.trim()}
+              aria-label={t('question.typeSubmit')}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white transition-opacity disabled:opacity-30 dark:bg-indigo-500"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </form>
         )}
 
         {isAiFlow && (

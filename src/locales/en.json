@@ -35,7 +35,27 @@
     "searchAsIs": "Search without filters",
     "aiBadge": "AI is tailoring questions to your answers",
     "aiThinking": "Thinking of the next question…",
-    "aiSkip": "Use the quick standard questions"
+    "aiSkip": "Use the quick standard questions",
+    "typeLabel": "Type your own answer",
+    "typePlaceholder": "Type your own (e.g. I want a big meal)",
+    "typeSubmit": "Continue with this"
+  },
+  "activity": {
+    "title": "What do you want to do?",
+    "meal": "Have a proper meal",
+    "mealSub": "Lunch, dinner, ramen, yakiniku",
+    "cafe": "Cafe & sweets",
+    "cafeSub": "Coffee, cake, a chat",
+    "drink": "Go for drinks",
+    "drinkSub": "Izakaya, bar, all-you-can-drink",
+    "see": "See something",
+    "seeSub": "Aquarium, museum, movie",
+    "play": "Play",
+    "playSub": "Karaoke, arcade, bowling",
+    "walk": "Walk & views",
+    "walkSub": "Night views, seaside, parks, streets",
+    "time": "Kill some time",
+    "timeSub": "From 30 minutes to a few hours"
   },
   "loading": {
     "title": "Finding the right place for now...",

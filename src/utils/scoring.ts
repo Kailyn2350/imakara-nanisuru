@@ -1,5 +1,6 @@
 import type { CuratedSpot, PlaceItem } from '../types/place';
 import { calculateDistanceMeters, estimateWalkingMinutes } from './location';
+import { isKnownChain } from './chains';
 import { canVisitNow, getOpenStatus, type JstNow } from './openingHours';
 
 const CORE_DETAIL_TAGS = new Set([
@@ -139,6 +140,10 @@ export function scorePlace(place: PlaceItem, context: ScoringContext): number {
   if (selectedTags.includes('cafe') && OFF_GENRE_CAFE.test(`${place.name} ${place.description}`)) {
     score -= 12;
   }
+
+  // 체인점·동네 가게 취향 (AI 질문에서만 나온다)
+  if (selectedTags.includes('chain') && isKnownChain(place.name)) score += 8;
+  if (selectedTags.includes('local_shop') && isKnownChain(place.name)) score -= 12;
 
   // 6. 다양성 미세 랜덤성 (0 ~ 0.5)
   score += Math.random() * 0.5;

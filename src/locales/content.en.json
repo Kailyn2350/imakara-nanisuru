@@ -934,6 +934,7 @@
  "notes": {
   "outlet": "* Please check power outlets on the shop page or on site",
   "relaxed": "* Found by loosening the \"{{keyword}}\" filter",
-  "relaxedRoom": "* Found by loosening filters like private room or quiet"
+  "relaxedRoom": "* Found by loosening filters like private room or quiet",
+  "relaxedBudget": "* Found by raising the budget slightly"
  }
 }

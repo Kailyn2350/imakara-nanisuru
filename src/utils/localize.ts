@@ -13,7 +13,7 @@ interface LocaleContent {
   foodDescription: string;
   fallbackDescription: string;
   highlights: Record<string, string>;
-  notes: { outlet: string; relaxed: string; relaxedRoom: string };
+  notes: { outlet: string; relaxed: string; relaxedRoom: string; relaxedBudget: string };
 }
 
 const CONTENT: Record<string, LocaleContent> = {
@@ -185,6 +185,7 @@ function localizeNote(note: string | undefined, c: LocaleContent): string | unde
   if (/電源/.test(note) && /確認/.test(note)) return c.notes.outlet;
   const kw = note.match(/「(.+?)」の条件をゆるめて/);
   if (kw) return c.notes.relaxed.replace('{{keyword}}', localizeCategory(kw[1]));
+  if (/予算を少し広げて/.test(note)) return c.notes.relaxedBudget;
   if (/条件をゆるめて/.test(note)) return c.notes.relaxedRoom;
   return note;
 }

@@ -1,8 +1,75 @@
-import type { AiPlan, AiQuestion, AiRankCandidate, AiRanking, AiTurn } from '../types/ai';
-import type { AnswerRecord, PlaceItem } from '../types/place';
-import { getLocale } from './i18n';
+import {
+  ACTIVITIES,
+  type Activity,
+  type AiPlan,
+  type AiQuestion,
+  type AiRankCandidate,
+  type AiRanking,
+  type AiTurn,
+} from '../types/ai';
+import type { AnswerRecord, PlaceItem, QuestionNode } from '../types/place';
+import { isKnownChain } from './chains';
+import { getLocale, t } from './i18n';
 
 const TIMEOUT_MS = 10_000;
+
+/** 한 브라우저에서 하루에 AI로 추천받을 수 있는 횟수. 넘으면 기본 질문으로 이어 간다. */
+const DAILY_AI_USES = 5;
+const USES_KEY = 'imakara_ai_uses';
+const jstDay = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+
+function usesToday(): number {
+  try {
+    const [day, count] = (window.localStorage.getItem(USES_KEY) ?? '').split(':');
+    return day === jstDay() ? Number(count) || 0 : 0;
+  } catch {
+    return 0; // 저장이 막힌 브라우저는 서버 제한만 적용한다
+  }
+}
+export const canUseAi = (): boolean => usesToday() < DAILY_AI_USES;
+export function countAiUse(): void {
+  try {
+    window.localStorage.setItem(USES_KEY, `${jstDay()}:${usesToday() + 1}`);
+  } catch {
+    // 저장이 막힌 브라우저
+  }
+}
+
+export const ACTIVITY_QUESTION = 'ai_activity';
+const ACTIVITY_EMOJI: Record<Activity, string> = {
+  meal: '🍚',
+  cafe: '☕',
+  drink: '🍻',
+  see: '🐠',
+  play: '🎤',
+  walk: '🌃',
+  time: '⏳',
+};
+/** 기본 질문으로 넘어갈 때, 이미 고른 답을 다시 묻지 않도록 이어 붙일 큰 목적 */
+export const BASIC_INTENT: Record<string, string> = {
+  meal: 'food_drink',
+  cafe: 'food_drink',
+  drink: 'food_drink',
+  see: 'indoor_play',
+  play: 'indoor_play',
+  time: 'indoor_play',
+  walk: 'walk_view',
+} satisfies Record<Activity, string>;
+
+/** 두 번째 질문 '뭘 하고 싶어요?'는 정확해야 하므로 AI에 맡기지 않고 정해 둔다 */
+export const activityQuestion = (): QuestionNode => ({
+  id: ACTIVITY_QUESTION,
+  stepGroup: 'main_intent',
+  title: t('activity.title'),
+  options: ACTIVITIES.map((id) => ({
+    id,
+    tag: '',
+    nextQuestionId: null,
+    emoji: ACTIVITY_EMOJI[id],
+    label: t(`activity.${id}`),
+    subLabel: t(`activity.${id}Sub`),
+  })),
+});
 
 export const isAiAnswer = (answer: AnswerRecord): boolean => answer.questionId.startsWith('ai_');
 
@@ -24,6 +91,7 @@ export async function fetchAiQuestion(answers: AnswerRecord[]): Promise<AiQuesti
   const { question } = await postAi<{ question: AiQuestion }>('question', {
     locale: getLocale(),
     companion: answers[0]?.tag,
+    activity: answers[1]?.optionId,
     turns: toTurns(answers),
   });
   return question;
@@ -42,6 +110,7 @@ export function toCandidate(place: PlaceItem): AiRankCandidate {
   const facts = [
     place.source === 'hotpepper' ? '' : `${place.name}: ${place.description.slice(0, 80)}`,
     place.category,
+    place.source === 'hotpepper' ? (isKnownChain(place.name) ? 'well-known chain' : 'not a known chain') : '',
     place.tags.join(', '),
     place.budgetText,
     place.conditionNote ? 'only partly matches the search' : '',

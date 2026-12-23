@@ -17,6 +17,8 @@ import {
 } from './functions/api/event';
 import { onRequestPost as aiPost, type AiEnv } from './functions/api/ai';
 
+export { AiQuota } from './src/server/aiQuota';
+
 interface AssetsBinding {
   fetch: (request: Request) => Promise<Response>;
 }

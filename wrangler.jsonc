@@ -9,6 +9,8 @@
   "previews": {},
   "kv_namespaces": [{ "binding": "STATS" }],
   "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "AI_QUOTA", "class_name": "AiQuota" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AiQuota"] }],
   "ratelimits": [
     { "name": "AI_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
   ]
