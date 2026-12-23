@@ -101,6 +101,14 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss(), localApiProxyPlugin(), areaGuidesPlugin(), localePagesPlugin()],
     server: {
       port: 5173,
+      // AI는 Cloudflare에서만 돌아가므로 로컬 개발에서는 실제 사이트의 API를 쓴다
+      proxy: {
+        '/api/ai': {
+          target: 'https://imakarago.com',
+          changeOrigin: true,
+          headers: { origin: 'https://imakarago.com' },
+        },
+      },
     },
   };
 });

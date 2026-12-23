@@ -32,12 +32,16 @@
     "restart": "처음부터",
     "stepOf": "{{current}} / {{total}} 단계",
     "searchWith": "조건 {{count}}개로 찾기",
-    "searchAsIs": "조건 없이 바로 찾기"
+    "searchAsIs": "조건 없이 바로 찾기",
+    "aiBadge": "AI가 내 답에 맞춰 질문하고 있어요",
+    "aiThinking": "다음 질문을 생각하고 있어요…",
+    "aiSkip": "기본 질문으로 빠르게 고르기"
   },
   "loading": {
     "title": "지금 딱 맞는 곳을 고르는 중...",
     "subtitle": "현재 위치와 시간대에 맞춰 정렬하고 있어요",
-    "near": "{{label}} 주변에서 찾고 있어요"
+    "near": "{{label}} 주변에서 찾고 있어요",
+    "aiTitle": "AI가 내 답과 후보를 비교하고 있어요..."
   },
   "result": {
     "candidateCount": "다른 후보 {{current}} / {{total}}",
@@ -76,7 +80,9 @@
     "reviewsLink": "구글 지도에서 최신 리뷰·평점 보기 →",
     "originalName": "현지 표기",
     "partnerTitle": "티켓·예약 찾기",
-    "partnerNote": "외부 예약 사이트로 이동해요"
+    "partnerNote": "외부 예약 사이트로 이동해요",
+    "aiMatch": "'{{answer}}'라는 답에 잘 맞아 보여요",
+    "aiRank": "AI가 내 답을 보고 고른 {{rank}}순위"
   },
   "proModal": {
     "badge": "Phase 2 Coming Soon",

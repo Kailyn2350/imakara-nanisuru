@@ -32,12 +32,16 @@
     "restart": "最初から",
     "stepOf": "ステップ {{current}} / {{total}}",
     "searchWith": "{{count}}つの条件で探す",
-    "searchAsIs": "こだわらずこのまま探す"
+    "searchAsIs": "こだわらずこのまま探す",
+    "aiBadge": "AIがあなたの答えに合わせて質問しています",
+    "aiThinking": "次の質問を考えています…",
+    "aiSkip": "いつもの質問でさっと選ぶ"
   },
   "loading": {
     "title": "今ぴったりの場所をピックアップ中...",
     "subtitle": "現在地と時間帯に合わせて並べています",
-    "near": "{{label}}周辺で探しています"
+    "near": "{{label}}周辺で探しています",
+    "aiTitle": "AIがあなたの答えと候補を見比べています…"
   },
   "result": {
     "candidateCount": "ほかの候補 {{current}} / {{total}}",
@@ -76,7 +80,9 @@
     "reviewsLink": "Googleマップで最新の口コミ・評価を見る →",
     "originalName": "",
     "partnerTitle": "チケット・予約を探す",
-    "partnerNote": "外部の予約サイトに移動します"
+    "partnerNote": "外部の予約サイトに移動します",
+    "aiMatch": "「{{answer}}」という答えに合いそうです",
+    "aiRank": "AIがあなたの答えを見て選んだ {{rank}}位"
   },
   "proModal": {
     "badge": "Phase 2 Coming Soon",
