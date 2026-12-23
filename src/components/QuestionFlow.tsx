@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, RotateCcw, MapPin, ChevronRight, Check, Search } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Sparkles, MapPin, ChevronRight, Check, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { AI_QUESTION_COUNT } from '../types/ai';
 import { t } from '../utils/i18n';
 
 // 함께 고르면 모순되는 조건(예산 상한, 조용함·활기참)은 하나만 선택된다
@@ -15,6 +16,9 @@ export const QuestionFlow: React.FC = () => {
     submitMultiSelect,
     goBack,
     restartAll,
+    isAiThinking,
+    isAiFlow,
+    skipAi,
   } = useApp();
 
   const [selectedChipIds, setSelectedChipIds] = useState<string[]>([]);
@@ -28,7 +32,7 @@ export const QuestionFlow: React.FC = () => {
   // study_work는 4단계, 그 외 분기는 4~5단계
   const isStudyBranch = answers.some((a) => a.tag === 'study_work');
   const isWaterside = answers.some((a) => a.tag === 'waterside');
-  const totalSteps = isStudyBranch || isWaterside ? 4 : 5;
+  const totalSteps = isAiFlow ? AI_QUESTION_COUNT + 1 : isStudyBranch || isWaterside ? 4 : 5;
   const currentStep = Math.min(answers.length + 1, totalSteps);
   const progressPercent = Math.round((currentStep / totalSteps) * 100);
 
@@ -91,12 +95,22 @@ export const QuestionFlow: React.FC = () => {
       </div>
 
       {/* Question Card */}
-      <div key={currentQuestion.id} className="mt-7 flex flex-1 flex-col animate-fade-slide-up">
-        <div className="mb-5 space-y-1.5">
+      <div
+        key={isAiThinking ? 'thinking' : `${currentQuestion.id}_${currentQuestion.title}`}
+        aria-busy={isAiThinking}
+        className="mt-7 flex flex-1 flex-col animate-fade-slide-up"
+      >
+        <div className="mb-5 space-y-1.5" aria-live="polite">
+          {isAiFlow && (
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-300">
+              <Sparkles className="h-3.5 w-3.5" />
+              {t('question.aiBadge')}
+            </span>
+          )}
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            {currentQuestion.title}
+            {isAiThinking ? t('question.aiThinking') : currentQuestion.title}
           </h2>
-          {currentQuestion.subtitle && (
+          {!isAiThinking && currentQuestion.subtitle && (
             <p className="text-sm text-slate-500 dark:text-slate-400">{currentQuestion.subtitle}</p>
           )}
         </div>
@@ -119,7 +133,16 @@ export const QuestionFlow: React.FC = () => {
         )}
 
         {/* Multi-Select こだわり Chips UI vs Single-Select Cards */}
-        {currentQuestion.multiSelect ? (
+        {isAiThinking ? (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-19 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/90"
+              />
+            ))}
+          </div>
+        ) : currentQuestion.multiSelect ? (
           <div className="flex flex-1 flex-col justify-between gap-6">
             <div className="flex flex-wrap gap-2.5">
               {currentQuestion.options.map((opt) => {
@@ -187,6 +210,16 @@ export const QuestionFlow: React.FC = () => {
               </button>
             ))}
           </div>
+        )}
+
+        {isAiFlow && (
+          <button
+            type="button"
+            onClick={skipAi}
+            className="mx-auto mt-6 min-h-11 px-3 text-xs font-semibold text-slate-500 underline underline-offset-4 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+          >
+            {t('question.aiSkip')}
+          </button>
         )}
       </div>
     </div>

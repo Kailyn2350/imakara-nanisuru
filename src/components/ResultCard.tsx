@@ -334,6 +334,20 @@ export const ResultCard: React.FC = () => {
               </p>
             </div>
 
+            {rawPlace.aiRank && (
+              <p className="flex items-start gap-2 rounded-2xl bg-violet-50 px-3.5 py-3 text-sm leading-relaxed font-semibold text-violet-800 dark:bg-violet-500/15 dark:text-violet-200">
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  {t('result.aiRank', { rank: rawPlace.aiRank })}
+                  {rawPlace.aiMatch && (
+                    <span className="mt-0.5 block text-xs font-medium">
+                      {t('result.aiMatch', { answer: rawPlace.aiMatch })}
+                    </span>
+                  )}
+                </span>
+              </p>
+            )}
+
             {reasons.length > 0 && (
               <div className="space-y-1.5">
                 <div className="text-xs font-bold text-slate-500 dark:text-slate-400">

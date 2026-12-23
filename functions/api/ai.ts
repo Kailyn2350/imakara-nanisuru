@@ -16,7 +16,12 @@ export interface AiEnv {
 }
 
 const MAX_BODY = 12_000;
-const COMPANIONS = ['solo', 'couple', 'friends', 'group'];
+const COMPANION_TEXT: Record<string, string> = {
+  solo: 'alone',
+  couple: 'with my partner, on a date',
+  friends: 'with friends (2-3 people)',
+  group: 'with a group (4 or more)',
+};
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -25,6 +30,14 @@ const json = (body: unknown, status = 200) =>
   });
 
 /** POST /api/ai/question · /api/ai/plan · /api/ai/rank */
+/** 첫 AI 질문은 '누구랑'만으로 정해지므로 잠시 저장해 두고 바로 보여 준다 */
+const FIRST_QUESTION_TTL = 1800;
+interface EdgeCache {
+  match(key: string): Promise<Response | undefined>;
+  put(key: string, response: Response): Promise<void>;
+}
+const edgeCache = () => (globalThis as { caches?: { default?: EdgeCache } }).caches?.default;
+
 export async function onRequestPost({
   request,
   env,
@@ -49,29 +62,38 @@ export async function onRequestPost({
   } catch {
     return json({ error: 'Invalid request payload' }, 400);
   }
-  const { locale, turns, companion, candidates, model } = body ?? {};
-  const ai: AiBinding = {
-    model: typeof model === 'string' ? model : undefined,
-    run: (name, input) => env.AI!.run(name, input),
-  };
+  const { locale, turns, companion, candidates } = body ?? {};
   if (!isLocale(locale) || !isTurns(turns)) return json({ error: 'Invalid request payload' }, 400);
 
   const hour = Math.floor(getJstNow().minutes / 60);
   try {
     switch (url.pathname) {
       case '/api/ai/question': {
-        if (typeof companion !== 'string' || !COMPANIONS.includes(companion) || turns.length > AI_QUESTION_COUNT)
+        if (typeof companion !== 'string' || !Object.hasOwn(COMPANION_TEXT, companion) || turns.length > AI_QUESTION_COUNT)
           return json({ error: 'Invalid request payload' }, 400);
-        const question = await nextQuestion(ai, { locale, companion, turns, hour });
+        const cache = turns.length === 1 ? edgeCache() : undefined;
+        const cacheKey = `${url.origin}/api/ai/first/${locale}/${companion}`;
+        const saved = await cache?.match(cacheKey);
+        if (saved) return json(await saved.json());
+        // 저장본은 여러 사람이 보므로 첫 답은 보내온 문구 대신 정해진 말로 바꿔 만든다
+        const safeTurns = cache ? [{ question: 'Who are you with?', answer: COMPANION_TEXT[companion] }] : turns;
+        const question = await nextQuestion(env.AI, { locale, companion, turns: safeTurns, hour });
+        if (question && cache)
+          await cache.put(
+            cacheKey,
+            new Response(JSON.stringify({ question }), {
+              headers: { 'Cache-Control': `max-age=${FIRST_QUESTION_TTL}` },
+            })
+          );
         return question ? json({ question }) : json({ error: 'No usable question' }, 502);
       }
       case '/api/ai/plan': {
-        const plans = await makePlans(ai, { turns, hour });
+        const plans = await makePlans(env.AI, { turns, hour });
         return plans.length > 0 ? json({ plans }) : json({ error: 'No usable plan' }, 502);
       }
       case '/api/ai/rank': {
         if (!isCandidates(candidates)) return json({ error: 'Invalid request payload' }, 400);
-        const ranking = await rankCandidates(ai, { turns, candidates, hour });
+        const ranking = await rankCandidates(env.AI, { turns, candidates, hour });
         return ranking.length > 0 ? json({ ranking }) : json({ error: 'No usable ranking' }, 502);
       }
       default:

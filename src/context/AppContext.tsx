@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { AI_QUESTION_COUNT, type AiPlan } from '../types/ai';
 import type {
   AnswerRecord,
   CuratedSpot,
@@ -16,6 +17,8 @@ import { getLocale, localeHome } from '../utils/i18n';
 import { isSamePlace } from '../utils/samePlace';
 import { matchesSelectedGenre, rankCuratedSpots, rankPlaces } from '../utils/scoring';
 import { getJstNow } from '../utils/openingHours';
+import { fetchAiPlans, fetchAiQuestion, isAiAnswer, mergePlaces, rankWithAi } from '../utils/aiGuide';
+import { trackEvent } from '../utils/track';
 import { loadSnapshots, saveSnapshots, type Snapshot } from '../utils/snapshots';
 
 export type AppScreen = 'landing' | 'questions' | 'loading' | 'results';
@@ -25,6 +28,9 @@ interface AppContextValue {
   location: LocationState | null;
   answers: AnswerRecord[];
   currentQuestion: QuestionNode | null;
+  isAiThinking: boolean;
+  isAiFlow: boolean;
+  skipAi: () => void;
   results: PlaceItem[];
   currentIndex: number;
   hasError: boolean;
@@ -83,10 +89,9 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
 
 async function findPlaces(
   loc: LocationState,
-  answers: AnswerRecord[],
+  selectedTags: string[],
   expanded: boolean
 ): Promise<PlaceItem[]> {
-  const selectedTags = answers.flatMap((a) => [a.tag, ...(a.extraTags ?? [])]).filter(Boolean);
   const context = { selectedTags, now: getJstNow(), expandedRadius: expanded };
 
   const isHotPepperRoute =
@@ -124,6 +129,33 @@ async function findPlaces(
   }
 }
 
+const tagsOf = (answers: AnswerRecord[]): string[] =>
+  answers.flatMap((a) => [a.tag, ...(a.extraTags ?? [])]).filter(Boolean);
+
+/** 첫 답(누구랑)만 남기고 기본 질문으로 이어 갈 때의 다음 질문 */
+const FIRST_QUESTION = questionsData.startQuestionId;
+const BASIC_NEXT_QUESTION = 'q2_intent';
+const MAX_AI_CANDIDATES = 16;
+const MIN_AI_CANDIDATES = 4; // 이보다 적으면 순위를 매길 만하지 않아 범위를 넓힌다
+
+/** AI가 정한 조건마다 찾아 합친 뒤, 사용자의 답에 맞춰 AI가 순위를 매긴다 */
+async function findPlacesWithAi(
+  loc: LocationState,
+  answers: AnswerRecord[],
+  plans: AiPlan[],
+  expanded: boolean
+): Promise<{ places: PlaceItem[]; expanded: boolean }> {
+  const found = await Promise.allSettled(plans.map((plan) => findPlaces(loc, plan.tags, expanded)));
+  const lists = found.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+  if (lists.length === 0) throw new Error('No search succeeded');
+  const places = mergePlaces(lists, MAX_AI_CANDIDATES);
+  if (places.length < MIN_AI_CANDIDATES && !expanded) {
+    const wider = await findPlacesWithAi(loc, answers, plans, true).catch(() => null);
+    if (wider && wider.places.length > places.length) return wider;
+  }
+  return { places: await rankWithAi(places, answers), expanded };
+}
+
 function currentStep(): number {
   const step = (window.history.state as { step?: unknown } | null)?.step;
   return typeof step === 'number' ? step : 0;
@@ -137,6 +169,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return snapshots.current[currentStep()] ?? LANDING;
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [pendingAnswers, setPendingAnswers] = useState<AnswerRecord[] | null>(null); // AI가 다음 질문을 만드는 동안
   const requestId = useRef(0); // 검색 중 뒤로 가면 늦게 온 응답을 버리기 위한 번호
   const [isDark, setIsDark] = useState<boolean>(getInitialDarkMode);
   const [isProModalOpen, setIsProModalOpen] = useState<boolean>(false);
@@ -159,6 +192,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const onPopState = () => {
       requestId.current += 1;
       setIsLoading(false);
+      setPendingAnswers(null);
       setView(snapshots.current[currentStep()] ?? LANDING);
     };
     window.addEventListener('popstate', onPopState);
@@ -194,7 +228,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       let results: PlaceItem[] = [];
       let hasError = false;
       try {
-        [results] = await Promise.all([findPlaces(loc, answers, expanded), minLoadingDelay]);
+        [results] = await Promise.all([
+          findPlaces(loc, tagsOf(answers), expanded),
+          minLoadingDelay,
+        ]);
       } catch {
         hasError = true;
       }
@@ -217,6 +254,133 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     },
     [show]
   );
+
+  const showBasicQuestions = useCallback(
+    (loc: LocationState, answers: AnswerRecord[]) =>
+      show(
+        {
+          ...LANDING,
+          screen: 'questions',
+          location: loc,
+          answers: answers.slice(0, 1),
+          questionId: BASIC_NEXT_QUESTION,
+        },
+        'push'
+      ),
+    [show]
+  );
+
+  const askAi = useCallback(
+    async (loc: LocationState, answers: AnswerRecord[]) => {
+      const id = ++requestId.current;
+      setPendingAnswers(answers);
+      window.scrollTo(0, 0);
+      try {
+        const question = await fetchAiQuestion(answers);
+        if (id !== requestId.current) return;
+        const node: QuestionNode = {
+          id: `ai_${answers.length}`,
+          stepGroup: 'detail',
+          title: question.title,
+          options: question.options.map((option, i) => ({
+            id: String(i),
+            tag: '',
+            nextQuestionId: null,
+            ...option,
+          })),
+        };
+        if (answers.length === 1) trackEvent(`ai_start_${getLocale()}`);
+        show(
+          {
+            ...LANDING,
+            screen: 'questions',
+            location: loc,
+            answers,
+            questionId: FIRST_QUESTION,
+            aiQuestion: node,
+          },
+          'push'
+        );
+      } catch {
+        // 무료 한도를 넘었거나 응답이 없으면 기본 질문으로 이어 간다
+        if (id !== requestId.current) return;
+        trackEvent(`ai_fallback_${getLocale()}`);
+        showBasicQuestions(loc, answers);
+      } finally {
+        if (id === requestId.current) setPendingAnswers(null);
+      }
+    },
+    [show, showBasicQuestions]
+  );
+
+  const searchWithAi = useCallback(
+    async (
+      loc: LocationState,
+      answers: AnswerRecord[],
+      knownPlans: AiPlan[] | undefined,
+      expanded: boolean,
+      mode: 'push' | 'replace'
+    ) => {
+      const id = ++requestId.current;
+      setIsLoading(true);
+      window.scrollTo(0, 0);
+
+      let plans = knownPlans;
+      if (!plans) {
+        try {
+          plans = await fetchAiPlans(answers);
+        } catch {
+          if (id !== requestId.current) return;
+          trackEvent(`ai_fallback_${getLocale()}`);
+          setIsLoading(false);
+          showBasicQuestions(loc, answers);
+          return;
+        }
+      }
+
+      let results: PlaceItem[] = [];
+      let hasError = false;
+      let radiusExpanded = expanded;
+      try {
+        const found = await findPlacesWithAi(loc, answers, plans, expanded);
+        results = found.places;
+        radiusExpanded = found.expanded;
+      } catch {
+        hasError = true;
+      }
+      if (id !== requestId.current) return;
+
+      if (!knownPlans && !hasError) trackEvent(`ai_done_${getLocale()}`);
+      setIsLoading(false);
+      show(
+        {
+          screen: 'results',
+          location: loc,
+          // 카드의 '조건에 맞는 포인트'에 쓰도록 AI가 정한 조건을 마지막 답에 붙인다
+          answers: answers.map((a, i) =>
+            i === answers.length - 1 ? { ...a, extraTags: plans.flatMap((plan) => plan.tags) } : a
+          ),
+          questionId: FIRST_QUESTION,
+          aiPlans: plans,
+          results,
+          currentIndex: 0,
+          radiusExpanded,
+          hasError,
+        },
+        mode
+      );
+    },
+    [show, showBasicQuestions]
+  );
+
+  const skipAi = useCallback(() => {
+    const answers = pendingAnswers ?? view.answers;
+    if (!view.location || answers.length === 0) return;
+    requestId.current += 1;
+    setPendingAnswers(null);
+    trackEvent(`ai_skip_${getLocale()}`);
+    showBasicQuestions(view.location, answers);
+  }, [pendingAnswers, view, showBasicQuestions]);
 
   const startWithLocation = useCallback(
     (loc: LocationState) => show({ ...LANDING, screen: 'questions', location: loc }, 'push'),
@@ -241,21 +405,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const selectAnswer = useCallback(
     (optionId: string) => {
-      const node = questionMap[view.questionId];
+      const node = view.aiQuestion ?? questionMap[view.questionId];
       const option = node?.options.find((o) => o.id === optionId);
       if (!node || !option || !view.location) return;
 
       const answers: AnswerRecord[] = [
         ...view.answers,
-        { questionId: node.id, optionId: option.id, tag: option.tag, label: option.label },
+        { questionId: node.id, optionId: option.id, tag: option.tag, label: option.label, question: node.title },
       ];
+      if (view.aiQuestion && answers.length > AI_QUESTION_COUNT) {
+        void searchWithAi(view.location, answers, undefined, false, 'push');
+        return;
+      }
+      if (view.aiQuestion || node.id === FIRST_QUESTION) {
+        void askAi(view.location, answers);
+        return;
+      }
       if (option.nextQuestionId && questionMap[option.nextQuestionId]) {
         show({ ...view, answers, questionId: option.nextQuestionId }, 'push');
       } else {
         void search(view.location, answers, view.questionId, false, 'push');
       }
     },
-    [view, show, search]
+    [view, show, search, askAi, searchWithAi]
   );
 
   const submitMultiSelect = useCallback(
@@ -283,11 +455,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   // 화면 안의 뒤로 버튼도 브라우저 뒤로 가기와 똑같이 동작한다
-  const goBack = useCallback(() => window.history.back(), []);
+  const goBack = useCallback(() => {
+    if (pendingAnswers) {
+      // 다음 질문을 기다리던 중이면 방금 고른 답만 취소한다
+      requestId.current += 1;
+      setPendingAnswers(null);
+    } else {
+      window.history.back();
+    }
+  }, [pendingAnswers]);
 
   const restartAll = useCallback(() => {
     requestId.current += 1;
     setIsLoading(false);
+    setPendingAnswers(null);
     if (view.screen !== 'landing') show(LANDING, 'push');
   }, [view.screen, show]);
 
@@ -305,9 +486,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const searchAgain = useCallback(
     (expanded: boolean) => {
       if (!view.location) return;
-      void search(view.location, view.answers, view.questionId, expanded, 'replace');
+      if (view.answers.some(isAiAnswer)) {
+        void searchWithAi(view.location, view.answers, view.aiPlans, expanded, 'replace');
+      } else {
+        void search(view.location, view.answers, view.questionId, expanded, 'replace');
+      }
     },
-    [view, search]
+    [view, search, searchWithAi]
   );
   const retrySearch = useCallback(
     () => searchAgain(view.radiusExpanded),
@@ -320,8 +505,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       value={{
         screen: isLoading ? 'loading' : view.screen,
         location: view.location,
-        answers: view.answers,
-        currentQuestion: questionMap[view.questionId] ?? null,
+        answers: pendingAnswers ?? view.answers,
+        currentQuestion: view.aiQuestion ?? questionMap[view.questionId] ?? null,
+        isAiThinking: pendingAnswers !== null,
+        isAiFlow: pendingAnswers !== null || !!view.aiQuestion || !!view.aiPlans,
+        skipAi,
         results: view.results,
         currentIndex: view.currentIndex,
         hasError: view.hasError,

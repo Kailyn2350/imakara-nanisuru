@@ -7,6 +7,7 @@ import {
   isInLanguage,
   nextQuestion,
   readJson,
+  runWithHedge,
   toPlans,
   toQuestion,
   toRanking,
@@ -50,6 +51,28 @@ describe('AI 질문', () => {
   it('쓸 수 없는 답이 계속 오면 null을 준다', async () => {
     const req = { locale: 'ko' as const, companion: 'couple', turns, hour: 20 };
     expect(await nextQuestion(reply('{}'), req)).toBeNull();
+  });
+});
+
+describe('느린 응답', () => {
+  const later = (value: string, ms: number) =>
+    new Promise<string>((resolve) => setTimeout(() => resolve(value), ms));
+
+  it('오래 걸리면 한 번 더 보내고 먼저 온 답을 쓴다', async () => {
+    let calls = 0;
+    const run = () => (++calls === 1 ? later('slow', 400) : later('fast', 5));
+    expect(await runWithHedge(run, 20)).toBe('fast');
+    expect(calls).toBe(2);
+  });
+
+  it('바로 답하거나 바로 실패하면 다시 보내지 않는다', async () => {
+    let calls = 0;
+    expect(await runWithHedge(() => (++calls, later('ok', 1)), 30)).toBe('ok');
+    await expect(
+      runWithHedge(() => (++calls, Promise.reject(new Error('limit'))), 30)
+    ).rejects.toThrow();
+    await later('', 50);
+    expect(calls).toBe(2);
   });
 });
 

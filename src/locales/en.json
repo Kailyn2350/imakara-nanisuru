@@ -32,12 +32,16 @@
     "restart": "Start over",
     "stepOf": "Step {{current}} / {{total}}",
     "searchWith": "Search with {{count}} filters",
-    "searchAsIs": "Search without filters"
+    "searchAsIs": "Search without filters",
+    "aiBadge": "AI is tailoring questions to your answers",
+    "aiThinking": "Thinking of the next question…",
+    "aiSkip": "Use the quick standard questions"
   },
   "loading": {
     "title": "Finding the right place for now...",
     "subtitle": "Sorting by your location and the time of day",
-    "near": "Searching around {{label}}"
+    "near": "Searching around {{label}}",
+    "aiTitle": "AI is comparing places with your answers..."
   },
   "result": {
     "candidateCount": "Other options {{current}} / {{total}}",
@@ -76,7 +80,9 @@
     "reviewsLink": "See latest reviews on Google Maps →",
     "originalName": "Japanese name",
     "partnerTitle": "Find tickets & bookings",
-    "partnerNote": "Opens an external booking site"
+    "partnerNote": "Opens an external booking site",
+    "aiMatch": "Looks like a fit for “{{answer}}”",
+    "aiRank": "AI’s #{{rank}} pick for your answers"
   },
   "proModal": {
     "badge": "Phase 2 Coming Soon",

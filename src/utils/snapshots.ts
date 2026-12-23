@@ -1,11 +1,14 @@
 import { getLocale } from './i18n';
-import type { AnswerRecord, LocationState, PlaceItem } from '../types/place';
+import type { AiPlan } from '../types/ai';
+import type { AnswerRecord, LocationState, PlaceItem, QuestionNode } from '../types/place';
 
 export interface Snapshot {
   screen: 'landing' | 'questions' | 'results';
   location: LocationState | null;
   answers: AnswerRecord[];
   questionId: string;
+  aiQuestion?: QuestionNode; // AI가 만든 질문을 보여 주는 중이면 기본 질문 대신 쓴다
+  aiPlans?: AiPlan[]; // AI가 정한 검색 조건 (범위를 넓혀 다시 찾을 때 그대로 쓴다)
   results: PlaceItem[];
   currentIndex: number;
   radiusExpanded: boolean;
