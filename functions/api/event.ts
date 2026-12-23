@@ -9,7 +9,7 @@ export interface KvLike {
   }>;
 }
 
-const ALLOWED = /^(pro_open|pro_want|ai_(start|done|fallback|skip)|partner_(klook|kkday|asoview))_(ja|ko|en)$/;
+const ALLOWED = /^(pro_open|pro_want|ai_(start|done|fallback|skip|typed)|partner_(klook|kkday|asoview))_(ja|ko|en)$/;
 
 function today(): string {
   // 일본 시간 기준 날짜

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AnswerRecord, PlaceItem } from '../types/place';
+import { isKnownChain } from './chains';
 import { isCandidates } from '../server/aiGuide';
 import { applyRanking, mergePlaces, toCandidate } from './aiGuide';
 
@@ -49,5 +50,13 @@ describe('AI 후보', () => {
       ['a', 2, undefined],
       ['b', undefined, undefined],
     ]);
+  });
+});
+
+describe('체인점 구분', () => {
+  it('잘 알려진 체인만 체인으로 본다', () => {
+    expect(isKnownChain('一軒め酒場 横浜西口店')).toBe(true);
+    expect(isKnownChain('鳥貴族 渋谷店')).toBe(true);
+    expect(isKnownChain('レトロ居酒屋 大阪屋 梅田店')).toBe(false);
   });
 });

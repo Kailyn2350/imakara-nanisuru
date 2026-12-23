@@ -10,6 +10,7 @@ import {
   runWithHedge,
   toPlans,
   toQuestion,
+  topicFor,
   toRanking,
   type AiBinding,
 } from './aiGuide';
@@ -20,7 +21,10 @@ const knownTags = new Set(
 const reply = (content: string): AiBinding => ({
   run: async () => ({ choices: [{ message: { content } }] }),
 });
-const turns = [{ question: '지금 누구랑 있어요?', answer: '연인·데이트' }];
+const turns = [
+  { question: '지금 누구랑 있어요?', answer: '연인·데이트' },
+  { question: '지금 뭐 하고 싶어요?', answer: '든든하게 밥 먹기' },
+];
 
 describe('AI 질문', () => {
   it('검색 태그는 모두 기본 질문에 있는 태그다', () => {
@@ -28,7 +32,8 @@ describe('AI 질문', () => {
       ...Object.entries(GENRES).flatMap(([id, g]) => [id, g.intent, ...Object.keys(g.styles)]),
       ...Object.values(EXTRAS).flat(),
     ];
-    expect(tags.filter((tag) => !knownTags.has(tag))).toEqual([]);
+    // 체인점·동네 가게 취향은 AI 질문에만 있고 점수 계산에서 쓴다
+    expect(tags.filter((tag) => !knownTags.has(tag))).toEqual(['chain', 'local_shop']);
   });
 
   it('모델 응답 형식이 달라도 JSON을 읽는다', () => {
@@ -49,8 +54,25 @@ describe('AI 질문', () => {
   });
 
   it('쓸 수 없는 답이 계속 오면 null을 준다', async () => {
-    const req = { locale: 'ko' as const, companion: 'couple', turns, hour: 20 };
+    const req = { locale: 'ko' as const, companion: 'couple', activity: 'meal' as const, turns, hour: 20 };
     expect(await nextQuestion(reply('{}'), req)).toBeNull();
+  });
+});
+
+describe('질문 주제와 예산', () => {
+  it('고른 활동에 맞는 것을 묻는다', () => {
+    expect(topicFor(0, 'couple', 'meal')).toContain('how long the couple');
+    expect(topicFor(0, 'friends', 'meal')).toContain('what they want to eat');
+    expect(topicFor(1, 'friends', 'meal')).toContain('chain');
+    expect(topicFor(0, 'solo', 'time')).toContain('how much time');
+    expect(topicFor(0, 'solo', null)).toContain('typed');
+  });
+
+  it('이자카야를 저렴하게 고르면 3,000엔 이하로 찾는다', () => {
+    const plan = (genre: string) =>
+      toPlans({ plans: [{ genre, extras: ['lively', 'budget_1500'] }] })[0].tags;
+    expect(plan('izakaya')).toContain('budget_3000');
+    expect(plan('meal')).toContain('budget_1500');
   });
 });
 
@@ -125,7 +147,7 @@ describe('/api/ai', () => {
     question: '사귄 지 얼마나 됐어요?',
     options: ['1년 이내', '1~3년', '3년 이상'].map((label) => ({ emoji: '💕', label })),
   });
-  const body = { locale: 'ko', companion: 'couple', turns };
+  const body = { locale: 'ko', companion: 'couple', activity: 'meal', turns };
 
   it('다른 사이트·과도한 요청·잘못된 요청을 막는다', async () => {
     const ai = reply(good);

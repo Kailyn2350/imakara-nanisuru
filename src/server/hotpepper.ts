@@ -5,6 +5,7 @@ import { canVisitNow, getJstNow, getOpenStatus } from '../utils/openingHours';
 /** Cloudflare Worker / Vercel / 로컬 개발 서버가 공유하는 핫페퍼 추천 로직 */
 const HOTPEPPER_ENDPOINT = 'https://webservice.recruit.co.jp/hotpepper/gourmet/v1/';
 const MIN_RESULTS = 3;
+const NEXT_BUDGET: Record<string, string> = { budget_1500: 'budget_3000', budget_3000: 'budget_5000' };
 
 export interface RecommendEnv {
   HOTPEPPER_API_KEY?: string;
@@ -230,11 +231,18 @@ export async function recommendPlaces(
   const tags = new Set(req.selectedTags);
   const budgetTag = ['budget_5000', 'budget_3000', 'budget_1500'].find((tag) => tags.has(tag));
 
-  const search = async (options: { includeKeyword: boolean; includePrivateRoom: boolean }) => {
-    const shops = await fetchShops(buildHotPepperParams(req, apiKey, now.minutes, options));
+  const search = async (
+    options: { includeKeyword: boolean; includePrivateRoom: boolean },
+    budget = budgetTag
+  ) => {
+    // 예산을 바꿔 찾을 때는 원래 예산 태그 대신 새 예산만 넣는다
+    const selectedTags = req.selectedTags.filter((tag) => !tag.startsWith('budget_') || tag === budget);
+    const shops = await fetchShops(
+      buildHotPepperParams({ ...req, selectedTags }, apiKey, now.minutes, options)
+    );
     return shops
       .map((shop) => normalizeHotPepperShop(shop, req.lat, req.lng, env.AFFILIATE_BASE_URL))
-      .filter((place) => !budgetTag || place.tags.includes(budgetTag))
+      .filter((place) => !budget || place.tags.includes(budget))
       .filter((place) =>
         canVisitNow(getOpenStatus(place.openHoursText, now), place.walkingMinutes)
       );
@@ -258,11 +266,18 @@ export async function recommendPlaces(
         options: { includeKeyword: false, includePrivateRoom: false },
         note: '※個室・静かさなどの条件をゆるめて探したお店です',
       },
+      // 마지막으로 예산을 한 단계만 올린다
+      budgetTag &&
+        budgetTag in NEXT_BUDGET && {
+          options: { includeKeyword: false, includePrivateRoom: false },
+          budget: NEXT_BUDGET[budgetTag],
+          note: '※予算を少し広げて探したお店です',
+        },
     ];
     for (const step of steps) {
       if (!step || places.length >= MIN_RESULTS) continue;
       const seen = new Set(places.map((p) => p.id));
-      const extra = (await search(step.options)).filter((p) => !seen.has(p.id));
+      const extra = (await search(step.options, 'budget' in step ? step.budget : undefined)).filter((p) => !seen.has(p.id));
       if (extra.length > 0) fallbackUsed = true;
       places = [...places, ...extra.map((p) => ({ ...p, conditionNote: step.note }))];
     }

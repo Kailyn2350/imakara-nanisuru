@@ -35,7 +35,27 @@
     "searchAsIs": "こだわらずこのまま探す",
     "aiBadge": "AIがあなたの答えに合わせて質問しています",
     "aiThinking": "次の質問を考えています…",
-    "aiSkip": "いつもの質問でさっと選ぶ"
+    "aiSkip": "いつもの質問でさっと選ぶ",
+    "typeLabel": "自由に入力",
+    "typePlaceholder": "自由に入力（例：お腹いっぱい食べたい）",
+    "typeSubmit": "この内容で進む"
+  },
+  "activity": {
+    "title": "今、何がしたい？",
+    "meal": "しっかりご飯",
+    "mealSub": "ランチ・ラーメン・焼肉",
+    "cafe": "カフェ",
+    "cafeSub": "コーヒー・ケーキ",
+    "drink": "お酒を飲む",
+    "drinkSub": "居酒屋・バー・飲み放題",
+    "see": "何かを見に行く",
+    "seeSub": "水族館・美術館・映画",
+    "play": "思いきり遊ぶ",
+    "playSub": "カラオケ・ゲーム・ボウリング",
+    "walk": "散歩・景色",
+    "walkSub": "夜景・海辺・公園・街歩き",
+    "time": "時間をつぶす",
+    "timeSub": "30分から数時間まで"
   },
   "loading": {
     "title": "今ぴったりの場所をピックアップ中...",
@@ -135,7 +155,7 @@
     "smoking_ok": "喫煙可",
     "walk_view": "歩く・景色",
     "indoor_play": "室内で遊ぶ",
-    "cafe": "カフェ・スイーツ",
+    "cafe": "カフェ",
     "cafe_coffee": "こだわりコーヒー",
     "cafe_sweets": "スイーツ重視",
     "cafe_night": "夜カフェ",

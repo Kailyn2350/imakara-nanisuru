@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { AI_QUESTION_COUNT, type AiPlan } from '../types/ai';
+import { aiQuestionCount, FIXED_QUESTIONS, MAX_TYPED_ANSWER, type AiPlan } from '../types/ai';
 import type {
   AnswerRecord,
   CuratedSpot,
@@ -17,7 +17,17 @@ import { getLocale, localeHome } from '../utils/i18n';
 import { isSamePlace } from '../utils/samePlace';
 import { matchesSelectedGenre, rankCuratedSpots, rankPlaces } from '../utils/scoring';
 import { getJstNow } from '../utils/openingHours';
-import { fetchAiPlans, fetchAiQuestion, isAiAnswer, mergePlaces, rankWithAi } from '../utils/aiGuide';
+import {
+  activityQuestion,
+  BASIC_INTENT,
+  canUseAi,
+  countAiUse,
+  fetchAiPlans,
+  fetchAiQuestion,
+  isAiAnswer,
+  mergePlaces,
+  rankWithAi,
+} from '../utils/aiGuide';
 import { trackEvent } from '../utils/track';
 import { loadSnapshots, saveSnapshots, type Snapshot } from '../utils/snapshots';
 
@@ -31,6 +41,7 @@ interface AppContextValue {
   isAiThinking: boolean;
   isAiFlow: boolean;
   skipAi: () => void;
+  answerWithText: (text: string) => void;
   results: PlaceItem[];
   currentIndex: number;
   hasError: boolean;
@@ -256,22 +267,45 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const showBasicQuestions = useCallback(
-    (loc: LocationState, answers: AnswerRecord[]) =>
+    (loc: LocationState, answers: AnswerRecord[]) => {
+      // 뭘 하고 싶은지 이미 골랐으면 같은 질문을 다시 하지 않는다
+      const node = questionMap[BASIC_NEXT_QUESTION];
+      const intent = BASIC_INTENT[answers[1]?.optionId ?? ''];
+      const option = node?.options.find((o) => o.tag === intent);
+      const kept = answers.slice(0, 1);
+      if (node && option?.nextQuestionId)
+        kept.push({ questionId: node.id, optionId: option.id, tag: option.tag, label: option.label });
       show(
         {
           ...LANDING,
           screen: 'questions',
           location: loc,
-          answers: answers.slice(0, 1),
-          questionId: BASIC_NEXT_QUESTION,
+          answers: kept,
+          questionId: (kept.length > 1 && option?.nextQuestionId) || BASIC_NEXT_QUESTION,
         },
         'push'
-      ),
+      );
+    },
     [show]
   );
 
   const askAi = useCallback(
     async (loc: LocationState, answers: AnswerRecord[]) => {
+      // 오늘 쓸 만큼 썼으면 기본 질문으로 이어 간다 (이미 시작한 질문은 끝까지 한다)
+      if (answers.length === 1) {
+        if (!canUseAi()) return showBasicQuestions(loc, answers);
+        return show(
+          {
+            ...LANDING,
+            screen: 'questions',
+            location: loc,
+            answers,
+            questionId: FIRST_QUESTION,
+            aiQuestion: activityQuestion(),
+          },
+          'push'
+        );
+      }
       const id = ++requestId.current;
       setPendingAnswers(answers);
       window.scrollTo(0, 0);
@@ -289,7 +323,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             ...option,
           })),
         };
-        if (answers.length === 1) trackEvent(`ai_start_${getLocale()}`);
+        if (answers.length === FIXED_QUESTIONS) trackEvent(`ai_start_${getLocale()}`);
         show(
           {
             ...LANDING,
@@ -329,6 +363,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!plans) {
         try {
           plans = await fetchAiPlans(answers);
+          countAiUse();
         } catch {
           if (id !== requestId.current) return;
           trackEvent(`ai_fallback_${getLocale()}`);
@@ -403,6 +438,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [startWithLocation]);
 
+  /** AI 질문에 답한 뒤: 질문이 남았으면 다음 질문, 끝났으면 검색 */
+  const continueAi = useCallback(
+    (loc: LocationState, answers: AnswerRecord[]) => {
+      if (answers.length >= FIXED_QUESTIONS + aiQuestionCount(answers[0]?.tag))
+        void searchWithAi(loc, answers, undefined, false, 'push');
+      else void askAi(loc, answers);
+    },
+    [askAi, searchWithAi]
+  );
+
+  const answerWithText = useCallback(
+    (text: string) => {
+      const label = text.replace(/\s+/g, ' ').trim().slice(0, MAX_TYPED_ANSWER);
+      const node = view.aiQuestion;
+      if (!label || !node || !view.location) return;
+      trackEvent(`ai_typed_${getLocale()}`);
+      continueAi(view.location, [
+        ...view.answers,
+        { questionId: node.id, optionId: 'typed', tag: '', label, question: node.title },
+      ]);
+    },
+    [view, continueAi]
+  );
+
   const selectAnswer = useCallback(
     (optionId: string) => {
       const node = view.aiQuestion ?? questionMap[view.questionId];
@@ -413,12 +472,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ...view.answers,
         { questionId: node.id, optionId: option.id, tag: option.tag, label: option.label, question: node.title },
       ];
-      if (view.aiQuestion && answers.length > AI_QUESTION_COUNT) {
-        void searchWithAi(view.location, answers, undefined, false, 'push');
-        return;
-      }
       if (view.aiQuestion || node.id === FIRST_QUESTION) {
-        void askAi(view.location, answers);
+        continueAi(view.location, answers);
         return;
       }
       if (option.nextQuestionId && questionMap[option.nextQuestionId]) {
@@ -427,7 +482,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         void search(view.location, answers, view.questionId, false, 'push');
       }
     },
-    [view, show, search, askAi, searchWithAi]
+    [view, show, search, continueAi]
   );
 
   const submitMultiSelect = useCallback(
@@ -510,6 +565,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isAiThinking: pendingAnswers !== null,
         isAiFlow: pendingAnswers !== null || !!view.aiQuestion || !!view.aiPlans,
         skipAi,
+        answerWithText,
         results: view.results,
         currentIndex: view.currentIndex,
         hasError: view.hasError,
