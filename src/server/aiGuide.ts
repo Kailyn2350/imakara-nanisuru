@@ -306,8 +306,24 @@ export async function nextQuestion(
   return null;
 }
 
+/** AI가 식사 종류를 빠뜨렸을 때 답에 나온 음식 이름으로 채운다 (나중에 한 답이 우선) */
+const MEAL_WORDS: [string, RegExp][] = [
+  ['cuisine_japanese', /초밥|스시|일식|돈카츠|돈까스|텐동|튀김|덮밥|우동|소바|寿司|鮨|すし|和食|定食|天ぷら|とんかつ|丼|うどん|そば|sushi|tempura|tonkatsu|japanese/i],
+  ['yakiniku_only', /야키니쿠|소고기|고기 ?구이|焼肉|焼き肉|yakiniku|grilled meat/i],
+  ['cuisine_korean_yakiniku', /한식|삼겹살|韓国|サムギョプサル|korean/i],
+  ['cuisine_italian', /파스타|피자|양식|이탈리|パスタ|ピザ|洋食|イタリアン|pasta|pizza|italian|western/i],
+  ['cuisine_chinese_ramen', /라멘|라면|중식|중화|만두|ラーメン|中華|餃子|ramen|chinese|dumpling/i],
+];
+function mealFromAnswers(turns: AiTurn[]): string | undefined {
+  for (const { answer } of [...turns].reverse()) {
+    const found = MEAL_WORDS.find(([, words]) => words.test(answer));
+    if (found) return found[0];
+  }
+  return undefined;
+}
+
 /** AI가 고른 장르·취향·조건 중 실제로 검색할 수 있는 조합만 남긴다 */
-export function toPlans(json: Record<string, unknown> | null): AiPlan[] {
+export function toPlans(json: Record<string, unknown> | null, turns: AiTurn[] = []): AiPlan[] {
   const plans: AiPlan[] = [];
   for (const item of Array.isArray(json?.plans) ? json.plans : []) {
     const { genre: id, style, extras } = (item ?? {}) as Record<string, unknown>;
@@ -320,7 +336,9 @@ export function toPlans(json: Record<string, unknown> | null): AiPlan[] {
     );
     // 모델이 취향을 extras에 넣거나 설명을 덧붙여 적기도 해서, 아는 취향 이름이 들어 있으면 받아들인다
     const said = [style, ...(Array.isArray(extras) ? extras : [])].filter((v) => typeof v === 'string');
-    const known = Object.keys(genre.styles).find((name) => said.some((v) => v.includes(name)));
+    const known =
+      Object.keys(genre.styles).find((name) => said.some((v) => v.includes(name))) ??
+      (id === 'meal' ? mealFromAnswers(turns) : undefined);
     // 1,500엔 이하의 이자카야·바는 거의 없어 '저렴하게'도 3,000엔 이하로 찾는다
     const budgeted = picked.map((tag) =>
       tag === 'budget_1500' && (id === 'izakaya' || id === 'bar') ? 'budget_3000' : tag
@@ -372,7 +390,7 @@ export async function makePlans(
   ].join('\n');
   const user = `Local time in Japan: ${req.hour}:00\nAnswers:\n${historyText(req.turns)}`;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const plans = toPlans(await ask(ai, system, user, 200, 0.1));
+    const plans = toPlans(await ask(ai, system, user, 200, 0.1), req.turns);
     if (plans.length > 0) return plans;
   }
   return [];
