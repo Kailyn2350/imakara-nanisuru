@@ -13,6 +13,7 @@ import spotsData from '../data/spots.json';
 import presetsData from '../data/presets.json';
 import { localizePresets, localizeQuestions } from '../utils/localize';
 import { getLocale, localeHome } from '../utils/i18n';
+import { isSamePlace } from '../utils/samePlace';
 import { matchesSelectedGenre, rankCuratedSpots, rankPlaces } from '../utils/scoring';
 import { getJstNow } from '../utils/openingHours';
 import { loadSnapshots, saveSnapshots, type Snapshot } from '../utils/snapshots';
@@ -115,8 +116,8 @@ async function findPlaces(
       selectedTags,
       radiusMeters: expanded ? 4500 : selectedTags.includes('dist_20') ? 3000 : 2000,
     });
-    const seenNames = new Set(curated.map((p) => p.name));
-    return rankPlaces([...curated, ...places.filter((p) => !seenNames.has(p.name))], context);
+    const others = places.filter((p) => !curated.some((c) => isSamePlace(c, p)));
+    return rankPlaces([...curated, ...others], context);
   } catch (err) {
     if (nearby.length > 0) return curated.length > 0 ? curated : nearby;
     throw err;
