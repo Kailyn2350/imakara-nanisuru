@@ -19,6 +19,7 @@ import { onRequestGet as placeGet } from './functions/api/place';
 import { isPreviewBot, isSharePath, shareHtml } from './src/server/sharePage';
 import { lookupPlace } from './src/server/placeLookup';
 import { localeFromPath, localeHome } from './src/utils/i18n';
+import { onRequestPost as photoPost } from './functions/api/photo';
 import { onRequestPost as aiPost, type AiEnv } from './functions/api/ai';
 
 export { AiQuota } from './src/server/aiQuota';
@@ -31,6 +32,7 @@ interface WorkerEnv extends AiEnv {
   ASSETS: AssetsBinding;
   HOTPEPPER_API_KEY?: string;
   AFFILIATE_BASE_URL?: string;
+  GOOGLE_MAPS_API_KEY?: string;
   STATS?: KvLike;
 }
 
@@ -88,6 +90,8 @@ export default {
     if (isSharePath(url.pathname)) return sharePage(request, url, env);
     if (url.pathname.startsWith('/api/ai/') && request.method === 'POST')
       return aiPost({ request, env });
+    if (url.pathname === '/api/photo' && request.method === 'POST')
+      return photoPost({ request, env });
     if (url.pathname === '/api/event' && request.method === 'POST')
       return eventPost({ request, env });
     if (url.pathname === '/api/stats' && request.method === 'GET') return statsGet({ env });
