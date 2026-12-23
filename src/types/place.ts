@@ -30,6 +30,7 @@ export interface PlaceItem {
   reviews?: PlaceReview[]; // Phase 2 Google Places 리뷰 연동용
   externalUrl?: string; // 핫페퍼 상세/예약 URL (제휴 래핑 적용)
   address?: string;
+  shared?: boolean; // 공유 링크로 받은 장소 (거리는 알 수 없다)
   aiRank?: number; // AI가 매긴 순위 (1부터)
   aiMatch?: string; // AI가 이 장소를 고를 때 맞춘 사용자의 답
 }

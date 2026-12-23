@@ -13,6 +13,7 @@ export interface Snapshot {
   currentIndex: number;
   radiusExpanded: boolean;
   hasError: boolean;
+  isShared?: boolean; // 공유 링크로 받은 장소를 보는 중
 }
 
 const STORAGE_KEY = `imakara_session_${getLocale()}`; // 언어마다 따로 저장 (답변 문구가 언어별)

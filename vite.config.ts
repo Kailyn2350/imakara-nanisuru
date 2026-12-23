@@ -8,6 +8,8 @@ import spotsHandler from './api/spots';
 import geocodeHandler from './api/geocode';
 import { AREA_GUIDES } from './src/guides/areas';
 import { renderAbout, renderGuide, renderSitemap } from './src/guides/render';
+import { onRequestGet as placeGet } from './functions/api/place';
+import { isSharePath } from './src/server/sharePage';
 import { localizeHtml } from './src/guides/localeHtml';
 
 function localApiProxyPlugin(): Plugin {
@@ -19,6 +21,14 @@ function localApiProxyPlugin(): Plugin {
       });
       server.middlewares.use('/api/spots', (req, res) => {
         void spotsHandler(req, res);
+      });
+      server.middlewares.use('/api/place', (req, res) => {
+        const request = new Request(`http://localhost${req.originalUrl}`);
+        void placeGet({ request, env: process.env }).then(async (response) => {
+          res.statusCode = response.status;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(await response.text());
+        });
       });
       server.middlewares.use('/api/geocode', (req, res) => {
         void geocodeHandler(req, res);
@@ -56,7 +66,7 @@ function areaGuidesPlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const path = (req.url ?? '').split('?')[0].replace(/^\/|\/$/g, '');
-        if (path === 'ko' || path === 'en') {
+        if (path === 'ko' || path === 'en' || isSharePath(`/${path}`)) {
           req.url = '/';
           return next();
         }

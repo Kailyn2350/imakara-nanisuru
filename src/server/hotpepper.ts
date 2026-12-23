@@ -208,6 +208,16 @@ async function fetchShops(params: URLSearchParams): Promise<HotPepperShop[]> {
   return json.results?.shop ?? [];
 }
 
+/** 공유 링크의 가게 번호로 가게 하나를 찾는다. 결과는 저장하지 않는다 */
+export async function lookupHotPepperShop(id: string, env: RecommendEnv): Promise<PlaceItem | null> {
+  if (!env.HOTPEPPER_API_KEY) return null;
+  const params = new URLSearchParams({ key: env.HOTPEPPER_API_KEY, id, format: 'json' });
+  const [shop] = await fetchShops(params);
+  return shop
+    ? normalizeHotPepperShop(shop, Number(shop.lat), Number(shop.lng), env.AFFILIATE_BASE_URL)
+    : null;
+}
+
 export function isValidRecommendRequest(body: unknown): body is RecommendRequest {
   const req = body as Partial<RecommendRequest> | null;
   return (

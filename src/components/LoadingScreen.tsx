@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { t } from '../utils/i18n';
 
 export const LoadingScreen: React.FC = () => {
-  const { answers, location, isAiFlow } = useApp();
+  const { answers, location, isAiFlow, isShared } = useApp();
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center animate-fade-slide-up">
@@ -16,10 +16,10 @@ export const LoadingScreen: React.FC = () => {
       </div>
 
       <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-        {t(isAiFlow ? 'loading.aiTitle' : 'loading.title')}
+        {t(isShared ? 'loading.sharedTitle' : isAiFlow ? 'loading.aiTitle' : 'loading.title')}
       </h2>
       <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-        {location ? t('loading.near', { label: location.label }) : t('loading.subtitle')}
+        {location ? t('loading.near', { label: location.label }) : !isShared && t('loading.subtitle')}
       </p>
 
       {/* Condition Summary Tags */}

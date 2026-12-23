@@ -39,6 +39,14 @@ export function buildSpotsSql(lat: number, lng: number, radiusMeters: number, li
     LIMIT ${limit}`;
 }
 
+/** 번호(n123, w123, r123)로 하나만 찾는 SQL */
+export function buildSpotByIdSql(id: string): string {
+  if (!/^[nwr]\d{1,12}$/.test(id)) throw new Error('Invalid OSM id');
+  return `SELECT osm_type, osm_id, tags, ST_PointOnSurface(geom) AS geom
+    FROM postpass_pointpolygon
+    WHERE osm_type = '${id[0].toUpperCase()}' AND osm_id = ${id.slice(1)} LIMIT 1`;
+}
+
 // 성인 시설과 사행성 업소
 const ADULT =
   /ストリップ|パチンコ|スロット|アダルト|DVD|個室ビデオ|雀荘|麻雀|信長書店|光音座|駅前パレス|駅前ロマン|サントロペ|日活|シネロマン|国際劇場|ソープ|ヘルス|ラブホ|^有料拝観エリア$/;

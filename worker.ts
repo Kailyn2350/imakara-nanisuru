@@ -15,6 +15,10 @@ import {
   onRequestGet as statsGet,
   type KvLike,
 } from './functions/api/event';
+import { onRequestGet as placeGet } from './functions/api/place';
+import { isPreviewBot, isSharePath, shareHtml } from './src/server/sharePage';
+import { lookupPlace } from './src/server/placeLookup';
+import { localeFromPath, localeHome } from './src/utils/i18n';
 import { onRequestPost as aiPost, type AiEnv } from './functions/api/ai';
 
 export { AiQuota } from './src/server/aiQuota';
@@ -28,6 +32,24 @@ interface WorkerEnv extends AiEnv {
   HOTPEPPER_API_KEY?: string;
   AFFILIATE_BASE_URL?: string;
   STATS?: KvLike;
+}
+
+/** 공유 링크: 첫 화면 HTML에 메신저 미리보기용 제목과 그림을 넣어 보낸다 */
+async function sharePage(request: Request, url: URL, env: WorkerEnv): Promise<Response> {
+  const home = await env.ASSETS.fetch(
+    new Request(new URL(localeHome(localeFromPath(url.pathname)), url))
+  );
+  if (!home.ok) return home;
+  const place = isPreviewBot(request.headers.get('User-Agent'))
+    ? await lookupPlace(url.searchParams, env).catch(() => null)
+    : null;
+  return new Response(shareHtml(await home.text(), url, place), {
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex',
+    },
+  });
 }
 
 export default {
@@ -61,6 +83,9 @@ export default {
       });
     }
 
+    if (url.pathname === '/api/place' && request.method === 'GET')
+      return placeGet({ request, env });
+    if (isSharePath(url.pathname)) return sharePage(request, url, env);
     if (url.pathname.startsWith('/api/ai/') && request.method === 'POST')
       return aiPost({ request, env });
     if (url.pathname === '/api/event' && request.method === 'POST')
