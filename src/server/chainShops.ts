@@ -1,5 +1,6 @@
 import type { PlaceItem, RecommendRequest } from '../types/place';
 import presets from '../data/presets.json';
+import photos from '../data/chainPhotos.json';
 import snapshot from '../data/chainShops.json';
 import {
   brandOf,
@@ -70,6 +71,8 @@ function howMany(tags: string[]): number {
 function toPlace(row: ChainRow, brand: ChainBrand, lat: number, lng: number): PlaceItem {
   const [id, name, placeLat, placeLng, hours] = row;
   const { kind } = brand;
+  // 브랜드마다 한 장씩 고른 위키미디어 사진 (다른 지점이나 메뉴일 수 있어 화면에 밝힌다)
+  const photo = (photos as Record<string, { url: string; credit: string; page: string }>)[brand.id];
   const distanceMeters = calculateDistanceMeters(lat, lng, placeLat, placeLng);
   return {
     id: `chain_${id}`,
@@ -79,7 +82,9 @@ function toPlace(row: ChainRow, brand: ChainBrand, lat: number, lng: number): Pl
     nameEn: brand.en,
     category: kind.category,
     description: '全国にあるおなじみのチェーン店。ひとりでも友達とでも気軽に入れます。',
-    imageUrl: null,
+    imageUrl: photo?.url ?? null,
+    imageCredit: photo?.credit,
+    imageCreditUrl: photo?.page,
     lat: placeLat,
     lng: placeLng,
     distanceMeters,

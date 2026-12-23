@@ -28,7 +28,7 @@ export const ABOUT_BODY = `
 <li>お店の情報：Powered by <a href="https://webservice.recruit.co.jp/" target="_blank" rel="noopener">ホットペッパーグルメ Webサービス</a></li>
 <li>地図・スポット・チェーン店の情報：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>（ODbL）</li>
 <li>スポットの説明の一部：<a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">ウィキペディア日本語版</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。冒頭の文を抜粋しています。</li>
-<li>スポットの写真：<a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>。作者とライセンスは、各写真の下のリンクから確認できます。</li>
+<li>スポット・チェーン店の写真：<a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>。作者とライセンスは、各写真の下のリンクから確認できます。</li>
 </ul>
 
 <h2>ご利用の前に</h2>
