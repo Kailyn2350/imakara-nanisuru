@@ -1,5 +1,6 @@
 import type { CuratedSpot, PlaceItem } from '../types/place';
 import spotsData from '../data/spots.json';
+import { lookupChainShop } from './chainShops';
 import { lookupHotPepperShop, type RecommendEnv } from './hotpepper';
 import { lookupOsmSpot, lookupWikiSpot } from './overpassSpots';
 
@@ -29,6 +30,9 @@ export async function lookupPlace(
 
     const wiki = id('wiki', /^\d{1,10}$/);
     if (wiki) return lookupWikiSpot(wiki);
+
+    const chain = id('chain', /^[nwr]\d{1,12}$/);
+    if (chain) return lookupChainShop(chain);
 
     const osm = id('osm', /^[nwr]\d{1,12}$/);
     if (osm) return lookupOsmSpot(osm);

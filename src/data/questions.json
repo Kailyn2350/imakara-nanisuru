@@ -272,6 +272,14 @@
           "nextQuestionId": "q5_a_chips"
         },
         {
+          "id": "opt_meal_burger",
+          "label": "ハンバーガー・ファストフード",
+          "subLabel": "安くてサクッと、友達と気軽に",
+          "emoji": "🍔",
+          "tag": "burger",
+          "nextQuestionId": "q5_a_chips"
+        },
+        {
           "id": "opt_meal_tabe",
           "label": "食べ放題で思いっきり満腹！",
           "subLabel": "ビュッフェや焼肉食べ放題",

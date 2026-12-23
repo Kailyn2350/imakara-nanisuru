@@ -130,9 +130,10 @@
     "notifyThanks": "ありがとうございます！声が多い機能から開発を進めます。"
   },
   "ad": {
-    "label": "Sponsored",
-    "slotAria": "広告枠",
-    "slotPlaceholder": "広告スペース（320×50 / レスポンシブバナー対応）"
+    "slotAria": "広告",
+    "title": "近くの体験・チケットを探す",
+    "areaTitle": "{{area}}の体験・チケットを探す",
+    "partner": "{{partner}}で見る"
   },
   "seo": {
     "title": "日本全国で「今から何する？」に迷ったときのエリアガイド",
@@ -235,7 +236,10 @@
     "indoor": "室内",
     "free": "無料",
     "midnight": "深夜OK",
-    "bench": "ベンチあり"
+    "bench": "ベンチあり",
+    "burger": "ハンバーガー・軽食",
+    "curry": "カレー",
+    "chain": "チェーン店"
   },
   "app": {
     "themeLight": "ライトモードに切替",

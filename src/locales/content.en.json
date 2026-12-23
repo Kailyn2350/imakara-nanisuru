@@ -148,6 +148,10 @@
      "Chinese, ramen, gyoza",
      "Hearty and filling"
     ],
+    "opt_meal_burger": [
+     "Burgers & fast food",
+     "Cheap, quick, easy with friends"
+    ],
     "opt_meal_tabe": [
      "All-you-can-eat!",
      "Buffets and yakiniku tabehodai"
@@ -848,7 +852,17 @@
   "テーマパーク": "Theme park",
   "遊園地": "Amusement park",
   "温浴施設": "Bathing facility",
-  "スーパー銭湯": "Super sento"
+  "スーパー銭湯": "Super sento",
+  "ハンバーガー": "Burgers",
+  "フライドチキン": "Fried chicken",
+  "サンドイッチ": "Sandwiches",
+  "牛丼": "Beef bowls",
+  "定食": "Set meals",
+  "カレー": "Curry",
+  "回転寿司": "Conveyor-belt sushi",
+  "ファミレス": "Family restaurant",
+  "パスタ": "Pasta",
+  "ドーナツ": "Donuts"
  },
  "descriptions": [
   [
@@ -936,5 +950,6 @@
   "relaxed": "* Found by loosening the \"{{keyword}}\" filter",
   "relaxedRoom": "* Found by loosening filters like private room or quiet",
   "relaxedBudget": "* Found by raising the budget slightly"
- }
+ },
+ "chainDescription": "A familiar chain found all over Japan. Easy to drop into alone or with friends."
 }

@@ -1,5 +1,7 @@
 import type { PlaceItem, RecommendRequest, RecommendResponse } from '../types/place';
 import { calculateDistanceMeters, estimateWalkingMinutes } from '../utils/location';
+import { findChains } from './chainShops';
+import { brandOf, DISHES } from '../utils/chainBrands';
 import { canVisitNow, getJstNow, getOpenStatus } from '../utils/openingHours';
 
 /** Cloudflare Worker / Vercel / 로컬 개발 서버가 공유하는 핫페퍼 추천 로직 */
@@ -137,6 +139,10 @@ export function normalizeHotPepperShop(
 
 function getKeyword(tags: Set<string>): string | undefined {
   if (tags.has('outlet')) return '電源';
+  const dish = DISHES.find(({ tag }) => tags.has(tag));
+  if (dish) return dish.keyword;
+  if (tags.has('burger')) return 'ハンバーガー';
+  if (tags.has('curry')) return 'カレー';
   if (tags.has('cafe_sweets')) return 'スイーツ';
   if (tags.has('cafe_night')) return '夜カフェ';
   if (tags.has('bar_beer')) return 'ビール';
@@ -239,6 +245,8 @@ export async function recommendPlaces(
   }
 
   const now = getJstNow();
+  // 핫페퍼에 없는 체인점은 지도 데이터에서 함께 찾는다
+  const chainsFound = findChains(req, now).catch((): PlaceItem[] => []);
   const tags = new Set(req.selectedTags);
   const budgetTag = ['budget_5000', 'budget_3000', 'budget_1500'].find((tag) => tags.has(tag));
 
@@ -293,9 +301,13 @@ export async function recommendPlaces(
       places = [...places, ...extra.map((p) => ({ ...p, conditionNote: step.note }))];
     }
 
-    return { places, source: 'hotpepper', fallbackUsed };
+    const listed = new Set(places.map((p) => brandOf(p.name)?.id).filter(Boolean));
+    const chains = (await chainsFound).filter((p) => !listed.has(brandOf(p.name)?.id));
+    return { places: [...places, ...chains], source: 'hotpepper', fallbackUsed };
   } catch (err) {
     console.error('recommendPlaces failed', err instanceof Error ? err.message : err);
+    const chains = await chainsFound;
+    if (chains.length > 0) return { places: chains, source: 'hotpepper', fallbackUsed: true };
     return { places: [], source: 'error', message: 'HotPepper request failed' };
   }
 }
