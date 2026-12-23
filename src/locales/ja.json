@@ -61,7 +61,8 @@
     "title": "今ぴったりの場所をピックアップ中...",
     "subtitle": "現在地と時間帯に合わせて並べています",
     "near": "{{label}}周辺で探しています",
-    "aiTitle": "AIがあなたの答えと候補を見比べています…"
+    "aiTitle": "AIがあなたの答えと候補を見比べています…",
+    "sharedTitle": "送られてきた場所を開いています…"
   },
   "result": {
     "candidateCount": "ほかの候補 {{current}} / {{total}}",
@@ -102,7 +103,16 @@
     "partnerTitle": "チケット・予約を探す",
     "partnerNote": "外部の予約サイトに移動します",
     "aiMatch": "「{{answer}}」という答えに合いそうです",
-    "aiRank": "AIがあなたの答えを見て選んだ {{rank}}位"
+    "aiRank": "AIがあなたの答えを見て選んだ {{rank}}位",
+    "sendToFriend": "いっしょに行く人に送る",
+    "sharedLink": "コピーしました。LINEなどに貼り付けてください",
+    "sharedBanner": "📩 提案された今日の候補です",
+    "sharedGo": "ここに決定！（地図を開く）",
+    "sharedMore": "近くの別の場所を探す",
+    "sharedArea": "{{name}}の近く",
+    "sharedMissingTitle": "この場所を表示できませんでした",
+    "sharedMissingSubtitle": "お店の掲載が終わったか、通信がうまくいかなかったようです。今いる場所から新しく探してみませんか？",
+    "sharedStart": "自分で探してみる"
   },
   "proModal": {
     "badge": "Phase 2 Coming Soon",

@@ -12,8 +12,8 @@ import type {
 import questionsData from '../data/questions.json';
 import spotsData from '../data/spots.json';
 import presetsData from '../data/presets.json';
-import { localizePresets, localizeQuestions } from '../utils/localize';
-import { getLocale, localeHome } from '../utils/i18n';
+import { localizePlace, localizePresets, localizeQuestions } from '../utils/localize';
+import { getLocale, localeHome, t } from '../utils/i18n';
 import { isSamePlace } from '../utils/samePlace';
 import { matchesSelectedGenre, rankCuratedSpots, rankPlaces } from '../utils/scoring';
 import { getJstNow } from '../utils/openingHours';
@@ -28,6 +28,7 @@ import {
   mergePlaces,
   rankWithAi,
 } from '../utils/aiGuide';
+import { openedShareQuery } from '../utils/share';
 import { trackEvent } from '../utils/track';
 import { loadSnapshots, saveSnapshots, type Snapshot } from '../utils/snapshots';
 
@@ -40,6 +41,8 @@ interface AppContextValue {
   currentQuestion: QuestionNode | null;
   isAiThinking: boolean;
   isAiFlow: boolean;
+  isShared: boolean;
+  exploreNearby: () => void;
   skipAi: () => void;
   answerWithText: (text: string) => void;
   results: PlaceItem[];
@@ -179,7 +182,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     snapshots.current = loadSnapshots();
     return snapshots.current[currentStep()] ?? LANDING;
   });
-  const [isLoading, setIsLoading] = useState(false);
+  // 공유 링크로 처음 들어왔으면 그 장소부터 불러온다 (새로고침이면 위에서 이어진다)
+  const [sharedQuery] = useState(() =>
+    window.history.state?.step === undefined || !snapshots.current[currentStep()] ? openedShareQuery() : null
+  );
+  const [isLoading, setIsLoading] = useState(sharedQuery !== null);
   const [pendingAnswers, setPendingAnswers] = useState<AnswerRecord[] | null>(null); // AI가 다음 질문을 만드는 동안
   const requestId = useRef(0); // 검색 중 뒤로 가면 늦게 온 응답을 버리기 위한 번호
   const [isDark, setIsDark] = useState<boolean>(getInitialDarkMode);
@@ -189,7 +196,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const step = currentStep() + (mode === 'push' ? 1 : 0);
     snapshots.current = [...snapshots.current.slice(0, step), next];
     saveSnapshots(snapshots.current);
-    if (mode === 'push') window.history.pushState({ step }, '');
+    // 공유 링크에서 다음 화면으로 넘어가면 주소도 첫 화면 주소로 바꾼다
+    const url = openedShareQuery() ? localeHome(getLocale()) : undefined;
+    if (mode === 'push') window.history.pushState({ step }, '', url);
     else window.history.replaceState({ step }, '');
     setView(next);
     if (mode === 'push') window.scrollTo(0, 0);
@@ -438,6 +447,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [startWithLocation]);
 
+  useEffect(() => {
+    if (!sharedQuery) return;
+    const id = ++requestId.current;
+    const open = (results: PlaceItem[], hasError: boolean) => {
+      if (id !== requestId.current) return;
+      setIsLoading(false);
+      show({ ...LANDING, screen: 'results', isShared: true, results, hasError }, 'replace');
+    };
+    fetch(`/api/place${sharedQuery}`, { signal: AbortSignal.timeout(12_000) })
+      .then(async (res) => {
+        if (!res.ok && res.status !== 404) throw new Error(`API error: ${res.status}`);
+        const { place } = (await res.json()) as { place?: PlaceItem };
+        open(place ? [place] : [], false);
+        if (place && id === requestId.current) trackEvent(`share_open_${getLocale()}`);
+      })
+      .catch(() => open([], true));
+  }, [sharedQuery, show]);
+
+  /** 공유받은 장소 근처에서 다른 곳을 찾는다 */
+  const exploreNearby = useCallback(() => {
+    const place = view.results[0];
+    if (!place) return;
+    trackEvent(`share_more_${getLocale()}`);
+    startWithLocation({
+      lat: place.lat,
+      lng: place.lng,
+      label: t('result.sharedArea', { name: localizePlace(place).name }),
+      source: 'preset',
+    });
+  }, [view.results, startWithLocation]);
+
   /** AI 질문에 답한 뒤: 질문이 남았으면 다음 질문, 끝났으면 검색 */
   const continueAi = useCallback(
     (loc: LocationState, answers: AnswerRecord[]) => {
@@ -564,6 +604,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         currentQuestion: view.aiQuestion ?? questionMap[view.questionId] ?? null,
         isAiThinking: pendingAnswers !== null,
         isAiFlow: pendingAnswers !== null || !!view.aiQuestion || !!view.aiPlans,
+        isShared: !!view.isShared || (isLoading && sharedQuery !== null && view.screen === 'landing'),
+        exploreNearby,
         skipAi,
         answerWithText,
         results: view.results,

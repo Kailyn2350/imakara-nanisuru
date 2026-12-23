@@ -61,7 +61,8 @@
     "title": "Finding the right place for now...",
     "subtitle": "Sorting by your location and the time of day",
     "near": "Searching around {{label}}",
-    "aiTitle": "AI is comparing places with your answers..."
+    "aiTitle": "AI is comparing places with your answers...",
+    "sharedTitle": "Opening the place you were sent…"
   },
   "result": {
     "candidateCount": "Other options {{current}} / {{total}}",
@@ -102,7 +103,16 @@
     "partnerTitle": "Find tickets & bookings",
     "partnerNote": "Opens an external booking site",
     "aiMatch": "Looks like a fit for “{{answer}}”",
-    "aiRank": "AI’s #{{rank}} pick for your answers"
+    "aiRank": "AI’s #{{rank}} pick for your answers",
+    "sendToFriend": "Send to who you're going with",
+    "sharedLink": "Copied. Paste it into your chat",
+    "sharedBanner": "📩 Someone suggested this place",
+    "sharedGo": "Let's go here! (open map)",
+    "sharedMore": "Find another place nearby",
+    "sharedArea": "near {{name}}",
+    "sharedMissingTitle": "We couldn't show this place",
+    "sharedMissingSubtitle": "It may no longer be listed, or the connection failed. Want to find a new place near you?",
+    "sharedStart": "Find my own place"
   },
   "proModal": {
     "badge": "Phase 2 Coming Soon",

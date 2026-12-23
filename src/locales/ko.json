@@ -61,7 +61,8 @@
     "title": "지금 딱 맞는 곳을 고르는 중...",
     "subtitle": "현재 위치와 시간대에 맞춰 정렬하고 있어요",
     "near": "{{label}} 주변에서 찾고 있어요",
-    "aiTitle": "AI가 내 답과 후보를 비교하고 있어요..."
+    "aiTitle": "AI가 내 답과 후보를 비교하고 있어요...",
+    "sharedTitle": "받은 장소를 여는 중…"
   },
   "result": {
     "candidateCount": "다른 후보 {{current}} / {{total}}",
@@ -102,7 +103,16 @@
     "partnerTitle": "티켓·예약 찾기",
     "partnerNote": "외부 예약 사이트로 이동해요",
     "aiMatch": "'{{answer}}'라는 답에 잘 맞아 보여요",
-    "aiRank": "AI가 내 답을 보고 고른 {{rank}}순위"
+    "aiRank": "AI가 내 답을 보고 고른 {{rank}}순위",
+    "sendToFriend": "같이 갈 사람에게 보내기",
+    "sharedLink": "복사했어요. 카톡 등에 붙여 넣어 주세요",
+    "sharedBanner": "📩 제안받은 오늘의 후보예요",
+    "sharedGo": "여기로 결정! (지도 열기)",
+    "sharedMore": "이 근처 다른 곳 찾기",
+    "sharedArea": "{{name}} 근처",
+    "sharedMissingTitle": "이 장소를 보여 드리지 못했어요",
+    "sharedMissingSubtitle": "가게 게재가 끝났거나 연결이 잘 안 된 것 같아요. 지금 있는 곳에서 새로 찾아볼까요?",
+    "sharedStart": "직접 찾아보기"
   },
   "proModal": {
     "badge": "Phase 2 Coming Soon",

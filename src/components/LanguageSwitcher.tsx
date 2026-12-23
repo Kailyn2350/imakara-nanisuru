@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Languages, X } from 'lucide-react';
-import { getLocale, localeHome, t, type Locale } from '../utils/i18n';
+import { useApp } from '../context/AppContext';
+import { getLocale, t, type Locale } from '../utils/i18n';
+import { localeUrl } from '../utils/share';
 
 const LABELS: Record<Locale, string> = { ja: '日本語', ko: '한국어', en: 'EN' };
 
 /** 헤더의 언어 전환 (페이지 주소가 /, /ko/, /en/ 으로 바뀐다) */
 export const LanguageSwitcher: React.FC = () => {
   const current = getLocale();
+  useApp(); // 공유 링크에서 다른 화면으로 넘어가면 주소도 다시 계산한다
   return (
     <nav
       aria-label={t('app.language')}
@@ -15,7 +18,7 @@ export const LanguageSwitcher: React.FC = () => {
       {(Object.keys(LABELS) as Locale[]).map((locale) => (
         <a
           key={locale}
-          href={localeHome(locale)}
+          href={localeUrl(locale)}
           hrefLang={locale}
           lang={locale}
           aria-current={locale === current ? 'page' : undefined}
@@ -67,7 +70,7 @@ export const LanguageSuggestion: React.FC = () => {
   return (
     <div className="flex items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50 px-5 py-2 text-xs dark:border-indigo-500/20 dark:bg-indigo-500/10">
       <a
-        href={localeHome(target)}
+        href={localeUrl(target)}
         lang={target}
         className="flex items-center gap-1.5 font-bold text-indigo-700 underline underline-offset-2 dark:text-indigo-300"
       >

@@ -3,7 +3,13 @@ import { osmHoursToJapanese } from '../utils/openingHours';
 import { matchesSelectedGenre } from '../utils/scoring';
 import snapshotData from '../data/osmSpots.json';
 import presetsData from '../data/presets.json';
-import { POSTPASS_URL, buildSpotsSql, parsePostpass, type RawOsmSpot } from './osmFilters';
+import {
+  POSTPASS_URL,
+  buildSpotByIdSql,
+  buildSpotsSql,
+  parsePostpass,
+  type RawOsmSpot,
+} from './osmFilters';
 
 const OVERPASS_MIRRORS = [
   'https://overpass-api.de/api/interpreter',
@@ -568,6 +574,38 @@ export function wikiImage(
   return { imageUrl: source, imageCreditUrl: `https://commons.wikimedia.org/wiki/File:${file}` };
 }
 
+function toWikiPlace(page: WikiGeoPage, lat?: number, lng?: number): PlaceItem | null {
+  const coord = page.coordinates?.[0];
+  if (!coord || !page.title) return null;
+  const extract = (page.extract || '').trim();
+  const classified = classifyWikiSpot(page.title, extract);
+  if (!classified.isRelevant) return null;
+
+  const distanceMeters = calcDistanceMeters(lat ?? coord.lat, lng ?? coord.lon, coord.lat, coord.lon);
+  const walkingMinutes = estimateWalkMinutes(distanceMeters);
+  const cleanDescription =
+    extract.length > 10
+      ? extract.slice(0, 110) + (extract.length > 110 ? '…' : '')
+      : `${page.title}周辺で気軽に立ち寄れるおすすめスポットです。`;
+
+  return {
+    id: `wiki_${page.pageid}`,
+    source: 'osm_overpass',
+    name: page.title,
+    category: classified.category,
+    description: cleanDescription,
+    ...wikiImage(page.thumbnail?.source),
+    lat: coord.lat,
+    lng: coord.lon,
+    distanceMeters,
+    walkingMinutes,
+    budgetText: classified.budgetText,
+    openHoursText: '営業時間・開放時間は公式情報をご確認ください',
+    tags: classified.tags,
+    externalUrl: `https://ja.wikipedia.org/wiki/${encodeURIComponent(page.title)}`,
+  };
+}
+
 async function fetchWikipediaGeoSpots(
   lat: number,
   lng: number,
@@ -583,47 +621,14 @@ async function fetchWikipediaGeoSpots(
   try {
     const pages = await fetchWikiPages(url);
 
-    const items: PlaceItem[] = [];
-    for (const page of pages) {
-      const coord = page.coordinates?.[0];
-      if (!coord || !page.title) continue;
-      const extract = (page.extract || '').trim();
-      const classified = classifyWikiSpot(page.title, extract);
-      if (!classified.isRelevant) continue;
-
-      const distanceMeters = calcDistanceMeters(lat, lng, coord.lat, coord.lon);
-      const walkingMinutes = estimateWalkMinutes(distanceMeters);
-      const cleanDescription =
-        extract.length > 10
-          ? extract.slice(0, 110) + (extract.length > 110 ? '…' : '')
-          : `${page.title}周辺で気軽に立ち寄れるおすすめスポットです。`;
-
-      items.push({
-        id: `wiki_${page.pageid}`,
-        source: 'osm_overpass',
-        name: page.title,
-        category: classified.category,
-        description: cleanDescription,
-        ...wikiImage(page.thumbnail?.source),
-        lat: coord.lat,
-        lng: coord.lon,
-        distanceMeters,
-        walkingMinutes,
-        budgetText: classified.budgetText,
-        openHoursText: '営業時間・開放時間は公式情報をご確認ください',
-        tags: classified.tags,
-        externalUrl: `https://ja.wikipedia.org/wiki/${encodeURIComponent(page.title)}`,
-      });
-    }
-
-    return items;
+    return pages.flatMap((page) => toWikiPlace(page, lat, lng) ?? []);
   } catch {
     return [];
   }
 }
 
-/** Geofabrik의 Postpass에서 반경 안 놀거리·공원을 실시간으로 받는다. 실패하면 빈 배열 */
-async function fetchPostpassSpots(lat: number, lng: number, radiusMeters: number): Promise<RawOsmSpot[]> {
+/** Geofabrik의 Postpass에서 놀거리·공원을 실시간으로 받는다. 실패하면 빈 배열 */
+async function queryPostpass(sql: string): Promise<RawOsmSpot[]> {
   try {
     const res = await fetch(POSTPASS_URL, {
       method: 'POST',
@@ -631,7 +636,7 @@ async function fetchPostpassSpots(lat: number, lng: number, radiusMeters: number
         'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
         'User-Agent': 'ImakaraNanisuruApp/1.0 (https://imakarago.com)',
       },
-      body: new URLSearchParams({ data: buildSpotsSql(lat, lng, Math.min(radiusMeters, 4500)) }),
+      body: new URLSearchParams({ data: sql }),
       signal: AbortSignal.timeout(6000),
     });
     if (!res.ok) return [];
@@ -723,7 +728,7 @@ async function fetchLivePlaces(
   selectedTags: string[],
   fits: (place: PlaceItem) => boolean
 ): Promise<PlaceItem[]> {
-  const raw = await fetchPostpassSpots(lat, lng, radius);
+  const raw = await queryPostpass(buildSpotsSql(lat, lng, Math.min(radius, 4500)));
   if (raw.length > 0) {
     return raw
       .map((s) => toOsmPlace(s.id, s.name, s.lat, s.lng, s.tags, lat, lng))
@@ -772,4 +777,22 @@ export async function fetchOverpassSpots(
     places: merged.slice(0, 25),
     source: 'osm_overpass',
   };
+}
+
+/** 공유 링크의 위키피디아 문서 번호로 장소 하나를 찾는다 */
+export async function lookupWikiSpot(pageId: string): Promise<PlaceItem | null> {
+  const [page] = await fetchWikiPages(
+    `https://ja.wikipedia.org/w/api.php?action=query&pageids=${pageId}` +
+      `&prop=coordinates|pageimages|extracts&exintro=1&explaintext=1&exsentences=1&pithumbsize=800&format=json`
+  );
+  return page ? toWikiPlace(page) : null;
+}
+
+/** 공유 링크의 OpenStreetMap 번호(n123 등)로 장소 하나를 찾는다 */
+export async function lookupOsmSpot(id: string): Promise<PlaceItem | null> {
+  const spot =
+    snapshotSpots.find((s) => s.id === id) ?? (await queryPostpass(buildSpotByIdSql(id)))[0];
+  return spot
+    ? toOsmPlace(spot.id, spot.name, spot.lat, spot.lng, spot.tags, spot.lat, spot.lng)
+    : null;
 }

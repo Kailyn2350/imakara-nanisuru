@@ -10,6 +10,7 @@ import {
   Sparkles,
   AlertTriangle,
   ChevronLeft,
+  Send,
   Share2,
   Check,
   CircleHelp,
@@ -34,6 +35,7 @@ import {
   type DisplayPlace,
 } from '../utils/localize';
 import { getPartnerLinks } from '../utils/partners';
+import { shareUrl } from '../utils/share';
 import { trackEvent } from '../utils/track';
 import { formatOpenHours, getJstNow, getOpenStatus } from '../utils/openingHours';
 import { getMatchedReasons } from '../utils/reasons';
@@ -109,12 +111,16 @@ const OpenBadge: React.FC<{ place: PlaceItem }> = ({ place }) => {
   );
 };
 
-const ShareButton: React.FC<{ place: DisplayPlace; mapsUrl: string }> = ({ place, mapsUrl }) => {
+const ShareButton: React.FC<{ place: DisplayPlace; mapsUrl: string; large?: boolean }> = ({
+  place,
+  mapsUrl,
+  large,
+}) => {
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
     const name = place.originalName ? `${place.name} (${place.originalName})` : place.name;
-    const text = `${t('result.shareText', { name })}\n${place.category}\n${mapsUrl}`;
+    const text = `${t('result.shareText', { name })}\n${place.category}\n${shareUrl(place, getLocale()) ?? mapsUrl}`;
     try {
       if (navigator.share) {
         await navigator.share({ text });
@@ -123,10 +129,24 @@ const ShareButton: React.FC<{ place: DisplayPlace; mapsUrl: string }> = ({ place
         setCopied(true);
         window.setTimeout(() => setCopied(false), 2000);
       }
+      trackEvent(`share_send_${getLocale()}`);
     } catch {
       // 사용자가 공유 창을 닫은 경우
     }
   };
+
+  if (large) {
+    return (
+      <button
+        type="button"
+        onClick={() => void handleShare()}
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-indigo-200 bg-indigo-50 px-5 py-3.5 text-sm font-bold text-indigo-700 transition-all hover:bg-indigo-100 active:scale-[0.98] dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-200 dark:hover:bg-indigo-500/25"
+      >
+        {copied ? <Check className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+        <span aria-live="polite">{t(copied ? 'result.sharedLink' : 'result.sendToFriend')}</span>
+      </button>
+    );
+  }
 
   return (
     <button
@@ -154,6 +174,8 @@ export const ResultCard: React.FC = () => {
     restartAll,
     expandSearchRadius,
     openProModal,
+    isShared,
+    exploreNearby,
   } = useApp();
 
   const isExhausted = results.length === 0 || currentIndex >= results.length;
@@ -165,7 +187,7 @@ export const ResultCard: React.FC = () => {
   }, [activePlaceId]);
 
   if (isExhausted) {
-    const emptyKey = hasError ? 'error' : results.length === 0 ? 'empty' : 'allSeen';
+    const emptyKey = isShared ? 'sharedMissing' : hasError ? 'error' : results.length === 0 ? 'empty' : 'allSeen';
     return (
       <div className="mx-auto w-full max-w-md px-5 pt-6 pb-4 animate-fade-slide-up md:pt-12">
         <div className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -177,14 +199,14 @@ export const ResultCard: React.FC = () => {
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             {t(
-              radiusExpanded && !hasError
+              radiusExpanded && !hasError && !isShared
                 ? 'result.expandedSubtitle'
                 : `result.${emptyKey}Subtitle`,
             )}
           </p>
 
           <div className="mt-6 space-y-2.5">
-            {(hasError || !radiusExpanded) && (
+            {!isShared && (hasError || !radiusExpanded) && (
               <button
                 type="button"
                 onClick={hasError ? retrySearch : expandSearchRadius}
@@ -198,6 +220,7 @@ export const ResultCard: React.FC = () => {
             <button
               type="button"
               onClick={goBack}
+              hidden={isShared}
               className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               <SlidersHorizontal className="h-4 w-4" />
@@ -210,7 +233,7 @@ export const ResultCard: React.FC = () => {
               className="flex w-full items-center justify-center gap-1.5 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>{t('result.restart')}</span>
+              <span>{t(isShared ? 'result.sharedStart' : 'result.restart')}</span>
             </button>
           </div>
         </div>
@@ -235,7 +258,9 @@ export const ResultCard: React.FC = () => {
       {/* Top Status Strip */}
       <div className="mb-1 flex items-center justify-between md:mb-2">
         <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">
-          {currentIndex === 0
+          {isShared
+            ? t('result.sharedBanner')
+            : currentIndex === 0
             ? t('result.topPick')
             : t('result.candidateCount', {
                 current: currentIndex,
@@ -286,15 +311,17 @@ export const ResultCard: React.FC = () => {
             </div>
 
             {/* Distance Pill */}
-            <div className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-800 shadow-sm dark:bg-slate-900/90 dark:text-slate-100">
-              <MapPin className="h-3.5 w-3.5 text-indigo-500" />
-              <span>
-                {t('result.walkMinutes', { minutes: place.walkingMinutes })}
-                {getLocale() === 'ja' ? '（' : ' ('}
-                {formatDistance(place.distanceMeters)}
-                {getLocale() === 'ja' ? '）' : ')'}
-              </span>
-            </div>
+            {!isShared && (
+              <div className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-800 shadow-sm dark:bg-slate-900/90 dark:text-slate-100">
+                <MapPin className="h-3.5 w-3.5 text-indigo-500" />
+                <span>
+                  {t('result.walkMinutes', { minutes: place.walkingMinutes })}
+                  {getLocale() === 'ja' ? '（' : ' ('}
+                  {formatDistance(place.distanceMeters)}
+                  {getLocale() === 'ja' ? '）' : ')'}
+                </span>
+              </div>
+            )}
           </div>
 
           {place.source === 'hotpepper' && place.imageUrl && !imageFailed && (
@@ -448,11 +475,16 @@ export const ResultCard: React.FC = () => {
             href={mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => isShared && trackEvent(`share_go_${getLocale()}`)}
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition-all duration-150 hover:bg-indigo-700 active:scale-[0.98] dark:bg-indigo-500 dark:hover:bg-indigo-400"
           >
             <Navigation className="h-4 w-4" />
-            <span>{t('result.openGoogleMaps')}</span>
+            <span>{t(isShared ? 'result.sharedGo' : 'result.openGoogleMaps')}</span>
           </a>
+
+          {!isShared && (
+            <ShareButton key={`send-${place.id}`} place={place} mapsUrl={mapsUrl} large />
+          )}
 
           <div className="grid grid-cols-2 gap-2.5 md:grid-cols-1">
             {place.externalUrl ? (
@@ -470,7 +502,7 @@ export const ResultCard: React.FC = () => {
                   </span>
                 )}
               </a>
-            ) : (
+            ) : isShared ? null : (
               <button
                 type="button"
                 onClick={goBack}
@@ -483,12 +515,12 @@ export const ResultCard: React.FC = () => {
 
             <button
               type="button"
-              onClick={nextCandidate}
-              className="flex items-center justify-center gap-1.5 rounded-2xl bg-slate-900 px-3 py-3 text-xs font-bold text-white transition-all hover:bg-slate-800 active:scale-[0.98] md:text-sm dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+              onClick={isShared ? exploreNearby : nextCandidate}
+              className="flex only:col-span-full items-center justify-center gap-1.5 rounded-2xl bg-slate-900 px-3 py-3 text-xs font-bold text-white transition-all hover:bg-slate-800 active:scale-[0.98] md:text-sm dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>
-                {t('result.nextCandidate')}
+                {t(isShared ? 'result.sharedMore' : 'result.nextCandidate')}
                 {remainingCount > 0 ? ` (${remainingCount})` : ''}
               </span>
             </button>
@@ -547,7 +579,7 @@ export const ResultCard: React.FC = () => {
                 <span>{t('result.previousCandidate')}</span>
               </button>
             )}
-            {place.externalUrl && (
+            {place.externalUrl && !isShared && (
               <button
                 type="button"
                 onClick={goBack}
