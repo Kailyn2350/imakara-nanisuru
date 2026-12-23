@@ -7,5 +7,9 @@
     "binding": "ASSETS"
   },
   "previews": {},
-  "kv_namespaces": [{ "binding": "STATS" }]
+  "kv_namespaces": [{ "binding": "STATS" }],
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    { "name": "AI_LIMIT", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
+  ]
 }

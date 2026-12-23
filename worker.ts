@@ -15,12 +15,13 @@ import {
   onRequestGet as statsGet,
   type KvLike,
 } from './functions/api/event';
+import { onRequestPost as aiPost, type AiEnv } from './functions/api/ai';
 
 interface AssetsBinding {
   fetch: (request: Request) => Promise<Response>;
 }
 
-interface WorkerEnv {
+interface WorkerEnv extends AiEnv {
   ASSETS: AssetsBinding;
   HOTPEPPER_API_KEY?: string;
   AFFILIATE_BASE_URL?: string;
@@ -58,6 +59,8 @@ export default {
       });
     }
 
+    if (url.pathname.startsWith('/api/ai/') && request.method === 'POST')
+      return aiPost({ request, env });
     if (url.pathname === '/api/event' && request.method === 'POST')
       return eventPost({ request, env });
     if (url.pathname === '/api/stats' && request.method === 'GET') return statsGet({ env });
