@@ -76,6 +76,16 @@ describe('질문 주제와 예산', () => {
     expect(plan('meal')).toContain('budget_1500');
   });
 
+  it('취향이 다른 칸에 적혀 와도 받아들인다', () => {
+    const item = { genre: 'meal', extras: ['cuisine_japanese', 'budget_5000'] };
+    expect(toPlans({ plans: [item] })[0].tags).toEqual([
+      'food_drink',
+      'meal',
+      'cuisine_japanese',
+      'budget_5000',
+    ]);
+  });
+
   it('고기 구이는 한식당이 아니라 야키니쿠 가게만 찾는다', () => {
     const [{ tags }] = toPlans({ plans: [{ genre: 'meal', style: 'yakiniku_only' }] });
     expect(tags).toEqual(['food_drink', 'meal', 'yakiniku_only', 'cuisine_korean_yakiniku']);
