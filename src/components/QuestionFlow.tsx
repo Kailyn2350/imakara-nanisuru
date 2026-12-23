@@ -40,6 +40,9 @@ export const QuestionFlow: React.FC = () => {
   const currentStep = Math.min(answers.length + 1, totalSteps);
   const progressPercent = Math.round((currentStep / totalSteps) * 100);
 
+  // 선택지가 많은 '뭘 하고 싶어요?'는 두 줄로 놓아 직접 입력 칸까지 한 화면에 보이게 한다
+  const isCompact = currentQuestion.id === ACTIVITY_QUESTION;
+
   const toggleChip = (optionId: string) => {
     const options = currentQuestion.options;
     const tagOf = (id: string) => options.find((o) => o.id === id)?.tag ?? '';
@@ -187,20 +190,30 @@ export const QuestionFlow: React.FC = () => {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+          <div
+            className={`grid gap-3 md:grid-cols-2 md:gap-4 ${isCompact ? 'grid-cols-2 last:*:odd:col-span-2' : 'grid-cols-1'}`}
+          >
             {currentQuestion.options.map((opt) => (
               <button
                 key={opt.id}
                 type="button"
                 onClick={() => selectAnswer(opt.id)}
-                className="group flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-4 text-left shadow-sm transition-all duration-150 hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.98] dark:border-slate-800 dark:bg-slate-900/90 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/10"
+                className={`group flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white py-4 text-left shadow-sm transition-all duration-150 hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.98] dark:border-slate-800 dark:bg-slate-900/90 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/10 ${isCompact ? 'px-3' : 'px-4'}`}
               >
-                <div className="flex items-center gap-3.5">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-2xl transition-transform duration-150 group-hover:scale-105 dark:bg-slate-800">
+                <div className={`flex ${isCompact ? 'items-start gap-2' : 'items-center gap-3.5'}`}>
+                  <span
+                    className={
+                      isCompact
+                        ? 'text-xl leading-6'
+                        : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-2xl transition-transform duration-150 group-hover:scale-105 dark:bg-slate-800'
+                    }
+                  >
                     {opt.emoji}
                   </span>
                   <div>
-                    <div className="text-base font-bold text-slate-900 dark:text-white">
+                    <div
+                      className={`font-bold text-slate-900 dark:text-white ${isCompact ? 'text-sm leading-6' : 'text-base'}`}
+                    >
                       {opt.label}
                     </div>
                     {opt.subLabel && (
@@ -210,7 +223,9 @@ export const QuestionFlow: React.FC = () => {
                     )}
                   </div>
                 </div>
+                {!isCompact && (
                 <ChevronRight className="h-5 w-5 shrink-0 text-slate-300 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:text-slate-600" />
+                )}
               </button>
             ))}
           </div>
