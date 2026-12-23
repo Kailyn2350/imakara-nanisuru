@@ -165,6 +165,7 @@ export function buildHotPepperParams(
 
   if (tags.has('study_work')) params.set('genre', 'G014');
   else if (tags.has('cuisine_japanese')) params.set('genre', 'G004');
+  else if (tags.has('yakiniku_only')) params.set('genre', 'G008');
   else if (tags.has('cuisine_korean_yakiniku')) params.set('genre', 'G008,G017');
   else if (tags.has('cuisine_italian')) params.set('genre', 'G006');
   else if (tags.has('cuisine_chinese_ramen')) params.set('genre', 'G007,G013');

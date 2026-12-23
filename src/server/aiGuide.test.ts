@@ -1,3 +1,4 @@
+import { buildHotPepperParams } from './hotpepper';
 import { describe, expect, it } from 'vitest';
 import questionsData from '../data/questions.json';
 import { onRequestPost } from '../../functions/api/ai';
@@ -33,7 +34,7 @@ describe('AI 질문', () => {
       ...Object.values(EXTRAS).flat(),
     ];
     // 체인점·동네 가게 취향은 AI 질문에만 있고 점수 계산에서 쓴다
-    expect(tags.filter((tag) => !knownTags.has(tag))).toEqual(['chain', 'local_shop']);
+    expect(tags.filter((tag) => !knownTags.has(tag))).toEqual(['yakiniku_only', 'chain', 'local_shop']);
   });
 
   it('모델 응답 형식이 달라도 JSON을 읽는다', () => {
@@ -73,6 +74,18 @@ describe('질문 주제와 예산', () => {
       toPlans({ plans: [{ genre, extras: ['lively', 'budget_1500'] }] })[0].tags;
     expect(plan('izakaya')).toContain('budget_3000');
     expect(plan('meal')).toContain('budget_1500');
+  });
+
+  it('고기 구이는 한식당이 아니라 야키니쿠 가게만 찾는다', () => {
+    const [{ tags }] = toPlans({ plans: [{ genre: 'meal', style: 'yakiniku_only' }] });
+    expect(tags).toEqual(['food_drink', 'meal', 'yakiniku_only', 'cuisine_korean_yakiniku']);
+    const params = buildHotPepperParams(
+      { lat: 35, lng: 139, selectedTags: tags, rangeCode: 3 },
+      'key',
+      720,
+      { includeKeyword: true, includePrivateRoom: true }
+    );
+    expect(params.get('genre')).toBe('G008');
   });
 });
 
