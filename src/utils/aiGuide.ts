@@ -76,7 +76,8 @@ export function applyRanking(
     .map((r, i) => ({
       ...places[r.index],
       aiRank: i + 1,
-      aiMatch: r.answer === null ? undefined : answers[r.answer]?.label,
+      // '누구랑'(첫 답)은 어느 곳에나 맞아 이유가 되지 않으므로 보여 주지 않는다
+      aiMatch: r.answer ? answers[r.answer]?.label : undefined,
     }));
   const pickedIds = new Set(picked.map((p) => p.id));
   return [...picked, ...places.filter((p) => !pickedIds.has(p.id))];

@@ -35,10 +35,13 @@ describe('AI 후보', () => {
   });
 
   it('AI 순서를 앞에 두고 나머지를 잃지 않는다', () => {
-    const answers = [{ questionId: 'ai_1', optionId: '0', tag: '', label: '조용한 곳' }] as AnswerRecord[];
+    const answers: AnswerRecord[] = [
+      { questionId: 'q1_companion', optionId: 'a', tag: 'couple', label: '연인' },
+      { questionId: 'ai_1', optionId: '0', tag: '', label: '조용한 곳' },
+    ];
     const ranked = applyRanking(
       [place('a'), place('b'), place('c')],
-      [{ index: 2, answer: 0 }, { index: 7, answer: 0 }, { index: 0, answer: null }],
+      [{ index: 2, answer: 1 }, { index: 7, answer: 1 }, { index: 0, answer: 0 }],
       answers
     );
     expect(ranked.map((p) => [p.id, p.aiRank, p.aiMatch])).toEqual([
